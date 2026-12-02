@@ -347,3 +347,14 @@ if (document.body.classList.contains("home-page")) {
         document.querySelector(".dont-see-container")
     ]);
 }
+
+if (document.body.classList.contains("about-page")) {
+    setupScrollReveals([
+        document.querySelector(".about-hero-content"),
+        document.querySelector(".about-origin-copy"),
+        document.querySelector(".about-vision-card"),
+        document.querySelector(".about-values-heading"),
+        ...document.querySelectorAll(".about-value-card"),
+        document.querySelector(".about-cta-content")
+    ]);
+}
