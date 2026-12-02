@@ -4184,6 +4184,14 @@ h1 {
     min-width: 0;
 }
 
+.dashboard-primary-column {
+    animation: hero-fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dashboard-secondary-column {
+    animation: hero-fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
 .dashboard-welcome {
     position: relative;
     display: flex;
@@ -4206,10 +4214,6 @@ h1 {
     z-index: 1;
     transform: scale(1.015);
     box-shadow: 0 8px 18px rgba(22, 34, 70, 0.2);
-}
-
-.dashboard-welcome[hidden] {
-    display: none;
 }
 
 .dashboard-welcome-copy {
@@ -4334,7 +4338,7 @@ h1 {
     align-items: center;
     gap: 10px;
     margin: 0 0 25px;
-    color: #fff;
+    color: #1c2a59;
     font-size: 1.2rem;
     font-weight: 750;
     letter-spacing: -0.015em;
@@ -4352,10 +4356,13 @@ h1 {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 17px;
+    gap: 14px;
+    padding: 24px;
+    border: 1px solid rgba(240, 165, 0, 0.32);
     border-radius: 18px;
-    background: linear-gradient(180deg, #f0f0f4 0%, #dedfe7 100%);
-    color: #f9f9fb;
+    background: linear-gradient(135deg, rgba(240, 165, 0, 0.12), rgba(240, 165, 0, 0.045));
+    box-shadow: 0 2px 6px rgba(177, 123, 0, 0.055);
+    text-align: center;
 }
 
 .dashboard-empty-icon {
@@ -4363,10 +4370,10 @@ h1 {
     width: 52px;
     height: 52px;
     place-items: center;
-    border: 1px solid rgba(240, 165, 0, 0.17);
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.2);
-    color: #dfc348;
+    border: 1px solid rgba(240, 165, 0, 0.34);
+    border-radius: 15px;
+    background: rgba(240, 165, 0, 0.12);
+    color: #c58b00;
 }
 
 .dashboard-empty-icon svg {
@@ -4374,9 +4381,21 @@ h1 {
     height: 24px;
 }
 
-.dashboard-empty-matches p {
-    font-size: 0.94rem;
+.dashboard-empty-copy {
+    display: grid;
+    gap: 4px;
+}
+
+.dashboard-empty-title {
+    color: #1c2a59;
+    font-size: 0.98rem;
     font-weight: 750;
+}
+
+.dashboard-empty-description {
+    color: #6b7280;
+    font-size: 0.76rem;
+    line-height: 1.5;
 }
 
 .dashboard-secondary-column {
@@ -4796,6 +4815,11 @@ h1 {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .dashboard-primary-column,
+    .dashboard-secondary-column {
+        animation: none;
+    }
+
     .dashboard-page *,
     .dashboard-page *::before,
     .dashboard-page *::after {
