@@ -3970,10 +3970,17 @@ h1 {
 }
 
 .dashboard-brand-copy strong {
-    color: var(--golden);
+    color: #1c2a59;
     font-size: 0.87rem;
     font-weight: 750;
     white-space: nowrap;
+    transition: color 160ms ease, transform 160ms ease;
+}
+
+.dashboard-brand:hover .dashboard-brand-copy strong,
+.dashboard-brand:focus-visible .dashboard-brand-copy strong {
+    transform: translateX(2px);
+    color: var(--golden);
 }
 
 .dashboard-brand-copy small {
@@ -4010,22 +4017,33 @@ h1 {
     color: #9aa4b4;
 }
 
-.dashboard-nav-item:not(.is-unavailable):hover {
+.dashboard-nav-item:hover {
     background: #f1f3f8;
 }
 
-.dashboard-nav-item.is-current {
+.dashboard-nav-action {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 650;
+    line-height: 1.2;
+    text-align: left;
+}
+
+.dashboard-nav-item.is-current,
+.dashboard-nav-item.is-selected {
     background: #1c2a59;
     box-shadow: 0 2px 4px rgba(28, 42, 89, 0.18);
     color: #fff;
 }
 
-.dashboard-nav-item.is-current > svg {
+.dashboard-nav-item.is-current > svg,
+.dashboard-nav-item.is-selected > svg {
     color: var(--golden);
-}
-
-.dashboard-nav-item.is-unavailable {
-    cursor: default;
 }
 
 .dashboard-sidebar-footer {
@@ -4047,6 +4065,15 @@ h1 {
     font-size: 0.62rem;
     font-weight: 750;
     white-space: nowrap;
+    transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.dashboard-public-link:hover,
+.dashboard-public-link:focus-visible {
+    transform: translateY(-1px);
+    border-color: rgba(240, 165, 0, 0.55);
+    background: #fffaf0;
+    color: var(--golden) !important;
 }
 
 .dashboard-public-link > svg {
@@ -4059,6 +4086,11 @@ h1 {
     width: 12px;
     height: 12px;
     margin-left: auto;
+}
+
+.dashboard-public-link:hover > svg,
+.dashboard-public-link:focus-visible > svg {
+    color: var(--golden);
 }
 
 .dashboard-user-card {
@@ -4166,6 +4198,14 @@ h1 {
     background: linear-gradient(116deg, #303f70 0%, #1c2a59 80%);
     box-shadow: 0 2px 4px rgba(22, 34, 70, 0.18);
     color: #fff;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+    transform-origin: center;
+}
+
+.dashboard-welcome:hover {
+    z-index: 1;
+    transform: scale(1.015);
+    box-shadow: 0 8px 18px rgba(22, 34, 70, 0.2);
 }
 
 .dashboard-welcome[hidden] {
@@ -4357,6 +4397,13 @@ h1 {
     min-height: 273px;
     flex-direction: column;
     padding: 19px;
+    transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.dashboard-updates:hover {
+    transform: translateY(-2px);
+    border-color: #d3d8e2;
+    box-shadow: 0 7px 16px rgba(28, 42, 89, 0.09);
 }
 
 .dashboard-updates h2 {
@@ -4439,21 +4486,31 @@ h1 {
     border: 0;
     background: transparent;
     color: #7c8798;
-    cursor: default;
+    cursor: pointer;
     font: inherit;
     font-size: 0.61rem;
     font-weight: 800;
     letter-spacing: 0.06em;
-}
-
-.dashboard-view-updates:disabled {
-    opacity: 1;
+    transition: color 160ms ease;
 }
 
 .dashboard-view-updates svg {
     width: 12px;
     height: 12px;
     margin-bottom: 1px;
+    transition: transform 160ms ease;
+}
+
+.dashboard-view-updates:hover,
+.dashboard-view-updates:focus-visible,
+.dashboard-view-updates:active {
+    color: var(--golden);
+}
+
+.dashboard-view-updates:hover svg,
+.dashboard-view-updates:focus-visible svg,
+.dashboard-view-updates:active svg {
+    transform: translateX(3px) scale(1.08);
 }
 
 .dashboard-messages {

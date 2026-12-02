@@ -1,5 +1,6 @@
 const dashboardMenuToggle = document.querySelector(".dashboard-menu-toggle");
 const dashboardSidebar = document.querySelector(".dashboard-sidebar");
+const dashboardNavActions = dashboardSidebar.querySelectorAll(".dashboard-nav-action");
 
 const closeDashboardMenu = () => {
     dashboardSidebar.classList.remove("is-open");
@@ -16,6 +17,20 @@ dashboardMenuToggle.addEventListener("click", () => {
 
 dashboardSidebar.querySelectorAll("a").forEach((link) => {
     link.addEventListener("click", closeDashboardMenu);
+});
+
+dashboardNavActions.forEach((action) => {
+    action.addEventListener("click", () => {
+        dashboardNavActions.forEach((navAction) => {
+            navAction.classList.remove("is-selected");
+            navAction.setAttribute("aria-pressed", "false");
+        });
+
+        dashboardSidebar.querySelector(".dashboard-nav-item.is-current")?.classList.remove("is-current");
+        action.classList.add("is-selected");
+        action.setAttribute("aria-pressed", "true");
+        closeDashboardMenu();
+    });
 });
 
 document.addEventListener("keydown", (event) => {
