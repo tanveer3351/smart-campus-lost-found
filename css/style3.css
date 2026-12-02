@@ -5147,6 +5147,27 @@ h1 {
     gap: 0.65rem;
 }
 
+.my-lost-items-page .navlinks ul li {
+    border-radius: 10px;
+    transition: background-color 0.2s ease;
+}
+
+.my-lost-items-page .navlinks ul li a {
+    transition: color 0.2s ease;
+}
+
+.my-lost-items-page .navlinks ul li:hover,
+.my-lost-items-page .navlinks ul li:focus-within,
+.my-lost-items-page .navlinks ul li.active {
+    background-color: rgba(28, 42, 89, 0.35);
+}
+
+.my-lost-items-page .navlinks ul li:hover a,
+.my-lost-items-page .navlinks ul li:focus-within a,
+.my-lost-items-page .navlinks ul li.active a {
+    color: #d0d0d0;
+}
+
 .my-lost-items-page #report-icon {
     gap: 0.4rem;
 }
@@ -5265,7 +5286,7 @@ h1 {
 .my-lost-items-page .my-lost-items-filters {
     display: grid;
     width: 100%;
-    grid-template-columns: minmax(0, 3fr) minmax(9rem, 1fr) minmax(9rem, 1fr);
+    grid-template-columns: minmax(0, 2.7fr) minmax(0, 1.3fr) minmax(0, 1fr);
     align-items: center;
     gap: 0.65rem;
     margin: 0;
@@ -5295,11 +5316,15 @@ h1 {
     height: 2.25rem;
     min-height: 2.25rem;
     font-size: 0.8rem;
+    line-height: 1.2;
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
 .my-lost-items-page .lost-items-select-field select {
-    padding-right: 1.9rem;
-    background-position: right 0.65rem center;
+    padding-left: 0.65rem;
+    padding-right: 1.6rem;
+    background-position: right 0.55rem center;
     background-size: 0.8rem;
 }
 
