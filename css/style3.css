@@ -4932,6 +4932,12 @@ h1 {
         outline-offset: 2px;
     }
 
+    .claims-control:hover,
+    .claims-dropdown[open] > .claims-control {
+        border-color: rgba(240, 165, 0, 0.55);
+        box-shadow: 0 2px 7px rgba(177, 123, 0, 0.12);
+    }
+
     .claims-control > svg {
         width: 13px;
         height: 13px;
@@ -4955,7 +4961,7 @@ h1 {
         top: calc(100% + 8px);
         right: 0;
         display: flex;
-        width: 216px;
+        width: 196px;
         flex-direction: column;
         padding: 4px 0;
         overflow: hidden;
@@ -4966,13 +4972,13 @@ h1 {
     }
 
     .claims-sort-dropdown .claims-menu {
-        width: 196px;
+        width: 180px;
     }
 
     .claims-menu-option {
         display: block;
         width: 100%;
-        min-height: 45px;
+        min-height: 36px;
         padding: 0 17px;
         border: 0;
         background: #fff;
@@ -4984,16 +4990,17 @@ h1 {
         transition: background-color 140ms ease, color 140ms ease;
     }
 
-    .claims-menu-option:hover,
-    .claims-menu-option:focus-visible {
-        background: #eaf6fc;
-        color: #078d9c;
-        outline: none;
-    }
-
     .claims-menu-option.is-selected {
         background: #e1f3fc;
         color: #078d9c;
+    }
+
+    .claims-menu-option:hover,
+    .claims-menu-option:focus-visible {
+        background: rgba(240, 165, 0, 0.12);
+        box-shadow: inset 3px 0 var(--golden);
+        color: #8a6200;
+        outline: none;
     }
 
     .claims-empty-state {
@@ -5099,9 +5106,12 @@ h1 {
             font-size: 0.65rem;
         }
 
-        .claims-menu,
+        .claims-menu {
+            width: min(196px, calc(100vw - 28px));
+        }
+
         .claims-sort-dropdown .claims-menu {
-            width: min(216px, calc(100vw - 28px));
+            width: min(180px, calc(100vw - 28px));
         }
 
         .claims-dropdown:first-child .claims-menu {
