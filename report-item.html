@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Report a lost item on the Smart Campus Lost & Found System.">
+    <title>Report Lost Item | Smart Campus Lost &amp; Found System</title>
+    <link rel="stylesheet" href="css/style3.css">
+    <script src="js/script.js" defer></script>
+</head>
+
+<body class="report-lost-page">
+    <header class="header">
+        <nav class="navbar">
+            <div class="logo">
+                <div class="logo-text">
+                    <h2>SIBA<span id="uni">UNI</span></h2>
+                </div>
+                <h3 class="lostfound">Lost &amp; Found</h3>
+            </div>
+
+            <div class="navlinks">
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="lost-items.html">Lost Items</a></li>
+                    <li><a href="index.html#recent-found-items">Found Items</a></li>
+                    <li><a href="about-us.html">About Us</a></li>
+                </ul>
+            </div>
+
+            <div class="navbright">
+                <a href="report-item.html" id="report-icon" aria-current="page">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M5 12h14" />
+                        <path d="M12 5v14" />
+                    </svg>
+                    <h3 id="report-text">Report Items</h3>
+                </a>
+
+                <div class="navbtns">
+                    <a class="btns" id="login-btn" href="login.html">Login</a>
+                    <a class="btns" id="register-btn" href="register.html">Register</a>
+                </div>
+            </div>
+
+            <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation" aria-expanded="false" type="button">
+                ☰
+            </button>
+        </nav>
+    </header>
+
+    <main class="report-lost-main">
+        <div class="report-lost-shell">
+            <div class="report-page-heading">
+                <a class="report-back-button" href="lost-items.html" aria-label="Back to Lost Items">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m15 18-6-6 6-6" />
+                        <path d="M20 12H9" />
+                    </svg>
+                </a>
+                <div>
+                    <h1>Report Lost Item</h1>
+                    <p>Fill in details to help us find your item</p>
+                </div>
+            </div>
+
+            <section class="smart-mode-panel" aria-labelledby="smart-mode-title">
+                <div class="smart-mode-copy">
+                    <h2 id="smart-mode-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 3v2" />
+                            <path d="M12 19v2" />
+                            <path d="m4.9 4.9 1.4 1.4" />
+                            <path d="m17.7 17.7 1.4 1.4" />
+                            <path d="M3 12h2" />
+                            <path d="M19 12h2" />
+                            <path d="m4.9 19.1 1.4-1.4" />
+                            <path d="m17.7 6.3 1.4-1.4" />
+                            <circle cx="12" cy="12" r="5" />
+                        </svg>
+                        AI Smart Mode <span>(Image only)</span>
+                    </h2>
+                    <p>Upload an image and let AI auto-fill title, description, category, and color.</p>
+                    <p class="smart-mode-note" id="smart-mode-note" hidden>AI auto-fill is not connected yet; this control is a UI preview only.</p>
+                </div>
+                <button class="smart-mode-toggle" type="button" aria-pressed="false" aria-describedby="smart-mode-title">
+                    <span>Smart Mode OFF</span>
+                </button>
+            </section>
+
+            <form class="report-form-card" novalidate>
+                <section class="report-form-section" aria-labelledby="basic-information-title">
+                    <div class="report-section-heading">
+                        <span class="report-section-number">1</span>
+                        <h2 id="basic-information-title">BASIC INFORMATION</h2>
+                    </div>
+
+                    <div class="report-form-grid report-basic-grid">
+                        <div class="report-field">
+                            <label for="item-title">ITEM TITLE <span aria-hidden="true">*</span></label>
+                            <input id="item-title" name="title" type="text" placeholder="e.g. Blue iPhone 14 Pro" required aria-describedby="item-title-error">
+                            <p class="report-field-error" id="item-title-error" hidden>Please enter an item title.</p>
+                        </div>
+
+                        <div class="report-field">
+                            <label for="item-category">CATEGORY <span aria-hidden="true">*</span></label>
+                            <select id="item-category" name="category" required aria-describedby="item-category-error">
+                                <option value="">Select category</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Books">Books</option>
+                                <option value="Clothing">Clothing</option>
+                                <option value="Keys">Keys</option>
+                                <option value="ID Card">ID Card</option>
+                                <option value="Bag">Bag</option>
+                                <option value="Jewelry">Jewelry</option>
+                                <option value="Sports">Sports</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <p class="report-field-error" id="item-category-error" hidden>Please select a category.</p>
+                        </div>
+
+                        <div class="report-field report-field-full">
+                            <label for="item-description">DESCRIPTION <span aria-hidden="true">*</span></label>
+                            <textarea id="item-description" name="description" rows="4" placeholder="Describe your item in detail — color, brand, distinguishing marks, contents..." required aria-describedby="item-description-help item-description-error"></textarea>
+                            <p class="report-field-error" id="item-description-error" hidden>Please describe the item.</p>
+                            <p class="report-field-help" id="item-description-help">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z" />
+                                </svg>
+                                Detailed descriptions help our AI find better matches.
+                            </p>
+                        </div>
+
+                        <div class="report-field report-field-full">
+                            <label for="item-keywords">KEYWORDS (COMMA SEPARATED)</label>
+                            <input id="item-keywords" name="keywords" type="text" placeholder="e.g. phone, blue, iphone, case">
+                        </div>
+
+                        <div class="report-field">
+                            <label for="item-color">COLOR</label>
+                            <input id="item-color" name="color" type="text" placeholder="e.g. Blue">
+                        </div>
+                        <div class="report-field">
+                            <label for="item-brand">BRAND</label>
+                            <input id="item-brand" name="brand" type="text" placeholder="e.g. Apple">
+                        </div>
+                        <div class="report-field">
+                            <label for="item-unique-id">UNIQUE ID</label>
+                            <input id="item-unique-id" name="uniqueId" type="text" placeholder="e.g. Serial #">
+                        </div>
+                    </div>
+                </section>
+
+                <section class="report-form-section" aria-labelledby="location-time-title">
+                    <div class="report-section-heading">
+                        <span class="report-section-number">2</span>
+                        <h2 id="location-time-title">LOCATION &amp; TIME</h2>
+                    </div>
+
+                    <div class="report-form-grid">
+                        <div class="report-field">
+                            <label for="date-lost">DATE LOST <span aria-hidden="true">*</span></label>
+                            <input id="date-lost" name="dateLost" type="date" required aria-describedby="date-lost-error">
+                            <p class="report-field-error" id="date-lost-error" hidden>Please select the date the item was lost.</p>
+                        </div>
+                        <div class="report-field">
+                            <label for="time-lost">APPROXIMATE TIME LOST</label>
+                            <input id="time-lost" name="timeLost" type="time">
+                        </div>
+                        <div class="report-field">
+                            <label for="item-location">POSSIBLE LOCATION <span aria-hidden="true">*</span></label>
+                            <select id="item-location" name="location" required aria-describedby="item-location-error">
+                                <option value="">Select location</option>
+                                <option value="AB-V R-106">AB-V R-106</option>
+                                <option value="Central Cafeteria">Central Cafeteria</option>
+                                <option value="Library Discussion Room 03">Library Discussion Room 03</option>
+                            </select>
+                            <p class="report-field-error" id="item-location-error" hidden>Please select a possible location.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="report-form-section report-additional-section" aria-labelledby="additional-information-title">
+                    <div class="report-section-heading">
+                        <span class="report-section-number">3</span>
+                        <h2 id="additional-information-title">ADDITIONAL INFORMATION</h2>
+                    </div>
+
+                    <div class="report-field">
+                        <label for="report-photo-input">ACTUAL PHOTO</label>
+                        <input class="report-photo-input" id="report-photo-input" name="photo" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-describedby="report-photo-help report-photo-error">
+                        <button class="report-upload-area" type="button" aria-controls="report-photo-input">
+                            <span class="report-upload-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 16V4" />
+                                    <path d="m7 9 5-5 5 5" />
+                                    <path d="M20 16.5v2A2.5 2.5 0 0 1 17.5 21h-11A2.5 2.5 0 0 1 4 18.5v-2" />
+                                </svg>
+                            </span>
+                            <span class="report-upload-title">Click or touch to upload photo</span>
+                            <span class="report-upload-help" id="report-photo-help">JPG, PNG, WebP up to 5MB</span>
+                        </button>
+                        <p class="report-field-error" id="report-photo-error" role="alert" hidden></p>
+                        <div class="report-photo-preview" hidden>
+                            <img class="report-photo-image" alt="Selected lost item preview">
+                            <div class="report-photo-preview-details">
+                                <span class="report-photo-name"></span>
+                                <div>
+                                    <button class="report-photo-change" type="button">Change photo</button>
+                                    <button class="report-photo-remove" type="button">Remove</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="report-field report-contact-field">
+                        <label for="contact-preference">CONTACT PREFERENCE</label>
+                        <select id="contact-preference" name="contactPreference">
+                            <option value="platform">Platform Messaging</option>
+                            <option value="email">Email</option>
+                            <option value="phone">Phone</option>
+                        </select>
+                    </div>
+
+                    <p class="report-submit-status" role="status" aria-live="polite" hidden></p>
+                    <button class="report-submit-button" type="submit">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m22 2-7 20-4-9-9-4Z" />
+                            <path d="M22 2 11 13" />
+                        </svg>
+                        SUBMIT LOST ITEM REPORT
+                    </button>
+                </section>
+            </form>
+        </div>
+    </main>
+</body>
+
+</html>

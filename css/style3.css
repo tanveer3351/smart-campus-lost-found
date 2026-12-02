@@ -343,7 +343,7 @@ h1 {
 }
 
 .hero-btns #report-btn,
-.dont-see-btns #report-btn {
+.dont-see-btns #report-bottom-btn {
     background-color: var(--golden);
     min-height: 2.9rem;
     padding: 0.75rem 1.1rem;
@@ -1249,6 +1249,7 @@ h1 {
     justify-content: center;
     cursor: pointer;
     margin-left: 8px;
+    text-decoration: none;
 }
 
 .dont-see-btns .learnmore:hover {
@@ -1398,7 +1399,8 @@ h1 {
 }
 
 .copy-right-container p,
-.legal-links a {
+.legal-links a,
+.legal-links span {
     color: #AAB7D0;
     font-size: 12px;
 }
@@ -1688,7 +1690,7 @@ h1 {
         flex-wrap: wrap;
         gap: 0.75rem;
     }
-    .dont-see-btns #report-btn,
+    .dont-see-btns #report-bottom-btn,
     .dont-see-btns .learnmore {
         margin: 0;
     }
@@ -2810,12 +2812,12 @@ h1 {
 .about-hero {
     position: relative;
     display: flex;
-    min-height: calc(41rem - 3.125rem);
+    min-height: calc(41rem - 3.125rem - 15px);
     align-items: flex-start;
     justify-content: center;
     overflow: hidden;
     margin-top: 3.125rem;
-    padding: calc(13.25rem - 3.125rem) 1.25rem 7rem;
+    padding: calc(13.25rem - 3.125rem) 1.25rem calc(7rem - 15px);
     background-image:
         radial-gradient(circle at 14% 82%, rgba(0, 132, 137, 0.18), transparent 16rem),
         radial-gradient(circle at 98% 10%, rgba(240, 165, 0, 0.12), transparent 12rem),
@@ -2869,7 +2871,7 @@ h1 {
 .about-hero h1 {
     margin: 0;
     color: #fff;
-    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    font-size: calc(clamp(2.4rem, 5vw, 3.8rem) - 5px);
     font-weight: 800;
     letter-spacing: -0.045em;
     line-height: 1.06;
@@ -3143,6 +3145,11 @@ h1 {
 .about-value-icon {
     margin-bottom: 1.1rem;
     color: var(--golden);
+    transition: background-color 250ms ease;
+}
+
+.about-value-card:hover .about-value-icon {
+    background: #1c2a59;
 }
 
 .about-value-card h3 {
@@ -3258,7 +3265,7 @@ h1 {
 
 @media (max-width: 860px) {
     .about-hero {
-        min-height: calc(38rem - 3.125rem);
+        min-height: calc(38rem - 3.125rem - 15px);
         padding-top: calc(11rem - 3.125rem);
     }
 
@@ -3286,12 +3293,12 @@ h1 {
 
 @media (max-width: 600px) {
     .about-hero {
-        min-height: calc(35rem - 3.125rem);
-        padding: calc(9.5rem - 3.125rem) 1rem 6rem;
+        min-height: calc(35rem - 3.125rem - 15px);
+        padding: calc(9.5rem - 3.125rem) 1rem calc(6rem - 15px);
     }
 
     .about-hero h1 {
-        font-size: clamp(2rem, 8.5vw, 2.65rem);
+        font-size: calc(clamp(2rem, 8.5vw, 2.65rem) - 5px);
         letter-spacing: -0.04em;
     }
 
@@ -3362,5 +3369,541 @@ h1 {
 
     .about-cta-button {
         width: 100%;
+    }
+}
+
+/* ============================ REPORT LOST ITEM PAGE ============================ */
+
+.report-lost-page {
+    overflow-x: hidden;
+    background: #f3f4f6;
+    color: #1c2a59;
+}
+
+.report-lost-page .report-lost-main {
+    min-height: 100vh;
+    padding: 6.25rem 1rem 4rem;
+    background: #f3f4f6;
+}
+
+.report-lost-page .report-lost-shell {
+    width: min(100%, 32.25rem);
+    margin: 0 auto;
+}
+
+.report-lost-page .report-page-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid #e1e4eb;
+    animation: hero-fade-up 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.report-lost-page .report-back-button {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 2rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e1e4eb;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: #53627d;
+    text-decoration: none;
+    transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+
+.report-lost-page .report-back-button:hover {
+    transform: translateX(-2px);
+    border-color: var(--golden);
+    background: #fff;
+    color: #1c2a59;
+}
+
+.report-lost-page .report-back-button svg {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+.report-lost-page .report-page-heading h1 {
+    margin: 0;
+    color: #1c2a59;
+    font-size: 1.3rem;
+    font-weight: 750;
+    line-height: 1.3;
+}
+
+.report-lost-page .report-page-heading p {
+    margin: 0.1rem 0 0;
+    color: #69758b;
+    font-size: 0.78rem;
+    line-height: 1.4;
+}
+
+.report-lost-page .smart-mode-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 1rem 0 0.85rem;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid #e1e4eb;
+    border-radius: 0.35rem;
+    background: #fff;
+    box-shadow: 0 0.1rem 0.25rem rgba(20, 33, 65, 0.03);
+    animation: hero-fade-up 600ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+.report-lost-page .smart-mode-copy {
+    min-width: 0;
+}
+
+.report-lost-page .smart-mode-copy h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    color: #1c2a59;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.report-lost-page .smart-mode-copy h2 svg {
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+    color: var(--golden);
+}
+
+.report-lost-page .smart-mode-copy h2 span {
+    color: #7e889b;
+    font-weight: 500;
+}
+
+.report-lost-page .smart-mode-copy > p {
+    margin: 0.15rem 0 0;
+    color: #798397;
+    font-size: 0.68rem;
+    line-height: 1.4;
+}
+
+.report-lost-page .smart-mode-copy > .smart-mode-note {
+    margin-top: 0.3rem;
+    color: #986a00;
+    font-size: 0.67rem;
+}
+
+.report-lost-page .smart-mode-toggle {
+    display: inline-flex;
+    min-height: 2.2rem;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid #dfe3eb;
+    border-radius: 0.35rem;
+    background: #fff;
+    color: #1c2a59;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.68rem;
+    font-weight: 650;
+    transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.report-lost-page .smart-mode-toggle:hover {
+    border-color: var(--golden);
+    box-shadow: 0 0 0 2px rgba(240, 165, 0, 0.12);
+}
+
+.report-lost-page .smart-mode-toggle.is-on {
+    border-color: var(--golden);
+    background: #fff8e6;
+    color: #805900;
+}
+
+.report-lost-page .report-form-card {
+    padding: 1.3rem 1.45rem 1.4rem;
+    border: 1px solid #e1e4eb;
+    border-radius: 0.35rem;
+    background: #fff;
+    box-shadow: 0 0.12rem 0.3rem rgba(20, 33, 65, 0.025);
+    animation: hero-fade-up 650ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+.report-lost-page .report-form-section + .report-form-section {
+    margin-top: 1.35rem;
+}
+
+.report-lost-page .report-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.report-lost-page .report-section-number {
+    display: inline-flex;
+    width: 1.2rem;
+    height: 1.2rem;
+    flex: 0 0 1.2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem;
+    background: var(--golden);
+    color: #1c2a59;
+    font-size: 0.68rem;
+    font-weight: 750;
+    line-height: 1;
+}
+
+.report-lost-page .report-section-heading h2 {
+    margin: 0;
+    color: #8791a4;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.25;
+}
+
+.report-lost-page .report-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.95rem 0.85rem;
+    padding-top: 0.9rem;
+}
+
+.report-lost-page .report-field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.report-lost-page .report-field-full {
+    grid-column: 1 / -1;
+}
+
+.report-lost-page .report-field > label {
+    margin: 0 0 0.35rem;
+    color: #8993a6;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.035em;
+    line-height: 1.3;
+}
+
+.report-lost-page .report-field > label span {
+    color: #df3b3b;
+}
+
+.report-lost-page .report-field input,
+.report-lost-page .report-field select,
+.report-lost-page .report-field textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.55rem;
+    padding: 0.55rem 0.72rem;
+    border: 1px solid #e1e4eb;
+    border-radius: 0.28rem;
+    outline: none;
+    background-color: #f4f5f7;
+    color: #1c2a59;
+    font: inherit;
+    font-size: 0.74rem;
+    line-height: 1.4;
+    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.report-lost-page .report-field input::placeholder,
+.report-lost-page .report-field textarea::placeholder {
+    color: #9aa3b3;
+    opacity: 1;
+}
+
+.report-lost-page .report-field textarea {
+    min-height: 5rem;
+    resize: vertical;
+}
+
+.report-lost-page .report-field select {
+    appearance: none;
+    padding-right: 2rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231c2a59' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.65rem center;
+    background-size: 0.8rem;
+}
+
+.report-lost-page .report-field input:focus,
+.report-lost-page .report-field select:focus,
+.report-lost-page .report-field textarea:focus {
+    border-color: var(--golden);
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(240, 165, 0, 0.13);
+}
+
+.report-lost-page .report-field .is-invalid {
+    border-color: #d93025;
+}
+
+.report-lost-page .report-field-error {
+    margin: 0.28rem 0 0;
+    color: #bd2f2a;
+    font-size: 0.68rem;
+    line-height: 1.35;
+}
+
+.report-lost-page .report-field-help {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 0.35rem 0 0;
+    color: #929bad;
+    font-size: 0.58rem;
+    line-height: 1.35;
+}
+
+.report-lost-page .report-field-help svg {
+    width: 0.8rem;
+    height: 0.8rem;
+    flex: 0 0 auto;
+    color: var(--golden);
+}
+
+.report-lost-page .report-additional-section > .report-field {
+    padding-top: 0.85rem;
+}
+
+.report-lost-page .report-photo-input {
+    display: none;
+}
+
+.report-lost-page .report-upload-area {
+    display: flex;
+    width: 100%;
+    min-height: 7.4rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 1rem;
+    border: 1px dashed #cbd2df;
+    border-radius: 0.4rem;
+    background: #f7f8fa;
+    color: #1c2a59;
+    cursor: pointer;
+    font: inherit;
+    transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.report-lost-page .report-upload-area:hover {
+    border-color: var(--golden);
+    background: #fffdf7;
+}
+
+.report-lost-page .report-upload-area:focus-visible,
+.report-lost-page .smart-mode-toggle:focus-visible,
+.report-lost-page .report-back-button:focus-visible,
+.report-lost-page .report-submit-button:focus-visible,
+.report-lost-page .report-photo-preview button:focus-visible {
+    outline: 3px solid rgba(240, 165, 0, 0.55);
+    outline-offset: 2px;
+}
+
+.report-lost-page .report-upload-icon {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.2rem;
+    border: 1px solid #e5e8ee;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--golden);
+}
+
+.report-lost-page .report-upload-icon svg {
+    width: 1.05rem;
+    height: 1.05rem;
+}
+
+.report-lost-page .report-upload-title {
+    font-size: 0.73rem;
+    font-weight: 650;
+}
+
+.report-lost-page .report-upload-help {
+    color: #929bad;
+    font-size: 0.62rem;
+}
+
+.report-lost-page .report-photo-preview {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-top: 0.65rem;
+    padding: 0.55rem;
+    border: 1px solid #e1e4eb;
+    border-radius: 0.4rem;
+    background: #fff;
+}
+
+.report-lost-page .report-photo-preview[hidden],
+.report-lost-page .smart-mode-note[hidden],
+.report-lost-page .report-field-error[hidden],
+.report-lost-page .report-submit-status[hidden] {
+    display: none;
+}
+
+.report-lost-page .report-photo-image {
+    width: 4rem;
+    height: 4rem;
+    flex: 0 0 4rem;
+    border-radius: 0.3rem;
+    object-fit: cover;
+}
+
+.report-lost-page .report-photo-preview-details {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.report-lost-page .report-photo-name {
+    overflow: hidden;
+    color: #53627d;
+    font-size: 0.68rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.report-lost-page .report-photo-preview-details > div {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 0.5rem;
+}
+
+.report-lost-page .report-photo-preview button {
+    padding: 0.3rem;
+    border: 0;
+    background: transparent;
+    color: #1c2a59;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.65rem;
+    font-weight: 650;
+}
+
+.report-lost-page .report-photo-preview .report-photo-remove {
+    color: #bd2f2a;
+}
+
+.report-lost-page .report-contact-field {
+    margin-top: 0.9rem;
+}
+
+.report-lost-page .report-submit-status {
+    margin: 0.9rem 0 0;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid rgba(240, 165, 0, 0.4);
+    border-radius: 0.3rem;
+    background: #fff8e6;
+    color: #765400;
+    font-size: 0.72rem;
+    line-height: 1.45;
+}
+
+.report-lost-page .report-submit-button {
+    display: flex;
+    width: 100%;
+    min-height: 2.6rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    margin-top: 0.95rem;
+    padding: 0.65rem 1rem;
+    border: 1px solid var(--golden);
+    border-radius: 0.28rem;
+    background: var(--golden);
+    color: #1c2a59;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 750;
+    transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.report-lost-page .report-submit-button:hover {
+    transform: translateY(-2px);
+    background: #ffb20c;
+    box-shadow: 0 0.35rem 0.8rem rgba(20, 33, 65, 0.14);
+}
+
+.report-lost-page .report-submit-button:active {
+    transform: translateY(0);
+    box-shadow: none;
+}
+
+.report-lost-page .report-submit-button svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+@media (max-width: 600px) {
+    .report-lost-page .report-lost-main {
+        padding: 6rem 0.8rem 2rem;
+    }
+
+    .report-lost-page .smart-mode-panel {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.65rem;
+    }
+
+    .report-lost-page .smart-mode-toggle {
+        width: 100%;
+    }
+
+    .report-lost-page .report-form-card {
+        padding: 1.05rem 0.85rem 1rem;
+    }
+
+    .report-lost-page .report-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.8rem;
+    }
+
+    .report-lost-page .report-field-full {
+        grid-column: auto;
+    }
+
+    .report-lost-page .report-field input,
+    .report-lost-page .report-field select {
+        min-height: 2.75rem;
+    }
+
+    .report-lost-page .report-field textarea {
+        min-height: 6rem;
+    }
+
+    .report-lost-page .report-photo-preview-details {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .report-lost-page .report-page-heading,
+    .report-lost-page .smart-mode-panel,
+    .report-lost-page .report-form-card {
+        animation: none;
     }
 }

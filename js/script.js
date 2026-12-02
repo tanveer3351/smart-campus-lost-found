@@ -44,6 +44,12 @@ menuToggle.addEventListener("click", function() {
     menuToggle.textContent = isOpen ? "✕" : "☰";
 });
 
+document.querySelectorAll("#report-btn, #report-bottom-btn").forEach((button) => {
+    button.addEventListener("click", () => {
+        window.location.href = "report-item.html";
+    });
+});
+
 /* ============================ PAGE ANIMATIONS & INTERACTIONS ============================ */
 
 const statisticsSection = document.querySelector(".quick-summary");
@@ -357,4 +363,169 @@ if (document.body.classList.contains("about-page")) {
         ...document.querySelectorAll(".about-value-card"),
         document.querySelector(".about-cta-content")
     ]);
+}
+
+const reportLostPage = document.querySelector(".report-lost-page");
+
+if (reportLostPage) {
+    const reportForm = reportLostPage.querySelector(".report-form-card");
+    const smartModeButton = reportLostPage.querySelector(".smart-mode-toggle");
+    const smartModeNote = reportLostPage.querySelector(".smart-mode-note");
+    const photoInput = reportLostPage.querySelector("#report-photo-input");
+    const photoUploadButton = reportLostPage.querySelector(".report-upload-area");
+    const photoPreview = reportLostPage.querySelector(".report-photo-preview");
+    const photoPreviewImage = reportLostPage.querySelector(".report-photo-image");
+    const photoName = reportLostPage.querySelector(".report-photo-name");
+    const photoError = reportLostPage.querySelector("#report-photo-error");
+    const submitStatus = reportLostPage.querySelector(".report-submit-status");
+    const photoChangeButton = reportLostPage.querySelector(".report-photo-change");
+    const photoRemoveButton = reportLostPage.querySelector(".report-photo-remove");
+    const validationFields = [
+        {
+            input: reportLostPage.querySelector("#item-title"),
+            error: reportLostPage.querySelector("#item-title-error")
+        },
+        {
+            input: reportLostPage.querySelector("#item-category"),
+            error: reportLostPage.querySelector("#item-category-error")
+        },
+        {
+            input: reportLostPage.querySelector("#item-description"),
+            error: reportLostPage.querySelector("#item-description-error")
+        },
+        {
+            input: reportLostPage.querySelector("#date-lost"),
+            error: reportLostPage.querySelector("#date-lost-error")
+        },
+        {
+            input: reportLostPage.querySelector("#item-location"),
+            error: reportLostPage.querySelector("#item-location-error")
+        }
+    ];
+    let photoPreviewUrl = null;
+
+    const clearPhotoError = () => {
+        photoError.hidden = true;
+        photoError.textContent = "";
+        photoInput.removeAttribute("aria-invalid");
+    };
+
+    const clearPhotoPreview = () => {
+        if (photoPreviewUrl) {
+            URL.revokeObjectURL(photoPreviewUrl);
+            photoPreviewUrl = null;
+        }
+
+        photoPreview.hidden = true;
+        photoPreviewImage.removeAttribute("src");
+        photoName.textContent = "";
+    };
+
+    const clearSubmitStatus = () => {
+        submitStatus.hidden = true;
+        submitStatus.textContent = "";
+    };
+
+    smartModeButton.addEventListener("click", () => {
+        const isEnabled = smartModeButton.getAttribute("aria-pressed") !== "true";
+
+        smartModeButton.setAttribute("aria-pressed", String(isEnabled));
+        smartModeButton.classList.toggle("is-on", isEnabled);
+        smartModeButton.querySelector("span").textContent = `Smart Mode ${isEnabled ? "ON" : "OFF"}`;
+        smartModeNote.hidden = !isEnabled;
+    });
+
+    photoUploadButton.addEventListener("click", () => photoInput.click());
+    photoChangeButton.addEventListener("click", () => photoInput.click());
+
+    photoInput.addEventListener("change", () => {
+        clearPhotoError();
+        clearSubmitStatus();
+
+        const [file] = photoInput.files;
+
+        if (!file) {
+            clearPhotoPreview();
+            return;
+        }
+
+        const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp"];
+        const allowedExtensions = [".jpg", ".jpeg", ".png", ".webp"];
+        const fileName = file.name.toLowerCase();
+        const hasAllowedType = file.type
+            ? allowedMimeTypes.includes(file.type)
+            : allowedExtensions.some((extension) => fileName.endsWith(extension));
+
+        if (!hasAllowedType) {
+            photoInput.value = "";
+            clearPhotoPreview();
+            photoError.textContent = "Choose a JPG, PNG, or WebP image.";
+            photoError.hidden = false;
+            photoInput.setAttribute("aria-invalid", "true");
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            photoInput.value = "";
+            clearPhotoPreview();
+            photoError.textContent = "The selected image must be 5MB or smaller.";
+            photoError.hidden = false;
+            photoInput.setAttribute("aria-invalid", "true");
+            return;
+        }
+
+        clearPhotoPreview();
+        photoPreviewUrl = URL.createObjectURL(file);
+        photoPreviewImage.src = photoPreviewUrl;
+        photoName.textContent = file.name;
+        photoPreview.hidden = false;
+    });
+
+    photoRemoveButton.addEventListener("click", () => {
+        photoInput.value = "";
+        clearPhotoPreview();
+        clearPhotoError();
+        clearSubmitStatus();
+        photoUploadButton.focus();
+    });
+
+    validationFields.forEach(({ input, error }) => {
+        const clearFieldError = () => {
+            input.classList.remove("is-invalid");
+            input.removeAttribute("aria-invalid");
+            error.hidden = true;
+            clearSubmitStatus();
+        };
+
+        input.addEventListener("input", clearFieldError);
+        input.addEventListener("change", clearFieldError);
+    });
+
+    reportForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        clearSubmitStatus();
+
+        let firstInvalidField = null;
+        validationFields.forEach(({ input, error }) => {
+            const isEmpty = input.value.trim() === "";
+
+            input.classList.toggle("is-invalid", isEmpty);
+            input.setAttribute("aria-invalid", String(isEmpty));
+            error.hidden = !isEmpty;
+
+            if (isEmpty && !firstInvalidField) {
+                firstInvalidField = input;
+            }
+        });
+
+        if (firstInvalidField) {
+            firstInvalidField.focus();
+            return;
+        }
+
+        submitStatus.textContent = "This page is not connected to a report submission service. Your report has not been sent.";
+        submitStatus.hidden = false;
+    });
+
+    window.addEventListener("pagehide", clearPhotoPreview, { once: true });
 }
