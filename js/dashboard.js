@@ -1,6 +1,7 @@
 const dashboardMenuToggle = document.querySelector(".dashboard-menu-toggle");
 const dashboardSidebar = document.querySelector(".dashboard-sidebar");
 const dashboardNavActions = dashboardSidebar.querySelectorAll(".dashboard-nav-action");
+const claimsDropdowns = Array.from(document.querySelectorAll(".claims-dropdown"));
 
 const closeDashboardMenu = () => {
     dashboardSidebar.classList.remove("is-open");
@@ -33,8 +34,56 @@ dashboardNavActions.forEach((action) => {
     });
 });
 
+claimsDropdowns.forEach((dropdown) => {
+    const control = dropdown.querySelector(".claims-control");
+    const controlLabel = dropdown.querySelector(".claims-control-label");
+    const options = Array.from(dropdown.querySelectorAll(".claims-menu-option"));
+
+    dropdown.addEventListener("toggle", () => {
+        control.setAttribute("aria-expanded", String(dropdown.open));
+
+        if (dropdown.open) {
+            claimsDropdowns.forEach((otherDropdown) => {
+                if (otherDropdown !== dropdown) {
+                    otherDropdown.open = false;
+                }
+            });
+        }
+    });
+
+    options.forEach((option) => {
+        option.addEventListener("click", () => {
+            options.forEach((otherOption) => {
+                const isSelected = otherOption === option;
+
+                otherOption.classList.toggle("is-selected", isSelected);
+                otherOption.setAttribute("aria-checked", String(isSelected));
+            });
+
+            controlLabel.textContent = option.textContent.trim();
+            dropdown.open = false;
+            control.focus();
+        });
+    });
+});
+
+document.addEventListener("click", (event) => {
+    claimsDropdowns.forEach((dropdown) => {
+        if (dropdown.open && !dropdown.contains(event.target)) {
+            dropdown.open = false;
+        }
+    });
+});
+
 document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
         closeDashboardMenu();
+
+        claimsDropdowns.forEach((dropdown) => {
+            if (dropdown.open) {
+                dropdown.open = false;
+                dropdown.querySelector(".claims-control").focus();
+            }
+        });
     }
 });
