@@ -1,6 +1,27 @@
 const linkItems = document.querySelectorAll(".navlinks ul li");
 const menuToggle = document.getElementById("menu-toggle");
 const navbar = document.querySelector(".navbar");
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const setupScrollReveals = (targets) => {
+    if (prefersReducedMotion || typeof IntersectionObserver !== "function") {
+        return;
+    }
+
+    const observer = new IntersectionObserver((entries, currentObserver) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                currentObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+
+    Array.from(targets).filter(Boolean).forEach((target) => {
+        target.classList.add("scroll-reveal");
+        observer.observe(target);
+    });
+};
 
 linkItems.forEach((item) => {
     item.addEventListener("click", function() {
@@ -164,50 +185,165 @@ if (
     });
 }
 
-if (
-    workingBoxesContainer &&
-    window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-) {
-    workingBoxesContainer.querySelectorAll(".working-boxes").forEach((card) => {
-        let pointerX = 0;
-        let pointerY = 0;
-        let frameId = null;
+const lostItemsGrid = document.querySelector(".lost-items-grid");
 
-        const updateTilt = () => {
-            frameId = null;
+if (lostItemsGrid) {
+    const sourceCards = Array.from(lostItemsGrid.children);
 
-            const bounds = card.getBoundingClientRect();
-            const relativeX = Math.max(0, Math.min(1, (pointerX - bounds.left) / bounds.width));
-            const relativeY = Math.max(0, Math.min(1, (pointerY - bounds.top) / bounds.height));
+    if (sourceCards.length === 0) {
+        throw new Error("The Lost Items grid requires at least one source card.");
+    }
 
-            card.style.setProperty("--step-tilt-x", `${((0.5 - relativeY) * 6).toFixed(2)}deg`);
-            card.style.setProperty("--step-tilt-y", `${((relativeX - 0.5) * 6).toFixed(2)}deg`);
-            card.classList.add("is-tilting");
-        };
+    const itemsPerPage = 12;
+    const pageCount = 3;
+    const filterForm = document.querySelector(".lost-items-filters");
+    const keywordField = filterForm.querySelector('[name="keyword"]');
+    const categoryField = filterForm.querySelector('[name="category"]');
+    const locationField = filterForm.querySelector('[name="location"]');
+    const emptyState = document.querySelector(".lost-items-empty-state");
+    const pageIndicator = document.querySelector(".lost-items-page-indicator");
+    const previousPageButton = document.querySelector(".lost-items-previous-page");
+    const nextPageButton = document.querySelector(".lost-items-next-page");
+    const cards = [];
+    const searchAliases = new Map([["electric", "electronics"]]);
+    let currentPage = 1;
 
-        card.addEventListener("pointermove", (event) => {
-            if (event.pointerType === "touch") {
-                return;
-            }
+    const normalizeSearchText = (value) => value
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim()
+        .replace(/\s+/g, " ");
 
-            pointerX = event.clientX;
-            pointerY = event.clientY;
+    lostItemsGrid.replaceChildren();
 
-            if (frameId === null) {
-                frameId = window.requestAnimationFrame(updateTilt);
+    for (let pageIndex = 0; pageIndex < pageCount; pageIndex += 1) {
+        for (let itemIndex = 0; itemIndex < itemsPerPage; itemIndex += 1) {
+            const sourceIndex = (itemIndex + pageIndex) % sourceCards.length;
+            const card = sourceCards[sourceIndex].cloneNode(true);
+
+            card.dataset.page = String(pageIndex + 1);
+            cards.push(card);
+            lostItemsGrid.append(card);
+        }
+    }
+
+    const renderCurrentPage = () => {
+        const keywordTerms = normalizeSearchText(keywordField.value).split(" ").filter(Boolean);
+        const category = normalizeSearchText(categoryField.value);
+        const locationTerms = normalizeSearchText(locationField.value).split(" ").filter(Boolean);
+        let visibleCount = 0;
+
+        cards.forEach((card) => {
+            const cardCategory = normalizeSearchText(card.querySelector(".icon-catagory p").textContent);
+            const cardLocation = normalizeSearchText(card.querySelector(".item-location p").textContent);
+            const searchableText = normalizeSearchText([
+                card.querySelector(".item-detail h3").textContent,
+                card.querySelector(".item-detail > p").textContent,
+                cardLocation,
+                card.querySelector(".item-time p").textContent,
+                cardCategory,
+                card.querySelector(".status-flag").textContent
+            ].join(" "));
+            const matchesKeyword = keywordTerms.every((term) => {
+                const alias = searchAliases.get(term);
+                return searchableText.includes(term) || Boolean(alias && searchableText.includes(alias));
+            });
+            const matchesLocation = locationTerms.every((term) => cardLocation.includes(term));
+            const matches = matchesKeyword &&
+                (!category || cardCategory === category) &&
+                matchesLocation;
+            const isCurrentPage = card.dataset.page === String(currentPage);
+
+            card.hidden = !matches || !isCurrentPage;
+
+            if (matches && isCurrentPage) {
+                visibleCount += 1;
             }
         });
 
-        card.addEventListener("pointerleave", () => {
-            if (frameId !== null) {
-                window.cancelAnimationFrame(frameId);
-                frameId = null;
-            }
+        emptyState.hidden = visibleCount > 0;
+        pageIndicator.textContent = `Page ${currentPage} of ${pageCount}`;
+        previousPageButton.disabled = currentPage === 1;
+        nextPageButton.disabled = currentPage === pageCount;
+    };
 
-            card.classList.remove("is-tilting");
-            card.style.removeProperty("--step-tilt-x");
-            card.style.removeProperty("--step-tilt-y");
+    const resetToFirstPage = () => {
+        currentPage = 1;
+        renderCurrentPage();
+    };
+
+    const revealCurrentPage = () => {
+        if (!prefersReducedMotion) {
+            cards.forEach((card, index) => {
+                if (!card.hidden) {
+                    card.getAnimations().forEach((animation) => animation.cancel());
+                    card.animate([
+                        { opacity: 0, transform: "translateY(36px) scale(0.94)", filter: "blur(3px)" },
+                        { opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0)" }
+                    ], {
+                        duration: 600,
+                        delay: (index % itemsPerPage) * 40,
+                        easing: "ease-out"
+                    });
+                }
+            });
+        }
+
+        const navbar = document.querySelector(".navbar");
+        const navbarBottom = navbar ? navbar.getBoundingClientRect().bottom : 0;
+        const filtersTop = window.scrollY + filterForm.getBoundingClientRect().top;
+
+        window.scrollTo({
+            top: Math.max(0, filtersTop - navbarBottom - 12),
+            behavior: prefersReducedMotion ? "auto" : "smooth"
         });
+    };
+
+    filterForm.addEventListener("input", resetToFirstPage);
+    filterForm.addEventListener("change", resetToFirstPage);
+    filterForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        resetToFirstPage();
     });
+
+    previousPageButton.addEventListener("click", () => {
+        if (currentPage > 1) {
+            currentPage -= 1;
+            renderCurrentPage();
+            revealCurrentPage();
+        }
+    });
+
+    nextPageButton.addEventListener("click", () => {
+        if (currentPage < pageCount) {
+            currentPage += 1;
+            renderCurrentPage();
+            revealCurrentPage();
+        }
+    });
+
+    renderCurrentPage();
+
+    setupScrollReveals([
+        filterForm,
+        ...cards,
+        emptyState,
+        document.querySelector(".lost-items-pagination"),
+        document.querySelector(".lost-items-help")
+    ]);
+}
+
+if (document.body.classList.contains("home-page")) {
+    setupScrollReveals([
+        document.querySelector(".working-section .working-text"),
+        document.querySelector(".features-section .features-heading"),
+        ...document.querySelectorAll(".feature-boxes-container .feature-boxes"),
+        document.querySelector(".recent-lost-text"),
+        ...document.querySelectorAll(".recent-lost-boxes .lost-boxes"),
+        document.querySelector(".recent-found-text"),
+        ...document.querySelectorAll(".recent-found-boxes .found-boxes"),
+        document.querySelector(".FAQ-heading"),
+        ...document.querySelectorAll(".FAQ-boxes"),
+        document.querySelector(".dont-see-container")
+    ]);
 }
