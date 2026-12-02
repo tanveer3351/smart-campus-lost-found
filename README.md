@@ -75,29 +75,25 @@ The system will allow users to report lost items, report found items, search exi
 ## 📂 Project Structure
 
 ```text
-Smart-University-Lost-and-Found/
+Smart-Campus-Lost-and-Found/
 │
 ├── index.html
-├── about.html
+├── about-us.html
 ├── lost-items.html
-├── found-items.html
 ├── report-item.html
 ├── login.html
 ├── register.html
 │
 ├── css/
-│   └── style.css
+│   └── style3.css
 │
 ├── js/
 │   └── script.js
 │
 ├── images/
-│   └── logo.png
 │
 └── README.md
 ```
-
-*Note: This is the proposed frontend structure and may change during development.*
 
 ## 🚀 Getting Started
 
