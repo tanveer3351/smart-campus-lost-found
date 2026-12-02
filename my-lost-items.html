@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="View and search your personal lost item reports.">
+    <title>My Lost Items | SIBAUNI Lost &amp; Found</title>
+    <link rel="stylesheet" href="css/style3.css">
+    <script src="js/script.js" defer></script>
+    <script src="js/my-lost-items.js" defer></script>
+</head>
+<body class="lost-items-page my-lost-items-page">
+    <header class="header">
+        <nav class="navbar" aria-label="Main navigation">
+            <div class="logo">
+                <div class="logo-text">
+                    <h2>SIBA<span id="uni">UNI</span></h2>
+                </div>
+                <h3 class="lostfound">Lost &amp; Found</h3>
+            </div>
+
+            <div class="navlinks">
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="lost-items.html">Lost Items</a></li>
+                    <li><a href="index.html#recent-found-items">Found Items</a></li>
+                    <li><a href="user-dashboard.html#dashboard-matches">AI Potential Matches</a></li>
+                    <li><a href="about-us.html">About Us</a></li>
+                </ul>
+            </div>
+
+            <div class="navbright">
+                <a href="report-item.html" id="report-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M5 12h14" />
+                        <path d="M12 5v14" />
+                    </svg>
+                    <h3 id="report-text">Report Item</h3>
+                </a>
+                <button class="my-lost-notifications" type="button" aria-label="Notifications are unavailable" disabled>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                        <path d="M10 21h4" />
+                    </svg>
+                </button>
+                <a class="my-lost-account" href="user-dashboard.html" aria-label="Tanveer's dashboard">
+                    <span class="my-lost-avatar" aria-hidden="true">T</span>
+                    <span>Tanveer</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </a>
+            </div>
+
+            <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation" aria-expanded="false" type="button">☰</button>
+        </nav>
+    </header>
+
+    <section class="my-lost-items-hero" aria-labelledby="my-lost-items-heading">
+        <div class="my-lost-items-hero-content">
+            <a class="my-lost-items-back" href="user-dashboard.html">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6" />
+                </svg>
+                Back to dashboard
+            </a>
+            <h1 class="my-lost-items-title" id="my-lost-items-heading">My Lost Items</h1>
+            <p class="my-lost-items-description">Reports you created for lost items.</p>
+        </div>
+    </section>
+
+    <main class="my-lost-items-main">
+        <div class="my-lost-items-content">
+            <form class="lost-items-filters my-lost-items-filters" action="my-lost-items.html" method="get" role="search" aria-label="Search your lost item reports" data-search-empty-message="No lost item reports match your search.">
+                <div class="lost-items-keyword">
+                    <label class="lost-items-keyword-field">
+                        <span class="lost-items-visually-hidden">Search by keyword</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="m20 20-4-4" />
+                        </svg>
+                        <input id="my-lost-keyword" name="keyword" type="search" placeholder="Search by keyword..." autocomplete="off">
+                    </label>
+                    <button class="lost-items-search-button" type="submit" aria-label="Search your reports">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="m20 20-4-4" />
+                        </svg>
+                    </button>
+                </div>
+                <label class="lost-items-select-field">
+                    <span class="lost-items-visually-hidden">Filter by category</span>
+                    <select id="my-lost-category" name="category">
+                        <option value="">All Categories</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Books">Books</option>
+                        <option value="Clothing">Clothing</option>
+                        <option value="Keys">Keys</option>
+                        <option value="ID Card">ID Card</option>
+                        <option value="Bag">Bag</option>
+                        <option value="Jewelry">Jewelry</option>
+                        <option value="Sports">Sports</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </label>
+                <label class="lost-items-location-field">
+                    <span class="lost-items-visually-hidden">Filter by location</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                        <circle cx="12" cy="10" r="2.5" />
+                    </svg>
+                    <input id="my-lost-location" name="location" type="search" placeholder="Filter by location..." autocomplete="off">
+                </label>
+            </form>
+
+            <section class="my-lost-items-empty" aria-labelledby="my-lost-items-empty-title">
+                <div class="my-lost-items-empty-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="m20 20-4-4" />
+                    </svg>
+                </div>
+                <h2 id="my-lost-items-empty-title">No lost item reports yet</h2>
+                <p class="my-lost-items-empty-description" role="status" aria-live="polite">Create a lost item report to see it here.</p>
+                <a class="my-lost-items-report-button" href="report-item.html">Report Lost Item</a>
+            </section>
+        </div>
+    </main>
+
+    <div class="break-section" aria-hidden="true"></div>
+    <footer>
+        <section class="footer-links-section">
+            <div class="links-container">
+                <div class="links-boxes" id="system-details">
+                    <div class="system-logo">
+                        <div class="logo-text">
+                            <h2>SIBA<span class="my-lost-uni">UNI</span></h2>
+                        </div>
+                        <p>The Smart Campus Lost &amp; Found System is an AI-powered platform helping SIBAU students recover their belongings quickly and safely.</p>
+                    </div>
+                </div>
+                <div class="links-boxes" id="quick-links">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="index.html"><span></span>Home</a></li>
+                        <li><a href="lost-items.html"><span></span>Lost Items</a></li>
+                        <li><a href="index.html#recent-found-items"><span></span>Found Items</a></li>
+                        <li><a href="about-us.html"><span></span>About Us</a></li>
+                    </ul>
+                </div>
+                <div class="links-boxes" id="resources">
+                    <h4>Resources</h4>
+                    <ul>
+                        <li><a href="index.html#claim-item-faq"><span></span>How to Claim an Item</a></li>
+                        <li><a href="index.html#reporting-guidelines"><span></span>Reporting Guidelines</a></li>
+                        <li><a href="index.html#ai-matching-faq"><span></span>AI Matching System</a></li>
+                        <li><a href="mailto:info@iba-suk.edu.pk"><span></span>Student Support</a></li>
+                    </ul>
+                </div>
+                <div class="contact-info">
+                    <h4>Lost &amp; Found Office</h4>
+                    <div class="contact-item">
+                        <div class="contact-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F0A500" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                                <circle cx="12" cy="10" r="2.5" />
+                            </svg>
+                        </div>
+                        <div class="contact-details"><h4>Knowledge center, 1st Floor</h4><p>SIBAU Main Campus</p></div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F0A500" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="9" />
+                                <path d="M12 7v5l3 2" />
+                            </svg>
+                        </div>
+                        <div class="contact-details"><h4>Mon - Fri: 9:00 AM - 5:00 PM</h4><p>Closed on public holidays</p></div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F0A500" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="5" width="18" height="14" rx="2" />
+                                <path d="m3 7 9 6 9-6" />
+                            </svg>
+                        </div>
+                        <div class="contact-details"><h4>info@iba-suk.edu.pk</h4><p>We respond within 24 hours</p></div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F0A500" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.58 2.8.7A2 2 0 0 1 22 16.92Z" />
+                            </svg>
+                        </div>
+                        <div class="contact-details"><h4>071-5644000-05</h4><p>Ext: 12345</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="copy-right-section">
+            <div class="copy-right-container">
+                <p>&copy; 2026 SIBAU UNI &ndash; Sukkur Institute of Business Administration University. All rights reserved.</p>
+                <nav class="legal-links" aria-label="Legal links">
+                    <span>Privacy Policy</span>
+                    <span>Terms of Use</span>
+                    <a href="https://www.iba-suk.edu.pk/" class="institution-link">SIBAU UNI <span aria-hidden="true">&#8599;</span></a>
+                </nav>
+            </div>
+        </section>
+    </footer>
+</body>
+</html>

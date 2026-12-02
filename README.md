@@ -81,6 +81,10 @@ Smart-Campus-Lost-and-Found/
 ├── about-us.html
 ├── lost-items.html
 ├── report-item.html
+├── user-dashboard.html
+├── my-claims.html
+├── my-lost-items.html
+├── my-found-items.html
 ├── login.html
 ├── register.html
 │
@@ -88,6 +92,8 @@ Smart-Campus-Lost-and-Found/
 │   └── style3.css
 │
 ├── js/
+│   ├── dashboard.js
+│   ├── my-lost-items.js
 │   └── script.js
 │
 ├── images/
