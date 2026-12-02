@@ -84,6 +84,7 @@ Smart-Campus-Lost-and-Found/
 ├── user-dashboard.html
 ├── my-claims.html
 ├── my-lost-items.html
+├── my-found-items.html
 ├── login.html
 ├── register.html
 │

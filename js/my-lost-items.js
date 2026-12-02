@@ -1,25 +1,25 @@
-const myLostItemsForm = document.querySelector(".my-lost-items-filters");
+const myItemsForm = document.querySelector(".my-lost-items-filters");
 
-if (myLostItemsForm) {
+if (myItemsForm) {
     const emptyDescription = document.querySelector(".my-lost-items-empty-description");
     const defaultDescription = emptyDescription.textContent;
 
-    myLostItemsForm.addEventListener("submit", (event) => {
+    myItemsForm.addEventListener("submit", (event) => {
         event.preventDefault();
 
-        const hasSearchCriteria = Array.from(new FormData(myLostItemsForm).values())
+        const hasSearchCriteria = Array.from(new FormData(myItemsForm).values())
             .some((value) => String(value).trim() !== "");
 
         emptyDescription.textContent = hasSearchCriteria
-            ? "No lost item reports match your search."
+            ? myItemsForm.dataset.searchEmptyMessage
             : defaultDescription;
     });
 
-    myLostItemsForm.addEventListener("input", () => {
+    myItemsForm.addEventListener("input", () => {
         emptyDescription.textContent = defaultDescription;
     });
 
-    myLostItemsForm.addEventListener("change", () => {
+    myItemsForm.addEventListener("change", () => {
         emptyDescription.textContent = defaultDescription;
     });
 }
