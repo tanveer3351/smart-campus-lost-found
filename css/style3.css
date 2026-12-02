@@ -2812,12 +2812,12 @@ h1 {
 .about-hero {
     position: relative;
     display: flex;
-    min-height: calc(41rem - 3.125rem);
+    min-height: calc(41rem - 3.125rem - 15px);
     align-items: flex-start;
     justify-content: center;
     overflow: hidden;
     margin-top: 3.125rem;
-    padding: calc(13.25rem - 3.125rem) 1.25rem 7rem;
+    padding: calc(13.25rem - 3.125rem) 1.25rem calc(7rem - 15px);
     background-image:
         radial-gradient(circle at 14% 82%, rgba(0, 132, 137, 0.18), transparent 16rem),
         radial-gradient(circle at 98% 10%, rgba(240, 165, 0, 0.12), transparent 12rem),
@@ -3265,7 +3265,7 @@ h1 {
 
 @media (max-width: 860px) {
     .about-hero {
-        min-height: calc(38rem - 3.125rem);
+        min-height: calc(38rem - 3.125rem - 15px);
         padding-top: calc(11rem - 3.125rem);
     }
 
@@ -3293,8 +3293,8 @@ h1 {
 
 @media (max-width: 600px) {
     .about-hero {
-        min-height: calc(35rem - 3.125rem);
-        padding: calc(9.5rem - 3.125rem) 1rem 6rem;
+        min-height: calc(35rem - 3.125rem - 15px);
+        padding: calc(9.5rem - 3.125rem) 1rem calc(6rem - 15px);
     }
 
     .about-hero h1 {
