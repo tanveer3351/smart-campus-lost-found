@@ -23,6 +23,81 @@ const setupScrollReveals = (targets) => {
     });
 };
 
+const setupHomepageBoxReveals = () => {
+    if (prefersReducedMotion || typeof IntersectionObserver !== "function") {
+        return;
+    }
+
+    const groups = [
+        {
+            selector: ".feature-boxes-container .feature-boxes",
+            getStyle: (index) => ({
+                x: index % 2 === 0 ? "-1.5rem" : "1.5rem",
+                y: "0px",
+                scale: "0.96",
+                delay: `${index * 80}ms`
+            })
+        },
+        {
+            selector: ".recent-lost-boxes .lost-boxes",
+            getStyle: (index, count) => ({
+                x: "0px",
+                y: "1.1rem",
+                scale: "0.86",
+                delay: `${Math.abs(index - (count - 1) / 2) * 120}ms`
+            })
+        },
+        {
+            selector: ".recent-found-boxes .found-boxes",
+            getStyle: (index) => ({
+                x: index === 0 ? "-1.5rem" : index === 2 ? "1.5rem" : "0px",
+                y: index === 1 ? "1.25rem" : "0px",
+                scale: "0.95",
+                delay: `${index * 90}ms`
+            })
+        },
+        {
+            selector: ".FAQ-box-container .FAQ-boxes",
+            getStyle: (index) => ({
+                x: index % 3 === 0 ? "-0.75rem" : index % 3 === 2 ? "0.75rem" : "0px",
+                y: "1.1rem",
+                scale: "0.94",
+                delay: `${(index % 3) * 60 + Math.floor(index / 3) * 40}ms`
+            })
+        }
+    ];
+    const targets = [];
+
+    groups.forEach(({ selector, getStyle }) => {
+        const elements = Array.from(document.querySelectorAll(selector));
+
+        elements.forEach((element, index) => {
+            const style = getStyle(index, elements.length);
+            element.classList.add("home-card-reveal");
+            element.style.setProperty("--home-reveal-x", style.x);
+            element.style.setProperty("--home-reveal-y", style.y);
+            element.style.setProperty("--home-reveal-scale", style.scale);
+            element.style.setProperty("--home-reveal-delay", style.delay);
+            targets.push(element);
+        });
+    });
+
+    if (targets.length === 0) {
+        return;
+    }
+
+    const observer = new IntersectionObserver((entries, currentObserver) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                currentObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.15, rootMargin: "0px 0px -32px 0px" });
+
+    targets.forEach((target) => observer.observe(target));
+};
+
 linkItems.forEach((item) => {
     item.addEventListener("click", function() {
         const activeItem = document.querySelector(".navlinks ul li.active");
@@ -343,15 +418,12 @@ if (document.body.classList.contains("home-page")) {
     setupScrollReveals([
         document.querySelector(".working-section .working-text"),
         document.querySelector(".features-section .features-heading"),
-        ...document.querySelectorAll(".feature-boxes-container .feature-boxes"),
         document.querySelector(".recent-lost-text"),
-        ...document.querySelectorAll(".recent-lost-boxes .lost-boxes"),
         document.querySelector(".recent-found-text"),
-        ...document.querySelectorAll(".recent-found-boxes .found-boxes"),
         document.querySelector(".FAQ-heading"),
-        ...document.querySelectorAll(".FAQ-boxes"),
         document.querySelector(".dont-see-container")
     ]);
+    setupHomepageBoxReveals();
 }
 
 if (document.body.classList.contains("about-page")) {
