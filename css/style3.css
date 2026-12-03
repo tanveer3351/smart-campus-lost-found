@@ -6803,3 +6803,550 @@ h1 {
         animation: none;
     }
 }
+
+/* ============================ PROFILE SETTINGS PAGE ============================ */
+
+.settings-page .settings-main {
+    min-height: 100vh;
+    padding: 34px 30px 48px;
+}
+
+.settings-content {
+    width: 100%;
+    max-width: 654px;
+    margin: 0 auto;
+    animation: hero-fade-up 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.settings-page-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 26px;
+}
+
+.settings-heading-icon {
+    display: grid;
+    width: 33px;
+    height: 33px;
+    flex: 0 0 33px;
+    place-items: center;
+    border: 1px solid rgba(240, 165, 0, 0.35);
+    border-radius: 9px;
+    background: #fffaf0;
+    color: #efa300;
+}
+
+.settings-heading-icon svg {
+    width: 17px;
+    height: 17px;
+}
+
+.settings-page-heading h1 {
+    margin: 0;
+    color: #1c2a59;
+    font-size: 1.28rem;
+    font-weight: 760;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+}
+
+.settings-page-heading p {
+    margin: 2px 0 0;
+    color: #758092;
+    font-size: 0.68rem;
+    line-height: 1.4;
+}
+
+.settings-profile-card {
+    display: flex;
+    min-height: 117px;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 25px;
+    padding: 20px 25px;
+    border: 1px solid #e3e6ec;
+    border-radius: 17px;
+    background: linear-gradient(110deg, #fff 0%, #fbfcfd 100%);
+    box-shadow: 0 1px 2px rgba(28, 42, 89, 0.025);
+}
+
+.settings-profile-avatar {
+    display: grid;
+    width: 64px;
+    height: 64px;
+    flex: 0 0 64px;
+    place-items: center;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #1c2a59 0%, #07898e 100%);
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 750;
+}
+
+.settings-profile-details {
+    min-width: 0;
+}
+
+.settings-profile-details h2 {
+    margin: 0 0 7px;
+    color: #1c2a59;
+    font-size: 1.08rem;
+    font-weight: 750;
+    line-height: 1.2;
+}
+
+.settings-profile-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.settings-role-badge {
+    display: inline-flex;
+    min-height: 21px;
+    align-items: center;
+    padding: 0 9px;
+    border: 1px solid rgba(240, 165, 0, 0.25);
+    border-radius: 999px;
+    background: #fffaf0;
+    color: #d58e00;
+    font-size: 0.56rem;
+    font-weight: 750;
+    letter-spacing: 0.06em;
+}
+
+.settings-student-id {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #526077;
+    font-size: 0.65rem;
+}
+
+.settings-student-id svg {
+    width: 12px;
+    height: 12px;
+    color: #18af71;
+}
+
+.settings-profile-form {
+    display: grid;
+    gap: 22px;
+}
+
+.settings-fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 15px 19px 18px;
+    border: 1px solid #e3e6ec;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(28, 42, 89, 0.025);
+}
+
+.settings-fieldset legend {
+    padding: 0 6px;
+    color: #34425e;
+    font-size: 0.59rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+}
+
+.settings-field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.settings-field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.settings-field > label {
+    color: #26375d;
+    font-size: 0.58rem;
+    font-weight: 750;
+}
+
+.settings-field > label span {
+    color: #d63434;
+}
+
+.settings-field input {
+    width: 100%;
+    min-width: 0;
+    height: 37px;
+    padding: 0 12px;
+    border: 1px solid #dfe3e9;
+    border-radius: 9px;
+    outline: none;
+    background: #f3f4f6;
+    color: #33415f;
+    font: inherit;
+    font-size: 0.69rem;
+    transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.settings-field input:focus {
+    border-color: #e8a000;
+    outline: none;
+    background: #fff;
+    box-shadow: none;
+}
+
+.settings-field input:read-only {
+    cursor: default;
+}
+
+.settings-field small {
+    color: #8893a4;
+    font-size: 0.58rem;
+    line-height: 1.4;
+}
+
+.settings-readonly-field {
+    position: relative;
+    min-width: 0;
+}
+
+.settings-readonly-field input {
+    padding-right: 79px;
+}
+
+.settings-readonly-field > span {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    color: #748094;
+    font-size: 0.52rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.settings-contact-fieldset {
+    margin-bottom: 0;
+}
+
+.settings-phone-field {
+    max-width: 360px;
+}
+
+.settings-phone-preview {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #18a96b !important;
+    font-size: 0.59rem !important;
+    font-weight: 650;
+}
+
+.settings-phone-preview svg {
+    width: 11px;
+    height: 11px;
+}
+
+.settings-information {
+    padding: 0 19px 16px;
+    border: 1px solid #c9ddff;
+    border-radius: 15px;
+    background: #eff6ff;
+}
+
+.settings-information h2 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: -8px 0 12px;
+    color: #2874d0;
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+}
+
+.settings-information h2 svg {
+    width: 12px;
+    height: 12px;
+    fill: #60a5fa;
+    color: #fff;
+}
+
+.settings-information p {
+    margin: 0;
+    color: #365f9a;
+    font-size: 0.59rem;
+    line-height: 1.55;
+}
+
+.settings-information p strong {
+    color: #174b93;
+}
+
+.settings-save-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.settings-form-status {
+    align-self: stretch;
+    margin: 0;
+    color: #3a6f55;
+    font-size: 0.67rem;
+    line-height: 1.45;
+}
+
+.settings-save-button {
+    display: inline-flex;
+    min-height: 39px;
+    align-items: center;
+    justify-content: center;
+    justify-self: end;
+    gap: 7px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 9px;
+    background: #1c2a59;
+    box-shadow: 0 2px 4px rgba(28, 42, 89, 0.18);
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.66rem;
+    font-weight: 750;
+    transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.settings-save-button:hover {
+    transform: translateY(-1px);
+    background: #283a76;
+}
+
+.settings-save-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.settings-save-button svg {
+    width: 13px;
+    height: 13px;
+}
+
+.settings-danger-zone {
+    margin-top: 21px;
+    padding: 0 19px 18px;
+    border: 1px solid #ffcaca;
+    border-radius: 15px;
+    background: #fff3f3;
+}
+
+.settings-danger-zone > h2 {
+    margin: -8px 0 13px;
+    padding: 0 6px;
+    background: #fff3f3;
+    color: #d12e2e;
+    font-size: 0.61rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+}
+
+.settings-danger-zone > p {
+    margin: 0 0 12px;
+    color: #b34545;
+    font-size: 0.6rem;
+    line-height: 1.5;
+}
+
+#settings-delete-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+}
+
+#settings-delete-form input {
+    width: 100%;
+    min-width: 0;
+    height: 37px;
+    padding: 0 12px;
+    border: 1px solid #dfe3e9;
+    border-radius: 9px;
+    outline: none;
+    background: #f3f4f6;
+    color: #33415f;
+    font: inherit;
+    font-size: 0.67rem;
+}
+
+#settings-delete-form input:focus {
+    border-color: #e8a000;
+    outline: none;
+    background: #fff;
+    box-shadow: none;
+}
+
+#settings-delete-form input::placeholder {
+    color: #98a2b3;
+    opacity: 1;
+}
+
+.settings-delete-status {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: #a42e2e;
+    font-size: 0.62rem;
+    line-height: 1.45;
+}
+
+.settings-delete-button {
+    min-height: 36px;
+    grid-column: 2;
+    justify-self: end;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 9px;
+    background: #e51f26;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.64rem;
+    font-weight: 750;
+    transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.settings-delete-button:hover {
+    transform: translateY(-1px);
+    background: #c91d23;
+}
+
+.settings-danger-zone > small {
+    display: block;
+    margin-top: 8px;
+    color: #a64b4b;
+    font-size: 0.56rem;
+    line-height: 1.4;
+}
+
+.settings-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.settings-page :focus-visible {
+    outline: 2px solid rgba(240, 165, 0, 0.8);
+    outline-offset: 2px;
+}
+
+.settings-page input:focus-visible {
+    outline: none;
+}
+
+.settings-page [hidden] {
+    display: none !important;
+}
+
+@media (max-width: 1100px) {
+    .settings-page .settings-main {
+        padding-right: 24px;
+        padding-left: 24px;
+    }
+}
+
+@media (max-width: 860px) {
+    .settings-page .settings-main {
+        padding: 86px 24px 36px;
+    }
+}
+
+@media (max-width: 600px) {
+    .settings-page .settings-main {
+        padding: 77px 14px 26px;
+    }
+
+    .settings-page-heading {
+        margin-bottom: 18px;
+    }
+
+    .settings-page-heading h1 {
+        font-size: 1.16rem;
+    }
+
+    .settings-profile-card {
+        min-height: 100px;
+        gap: 13px;
+        margin-bottom: 19px;
+        padding: 15px;
+    }
+
+    .settings-profile-avatar {
+        width: 54px;
+        height: 54px;
+        flex-basis: 54px;
+    }
+
+    .settings-profile-details h2 {
+        font-size: 0.98rem;
+    }
+
+    .settings-profile-meta {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .settings-profile-form {
+        gap: 18px;
+    }
+
+    .settings-fieldset {
+        padding: 13px 13px 15px;
+        border-radius: 14px;
+    }
+
+    .settings-field-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 13px;
+    }
+
+    .settings-information {
+        padding: 0 13px 13px;
+    }
+
+    .settings-danger-zone {
+        padding-right: 13px;
+        padding-left: 13px;
+    }
+
+    #settings-delete-form {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 9px;
+    }
+
+    .settings-delete-status,
+    .settings-delete-button {
+        grid-column: 1;
+    }
+
+    .settings-save-button {
+        width: 100%;
+    }
+
+    .settings-save-row {
+        align-items: stretch;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .settings-content {
+        animation: none;
+    }
+}

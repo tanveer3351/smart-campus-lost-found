@@ -88,6 +88,7 @@ Smart-Campus-Lost-and-Found/
 ├── valuable-items.html
 ├── potential-matches.html
 ├── messages.html
+├── settings.html
 ├── login.html
 ├── register.html
 │
@@ -101,6 +102,7 @@ Smart-Campus-Lost-and-Found/
 │   ├── valuable-items.js
 │   ├── potential-matches.js
 │   ├── messages.js
+│   ├── settings.js
 │   ├── qrcode-generator.js
 │   └── third-party-licenses.txt
 │
