@@ -8396,3 +8396,121 @@ h1 {
         flex-basis: 29px;
     }
 }
+
+.admin-filter-bar input:not(:disabled),
+.admin-filter-bar select:not(:disabled) {
+    background: #fff;
+    color: #33415f;
+}
+
+.admin-dashboard-page [hidden] {
+    display: none !important;
+}
+
+.admin-filter-bar input:focus,
+.admin-filter-bar select:focus {
+    border-color: #e8a000;
+    outline: none;
+    box-shadow: none;
+}
+
+.admin-data-table tbody tr[data-admin-search-item] > td {
+    padding: 13px 15px;
+    border-bottom: 1px solid #eef0f4;
+    color: #46536b;
+    font-size: 0.72rem;
+    line-height: 1.45;
+    vertical-align: middle;
+}
+
+.admin-data-table tbody tr[data-admin-search-item]:last-of-type > td {
+    border-bottom: 0;
+}
+
+.admin-record-title,
+.admin-record-meta {
+    display: block;
+}
+
+.admin-record-title {
+    color: #27385e;
+    font-size: 0.75rem;
+    font-weight: 750;
+}
+
+.admin-record-meta {
+    margin-top: 3px;
+    color: #8590a1;
+    font-size: 0.65rem;
+}
+
+.admin-status-pill {
+    display: inline-flex;
+    min-height: 24px;
+    align-items: center;
+    padding: 0 8px;
+    border: 1px solid #e6e9ef;
+    border-radius: 999px;
+    background: #f7f8fa;
+    color: #667287;
+    font-size: 0.61rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.admin-status-pending {
+    border-color: #f1dfae;
+    background: #fff9e9;
+    color: #9c7100;
+}
+
+.admin-status-flagged {
+    border-color: #f3d9d9;
+    background: #fff3f3;
+    color: #b34e4e;
+}
+
+.admin-status-hidden {
+    border-color: #dce7ff;
+    background: #f0f5ff;
+    color: #4774c5;
+}
+
+.admin-row-action {
+    min-height: 31px;
+    padding: 0 9px;
+    border: 1px solid #e2e6ec;
+    border-radius: 8px;
+    background: #f3f4f6;
+    color: #8b95a5;
+    cursor: not-allowed;
+    font: inherit;
+    font-size: 0.62rem;
+    white-space: nowrap;
+}
+
+.admin-category-grid li.admin-category-search-empty:not([hidden]) {
+    display: flex;
+    grid-column: 1 / -1;
+    min-height: 90px;
+    justify-content: center;
+    border-style: dashed;
+    color: #7b8698;
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.admin-category-grid li.admin-category-search-empty[hidden] {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .admin-data-table tbody tr[data-admin-search-item] > td {
+        padding: 11px 12px;
+    }
+
+    .admin-data-table tbody tr[data-admin-search-item] > td:last-child {
+        padding-right: 14px;
+    }
+}

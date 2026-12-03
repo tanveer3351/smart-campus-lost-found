@@ -8,6 +8,7 @@
     <title>Categories | Admin | Smart Campus Lost &amp; Found</title>
     <link rel="stylesheet" href="css/style3.css">
     <script src="js/dashboard.js" defer></script>
+    <script src="js/admin-search.js" defer></script>
 </head>
 
 <body class="dashboard-page admin-dashboard-page">
@@ -39,16 +40,21 @@
             <section class="dashboard-panel admin-content-panel admin-category-list" aria-labelledby="category-list-title">
                 <div class="admin-list-heading"><div><p class="admin-section-kicker">CURRENT FORM OPTIONS</p><h2 id="category-list-title">Categories in use</h2></div><button class="admin-disabled-button" type="button" disabled>Add category</button></div>
                 <p class="admin-panel-description">These values are currently listed in the report and lost-items forms. A shared category source is needed before changes can safely update all pages.</p>
+                <div class="admin-filter-bar admin-category-filter">
+                    <label class="admin-search-field"><span class="admin-visually-hidden">Search categories</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg><input type="search" placeholder="Search categories" data-admin-search></label>
+                    <span class="admin-filter-note" data-admin-search-status aria-live="polite">Search the current category options.</span>
+                </div>
                 <ul class="admin-category-grid" aria-label="Current item categories">
-                    <li><span class="admin-category-swatch" aria-hidden="true">E</span><span>Electronics</span></li>
-                    <li><span class="admin-category-swatch" aria-hidden="true">B</span><span>Books</span></li>
-                    <li><span class="admin-category-swatch" aria-hidden="true">C</span><span>Clothing</span></li>
-                    <li><span class="admin-category-swatch" aria-hidden="true">K</span><span>Keys</span></li>
-                    <li><span class="admin-category-swatch" aria-hidden="true">I</span><span>ID Card</span></li>
-                    <li><span class="admin-category-swatch" aria-hidden="true">B</span><span>Bag</span></li>
-                    <li><span class="admin-category-swatch" aria-hidden="true">J</span><span>Jewelry</span></li>
-                    <li><span class="admin-category-swatch" aria-hidden="true">S</span><span>Sports</span></li>
-                    <li><span class="admin-category-swatch" aria-hidden="true">O</span><span>Other</span></li>
+                    <li data-admin-search-item><span class="admin-category-swatch" aria-hidden="true">E</span><span>Electronics</span></li>
+                    <li data-admin-search-item><span class="admin-category-swatch" aria-hidden="true">B</span><span>Books</span></li>
+                    <li data-admin-search-item><span class="admin-category-swatch" aria-hidden="true">C</span><span>Clothing</span></li>
+                    <li data-admin-search-item><span class="admin-category-swatch" aria-hidden="true">K</span><span>Keys</span></li>
+                    <li data-admin-search-item><span class="admin-category-swatch" aria-hidden="true">I</span><span>ID Card</span></li>
+                    <li data-admin-search-item><span class="admin-category-swatch" aria-hidden="true">B</span><span>Bag</span></li>
+                    <li data-admin-search-item><span class="admin-category-swatch" aria-hidden="true">J</span><span>Jewelry</span></li>
+                    <li data-admin-search-item><span class="admin-category-swatch" aria-hidden="true">S</span><span>Sports</span></li>
+                    <li data-admin-search-item><span class="admin-category-swatch" aria-hidden="true">O</span><span>Other</span></li>
+                    <li class="admin-category-search-empty" data-admin-no-results hidden>No categories match your search.</li>
                 </ul>
                 <p class="admin-category-footnote">Changes are disabled so current reports and filters cannot become inconsistent.</p>
             </section>

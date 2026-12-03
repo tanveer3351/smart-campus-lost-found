@@ -104,6 +104,7 @@ Smart-Campus-Lost-and-Found/
 │
 ├── js/
 │   ├── dashboard.js
+│   ├── admin-search.js
 │   ├── my-lost-items.js
 │   ├── script.js
 │   ├── valuable-items.js
@@ -124,7 +125,7 @@ The Potential Matches page currently displays an empty state and filter feedback
 
 Messages support requests are kept in the current browser and are not delivered to administrators until a messaging backend is connected.
 
-The Admin Dashboard, Reports, Flagged Review, Categories, and Activity Log pages are responsive frontend prototypes that share the user dashboard styling and navigation patterns. Report data, moderation actions, category edits, and activity history are not connected to a backend or saved. Reports should be hidden from public view rather than permanently deleted by default; restoration and audit history require backend support.
+The Admin Dashboard, Reports, Flagged Review, Categories, and Activity Log pages are responsive frontend prototypes that share the user dashboard styling and navigation patterns. Report, flagged-review, and activity search controls filter clearly labeled demo rows in the current page; category search filters the existing hard-coded category options. None of this demo data or moderation action state is connected to a backend or saved. Reports should be hidden from public view rather than permanently deleted by default; restoration and audit history require backend support.
 
 ## 🚀 Getting Started
 

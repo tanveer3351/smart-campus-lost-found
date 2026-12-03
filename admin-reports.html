@@ -8,6 +8,7 @@
     <title>Reports | Admin | Smart Campus Lost &amp; Found</title>
     <link rel="stylesheet" href="css/style3.css">
     <script src="js/dashboard.js" defer></script>
+    <script src="js/admin-search.js" defer></script>
 </head>
 
 <body class="dashboard-page admin-dashboard-page">
@@ -48,7 +49,7 @@
             </header>
             <div class="admin-prototype-notice" role="note">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
-                <p><strong>Frontend prototype:</strong> report submissions are not stored or available to this page yet.</p>
+                <p><strong>Demo data:</strong> the example reports below are for testing search only; real submissions and moderation actions are not connected or saved.</p>
             </div>
 
             <section class="dashboard-panel admin-content-panel admin-list-panel" aria-labelledby="reports-list-title">
@@ -60,16 +61,33 @@
                     <label class="admin-search-field">
                         <span class="admin-visually-hidden">Search reports</span>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg>
-                        <input type="search" placeholder="Search reports" disabled>
+                        <input type="search" placeholder="Search title, ID, category, or location" data-admin-search>
                     </label>
-                    <label><span class="admin-visually-hidden">Filter by report status</span><select disabled><option>All statuses</option></select></label>
-                    <label><span class="admin-visually-hidden">Filter by report type</span><select disabled><option>All types</option></select></label>
-                    <span class="admin-filter-note">Filters activate when report data is connected.</span>
+                    <label><span class="admin-visually-hidden">Filter by report status</span><select data-admin-filter="status"><option value="">All statuses</option><option value="awaiting">Awaiting review</option><option value="flagged">Flagged</option><option value="hidden">Hidden from public</option></select></label>
+                    <label><span class="admin-visually-hidden">Filter by report type</span><select data-admin-filter="type"><option value="">All types</option><option value="lost">Lost</option><option value="found">Found</option></select></label>
+                    <span class="admin-filter-note" data-admin-search-status aria-live="polite">Showing demo reports. Search and filters run in this browser only.</span>
                 </div>
                 <div class="admin-table-wrap" role="region" aria-label="Reports table" tabindex="0">
                     <table class="admin-data-table">
                         <thead><tr><th scope="col">Report</th><th scope="col">Type</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
-                        <tbody><tr><td colspan="5"><div class="admin-table-empty"><strong>No report records available</strong><p>Submitted reports will appear here after a shared report data source is connected.</p></div></td></tr></tbody>
+                        <tbody>
+                            <tr data-admin-search-item data-status="awaiting" data-type="lost">
+                                <td><span class="admin-record-title">Blue water bottle</span><span class="admin-record-meta">LF-1042 · Other · Library</span></td>
+                                <td>Lost</td><td>Dec 3, 2026</td><td><span class="admin-status-pill admin-status-pending">Awaiting review</span></td>
+                                <td><button class="admin-row-action" type="button" disabled>Review unavailable</button></td>
+                            </tr>
+                            <tr data-admin-search-item data-status="flagged" data-type="found">
+                                <td><span class="admin-record-title">Black backpack</span><span class="admin-record-meta">LF-1038 · Bag · Student Center</span></td>
+                                <td>Found</td><td>Dec 2, 2026</td><td><span class="admin-status-pill admin-status-flagged">Flagged</span></td>
+                                <td><button class="admin-row-action" type="button" disabled>Review unavailable</button></td>
+                            </tr>
+                            <tr data-admin-search-item data-status="hidden" data-type="lost">
+                                <td><span class="admin-record-title">Silver key ring</span><span class="admin-record-meta">LF-1021 · Keys · Main Cafeteria</span></td>
+                                <td>Lost</td><td>Nov 30, 2026</td><td><span class="admin-status-pill admin-status-hidden">Hidden from public</span></td>
+                                <td><button class="admin-row-action" type="button" disabled>Restore unavailable</button></td>
+                            </tr>
+                            <tr data-admin-no-results hidden><td colspan="5"><div class="admin-table-empty"><strong>No reports match your search</strong><p>Try a different title, report ID, location, status, or type.</p></div></td></tr>
+                        </tbody>
                     </table>
                 </div>
             </section>
