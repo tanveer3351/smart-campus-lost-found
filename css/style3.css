@@ -1780,16 +1780,28 @@ h1 {
     translate: var(--home-reveal-x, 0px) var(--home-reveal-y, 0px);
     scale: var(--home-reveal-scale, 1);
     transition:
-        opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
-        translate 750ms cubic-bezier(0.22, 1, 0.36, 1),
-        scale 750ms cubic-bezier(0.22, 1, 0.36, 1);
-    transition-delay: var(--home-reveal-delay, 0ms);
+        opacity 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--home-reveal-delay, 0ms),
+        translate 750ms cubic-bezier(0.22, 1, 0.36, 1) var(--home-reveal-delay, 0ms),
+        scale 750ms cubic-bezier(0.22, 1, 0.36, 1) var(--home-reveal-delay, 0ms),
+        transform 300ms ease,
+        box-shadow 300ms ease,
+        background-color 300ms ease;
 }
 
 .home-page .home-card-reveal.is-visible {
     opacity: 1;
     translate: 0 0;
     scale: 1;
+}
+
+.home-page .home-card-reveal h3,
+.home-page .home-card-reveal .view-details,
+.home-page .home-card-reveal .view-details p {
+    transition: color 240ms ease;
+}
+
+.home-page .home-card-reveal .view-details svg {
+    transition: transform 260ms ease, color 240ms ease;
 }
 
 @media (max-width: 600px) {
