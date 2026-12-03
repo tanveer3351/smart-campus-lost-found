@@ -365,41 +365,41 @@ if (document.body.classList.contains("about-page")) {
     ]);
 }
 
-const reportLostPage = document.querySelector(".report-lost-page");
+const reportFormPage = document.querySelector(".report-form-page");
 
-if (reportLostPage) {
-    const reportForm = reportLostPage.querySelector(".report-form-card");
-    const smartModeButton = reportLostPage.querySelector(".smart-mode-toggle");
-    const smartModeNote = reportLostPage.querySelector(".smart-mode-note");
-    const photoInput = reportLostPage.querySelector("#report-photo-input");
-    const photoUploadButton = reportLostPage.querySelector(".report-upload-area");
-    const photoPreview = reportLostPage.querySelector(".report-photo-preview");
-    const photoPreviewImage = reportLostPage.querySelector(".report-photo-image");
-    const photoName = reportLostPage.querySelector(".report-photo-name");
-    const photoError = reportLostPage.querySelector("#report-photo-error");
-    const submitStatus = reportLostPage.querySelector(".report-submit-status");
-    const photoChangeButton = reportLostPage.querySelector(".report-photo-change");
-    const photoRemoveButton = reportLostPage.querySelector(".report-photo-remove");
+if (reportFormPage) {
+    const reportForm = reportFormPage.querySelector(".report-form-card");
+    const smartModeButton = reportFormPage.querySelector(".smart-mode-toggle");
+    const smartModeNote = reportFormPage.querySelector(".smart-mode-note");
+    const photoInput = reportFormPage.querySelector("#report-photo-input");
+    const photoUploadButton = reportFormPage.querySelector(".report-upload-area");
+    const photoPreview = reportFormPage.querySelector(".report-photo-preview");
+    const photoPreviewImage = reportFormPage.querySelector(".report-photo-image");
+    const photoName = reportFormPage.querySelector(".report-photo-name");
+    const photoError = reportFormPage.querySelector("#report-photo-error");
+    const submitStatus = reportFormPage.querySelector(".report-submit-status");
+    const photoChangeButton = reportFormPage.querySelector(".report-photo-change");
+    const photoRemoveButton = reportFormPage.querySelector(".report-photo-remove");
     const validationFields = [
         {
-            input: reportLostPage.querySelector("#item-title"),
-            error: reportLostPage.querySelector("#item-title-error")
+            input: reportFormPage.querySelector("#item-title"),
+            error: reportFormPage.querySelector("#item-title-error")
         },
         {
-            input: reportLostPage.querySelector("#item-category"),
-            error: reportLostPage.querySelector("#item-category-error")
+            input: reportFormPage.querySelector("#item-category"),
+            error: reportFormPage.querySelector("#item-category-error")
         },
         {
-            input: reportLostPage.querySelector("#item-description"),
-            error: reportLostPage.querySelector("#item-description-error")
+            input: reportFormPage.querySelector("#item-description"),
+            error: reportFormPage.querySelector("#item-description-error")
         },
         {
-            input: reportLostPage.querySelector("#date-lost"),
-            error: reportLostPage.querySelector("#date-lost-error")
+            input: reportFormPage.querySelector('[name="dateLost"], [name="dateFound"]'),
+            error: reportFormPage.querySelector("#date-lost-error, #date-found-error")
         },
         {
-            input: reportLostPage.querySelector("#item-location"),
-            error: reportLostPage.querySelector("#item-location-error")
+            input: reportFormPage.querySelector("#item-location"),
+            error: reportFormPage.querySelector("#item-location-error")
         }
     ];
     let photoPreviewUrl = null;
@@ -523,7 +523,8 @@ if (reportLostPage) {
             return;
         }
 
-        submitStatus.textContent = "This page is not connected to a report submission service. Your report has not been sent.";
+        const itemType = reportFormPage.dataset.reportType === "found" ? "found item" : "lost item";
+        submitStatus.textContent = `This page is not connected to a report submission service. Your ${itemType} report has not been sent.`;
         submitStatus.hidden = false;
     });
 
