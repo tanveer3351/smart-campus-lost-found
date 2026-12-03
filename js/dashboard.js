@@ -20,6 +20,29 @@ dashboardSidebar.querySelectorAll("a").forEach((link) => {
     link.addEventListener("click", closeDashboardMenu);
 });
 
+const dashboardSectionLinks = Array.from(dashboardSidebar.querySelectorAll('a[href^="#"]'));
+
+if (dashboardSectionLinks.length > 0) {
+    const updateDashboardSectionNavigation = () => {
+        const activeLink = dashboardSectionLinks.find((link) => link.hash === window.location.hash) || dashboardSectionLinks[0];
+
+        dashboardSectionLinks.forEach((link) => {
+            const isCurrent = link === activeLink;
+
+            link.classList.toggle("is-current", isCurrent);
+
+            if (isCurrent) {
+                link.setAttribute("aria-current", "page");
+            } else {
+                link.removeAttribute("aria-current");
+            }
+        });
+    };
+
+    updateDashboardSectionNavigation();
+    window.addEventListener("hashchange", updateDashboardSectionNavigation);
+}
+
 dashboardNavActions.forEach((action) => {
     action.addEventListener("click", () => {
         dashboardNavActions.forEach((navAction) => {

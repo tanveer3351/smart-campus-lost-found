@@ -46,10 +46,10 @@ The system will allow users to report lost items, report found items, search exi
 - Track item recovery status.
 - Mark items as recovered or returned.
 
-### 6. Admin Module
-- Manage reports and categories.
-- Moderate inappropriate content.
-- Review suspicious reports.
+### 6. Admin Module (Prototype UI)
+- Admin overview, reports, flagged-review, categories, and activity-log pages.
+- Review suspicious reports and moderate inappropriate content after backend integration.
+- Manage shared categories after a backend data source is available.
 
 ## 🛠️ Technology Stack
 
@@ -82,6 +82,11 @@ Smart-Campus-Lost-and-Found/
 ├── lost-items.html
 ├── report-item.html
 ├── user-dashboard.html
+├── admin-dashboard.html
+├── admin-reports.html
+├── admin-flagged-reports.html
+├── admin-categories.html
+├── admin-activity-log.html
 ├── my-claims.html
 ├── my-lost-items.html
 ├── my-found-items.html
@@ -93,10 +98,13 @@ Smart-Campus-Lost-and-Found/
 ├── register.html
 │
 ├── css/
-│   └── style3.css
+│   ├── style3.css
+│   ├── style.css
+│   └── style-responsive.css
 │
 ├── js/
 │   ├── dashboard.js
+│   ├── admin-search.js
 │   ├── my-lost-items.js
 │   ├── script.js
 │   ├── valuable-items.js
@@ -116,6 +124,15 @@ The Valuable Items dashboard page generates QR labels locally and saves item det
 The Potential Matches page currently displays an empty state and filter feedback; AI match data is not connected yet.
 
 Messages support requests are kept in the current browser and are not delivered to administrators until a messaging backend is connected.
+
+### Admin Dashboard Prototype
+
+Open `admin-dashboard.html` to view the responsive admin overview and navigate to Reports, Flagged Review, Categories, and Activity Log.
+
+- Reports, Flagged Review, and Activity Log contain clearly labeled fictional demo rows. Their search and filter controls work only on the current page and do not save changes.
+- Categories search filters the existing hard-coded category options. Adding, renaming, or archiving categories is not enabled.
+- Real report storage, moderation, restoration, category management, and audit history require a shared backend. Admin authentication and authorization are also not implemented, so this frontend prototype is not suitable for production use.
+- Reports should be hidden from public view rather than permanently deleted by default. A real moderation system should record the reason and allow authorized admins to restore hidden reports.
 
 ## 🚀 Getting Started
 

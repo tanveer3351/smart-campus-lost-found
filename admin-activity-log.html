@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Review the history of administrative moderation actions.">
+    <title>Activity Log | Admin | Smart Campus Lost &amp; Found</title>
+    <link rel="stylesheet" href="css/style3.css">
+    <script src="js/dashboard.js" defer></script>
+    <script src="js/admin-search.js" defer></script>
+</head>
+
+<body class="dashboard-page admin-dashboard-page">
+    <header class="dashboard-mobile-bar">
+        <a class="dashboard-brand dashboard-mobile-brand" href="index.html"><span class="dashboard-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 5l9 4.5-9 4.5-9-4.5Z" /><path d="M7 11.5v4c2.8 2.3 7.2 2.3 10 0v-4" /><path d="M21 10v5" /></svg></span><span class="dashboard-brand-copy"><strong>Smart Campus</strong><small>LOST &amp; FOUND</small></span></a>
+        <button class="dashboard-menu-toggle" type="button" aria-label="Open dashboard navigation" aria-expanded="false" aria-controls="dashboard-sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+    </header>
+    <aside class="dashboard-sidebar" id="dashboard-sidebar" aria-label="Admin dashboard sidebar">
+        <a class="dashboard-brand dashboard-sidebar-brand" href="index.html"><span class="dashboard-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 5l9 4.5-9 4.5-9-4.5Z" /><path d="M7 11.5v4c2.8 2.3 7.2 2.3 10 0v-4" /><path d="M21 10v5" /></svg></span><span class="dashboard-brand-copy"><strong>Smart Campus</strong><small>LOST &amp; FOUND</small></span></a>
+        <nav class="dashboard-navigation" aria-label="Admin dashboard">
+            <a class="dashboard-nav-item" href="admin-dashboard.html#overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5" /><rect x="13" y="3" width="8" height="5" rx="1.5" /><rect x="13" y="10" width="8" height="11" rx="1.5" /><rect x="3" y="13" width="8" height="8" rx="1.5" /></svg><span>Overview</span></a>
+            <a class="dashboard-nav-item" href="admin-reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6z" /><path d="M14 3v6h5M9 13h7M9 17h7" /></svg><span>Reports</span></a>
+            <a class="dashboard-nav-item" href="admin-flagged-reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4" /><path d="M5 4c5-3 9 3 14 0v11c-5 3-9-3-14 0" /></svg><span>Flagged Review</span></a>
+            <a class="dashboard-nav-item" href="admin-categories.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5" /><rect x="13" y="3" width="8" height="8" rx="1.5" /><rect x="3" y="13" width="8" height="8" rx="1.5" /><rect x="13" y="13" width="8" height="8" rx="1.5" /></svg><span>Categories</span></a>
+            <a class="dashboard-nav-item is-current" href="admin-activity-log.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h17" /><path d="m7 15 4-4 3 2 6-7" /></svg><span>Activity Log</span></a>
+        </nav>
+        <div class="dashboard-sidebar-footer">
+            <a class="dashboard-public-link" href="user-dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7" /><path d="M5 9v11h14V9M9 20v-7h6v7" /></svg><span>USER DASHBOARD</span></a>
+            <a class="dashboard-public-link" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3.5 12h17M12 3c2.2 2.4 3.3 5.4 3.3 9s-1.1 6.6-3.3 9c-2.2-2.4-3.3-5.4-3.3-9S9.8 5.4 12 3Z" /></svg><span>PUBLIC WEBSITE</span></a>
+            <section class="dashboard-user-card" aria-label="Admin workspace"><span class="dashboard-user-avatar" aria-hidden="true">A</span><span class="dashboard-user-details"><strong>Admin Workspace</strong><small>Prototype mode</small></span></section>
+        </div>
+    </aside>
+
+    <main class="dashboard-main admin-dashboard-main">
+        <div class="admin-dashboard-content">
+            <header class="admin-page-heading"><div><p class="admin-eyebrow">ADMIN CONTROL CENTER</p><h1>Activity Log</h1><p class="admin-page-description">Keep a reviewable record of moderation decisions and the reasons behind them.</p></div><span class="admin-mode-badge"><span aria-hidden="true"></span>AUDIT TRAIL</span></header>
+            <div class="admin-prototype-notice" role="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg><p><strong>Demo data:</strong> the example activity below is for testing search only; no real actions are being recorded or saved.</p></div>
+
+            <section class="dashboard-panel admin-content-panel admin-list-panel" aria-labelledby="activity-list-title">
+                <div class="admin-list-heading"><div><p class="admin-section-kicker">ADMIN ACTION HISTORY</p><h2 id="activity-list-title">Moderation events</h2></div><span class="admin-panel-count">Not connected</span></div>
+                <div class="admin-filter-bar" aria-label="Activity log filters">
+                    <label class="admin-search-field"><span class="admin-visually-hidden">Search activity</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg><input type="search" placeholder="Search actions, report ID, or reason" data-admin-search></label>
+                    <label><span class="admin-visually-hidden">Filter by action</span><select data-admin-filter="action"><option value="">All actions</option><option value="flagged">Flagged for review</option><option value="hidden">Hidden from public</option><option value="restored">Restored to public</option></select></label>
+                    <span class="admin-filter-note" data-admin-search-status aria-live="polite">Showing demo activity. Search and filters run in this browser only.</span>
+                </div>
+                <div class="admin-table-wrap" role="region" aria-label="Moderation activity table" tabindex="0">
+                    <table class="admin-data-table">
+                        <thead><tr><th scope="col">Admin</th><th scope="col">Action</th><th scope="col">Report</th><th scope="col">Reason</th><th scope="col">Date and time</th></tr></thead>
+                        <tbody>
+                            <tr data-admin-search-item data-action="flagged">
+                                <td>Demo Reviewer</td><td>Flagged for review</td><td>LF-1042 · Blue water bottle</td><td>Possible duplicate</td><td>Dec 3, 2026 · 10:15 AM</td>
+                            </tr>
+                            <tr data-admin-search-item data-action="hidden">
+                                <td>Demo Reviewer</td><td>Hidden from public</td><td>LF-1017 · Green notebook</td><td>Inappropriate content</td><td>Dec 2, 2026 · 2:40 PM</td>
+                            </tr>
+                            <tr data-admin-search-item data-action="restored">
+                                <td>Demo Reviewer</td><td>Restored to public</td><td>LF-1009 · Gray scarf</td><td>Duplicate concern resolved</td><td>Dec 1, 2026 · 9:05 AM</td>
+                            </tr>
+                            <tr data-admin-no-results hidden><td colspan="5"><div class="admin-table-empty"><strong>No activity matches your search</strong><p>Try a different admin, action, report ID, or reason.</p></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="admin-policy-card" aria-labelledby="audit-purpose-title">
+                <span class="admin-panel-symbol admin-panel-symbol-blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></svg></span>
+                <div><h2 id="audit-purpose-title">Accountability and recovery</h2><p>A useful audit entry records who acted, what changed, which report was affected, when it happened, and the admin's reason. A proper audit log should not be editable through the dashboard.</p></div>
+            </section>
+        </div>
+    </main>
+</body>
+
+</html>

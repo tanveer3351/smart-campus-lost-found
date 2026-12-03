@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Admin overview for the Smart Campus Lost &amp; Found platform.">
+    <title>Admin Dashboard | Smart Campus Lost &amp; Found</title>
+    <link rel="stylesheet" href="css/style3.css">
+    <script src="js/dashboard.js" defer></script>
+</head>
+
+<body class="dashboard-page admin-dashboard-page">
+    <header class="dashboard-mobile-bar">
+        <a class="dashboard-brand dashboard-mobile-brand" href="index.html">
+            <span class="dashboard-brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9.5 12 5l9 4.5-9 4.5-9-4.5Z" />
+                    <path d="M7 11.5v4c2.8 2.3 7.2 2.3 10 0v-4" />
+                    <path d="M21 10v5" />
+                </svg>
+            </span>
+            <span class="dashboard-brand-copy"><strong>Smart Campus</strong><small>LOST &amp; FOUND</small></span>
+        </a>
+        <button class="dashboard-menu-toggle" type="button" aria-label="Open dashboard navigation" aria-expanded="false" aria-controls="dashboard-sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+        </button>
+    </header>
+
+    <aside class="dashboard-sidebar" id="dashboard-sidebar" aria-label="Admin dashboard sidebar">
+        <a class="dashboard-brand dashboard-sidebar-brand" href="index.html">
+            <span class="dashboard-brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9.5 12 5l9 4.5-9 4.5-9-4.5Z" />
+                    <path d="M7 11.5v4c2.8 2.3 7.2 2.3 10 0v-4" />
+                    <path d="M21 10v5" />
+                </svg>
+            </span>
+            <span class="dashboard-brand-copy"><strong>Smart Campus</strong><small>LOST &amp; FOUND</small></span>
+        </a>
+
+        <nav class="dashboard-navigation" aria-label="Admin dashboard">
+            <a class="dashboard-nav-item is-current" href="admin-dashboard.html#overview" aria-current="page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="8" height="8" rx="1.5" /><rect x="13" y="3" width="8" height="5" rx="1.5" /><rect x="13" y="10" width="8" height="11" rx="1.5" /><rect x="3" y="13" width="8" height="8" rx="1.5" />
+                </svg>
+                <span>Overview</span>
+            </a>
+            <a class="dashboard-nav-item" href="admin-reports.html">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 3h8l5 5v13H6z" /><path d="M14 3v6h5M9 13h7M9 17h7" />
+                </svg>
+                <span>Reports</span>
+            </a>
+            <a class="dashboard-nav-item" href="admin-flagged-reports.html">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 21V4" /><path d="M5 4c5-3 9 3 14 0v11c-5 3-9-3-14 0" />
+                </svg>
+                <span>Flagged Review</span>
+            </a>
+            <a class="dashboard-nav-item" href="admin-categories.html">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="8" height="8" rx="1.5" /><rect x="13" y="3" width="8" height="8" rx="1.5" /><rect x="3" y="13" width="8" height="8" rx="1.5" /><rect x="13" y="13" width="8" height="8" rx="1.5" />
+                </svg>
+                <span>Categories</span>
+            </a>
+            <a class="dashboard-nav-item" href="admin-activity-log.html">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 19V5M4 19h17" /><path d="m7 15 4-4 3 2 6-7" />
+                </svg>
+                <span>Activity Log</span>
+            </a>
+        </nav>
+
+        <div class="dashboard-sidebar-footer">
+            <a class="dashboard-public-link" href="user-dashboard.html">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m3 10 9-7 9 7" /><path d="M5 9v11h14V9M9 20v-7h6v7" />
+                </svg>
+                <span>USER DASHBOARD</span>
+            </a>
+            <a class="dashboard-public-link" href="index.html">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" /><path d="M3.5 12h17M12 3c2.2 2.4 3.3 5.4 3.3 9s-1.1 6.6-3.3 9c-2.2-2.4-3.3-5.4-3.3-9S9.8 5.4 12 3Z" />
+                </svg>
+                <span>PUBLIC WEBSITE</span>
+                <svg class="dashboard-external-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 5h5v5M19 5l-8 8" /><path d="M18 13v5H5V6h5" />
+                </svg>
+            </a>
+            <section class="dashboard-user-card" aria-label="Admin workspace">
+                <span class="dashboard-user-avatar" aria-hidden="true">A</span>
+                <span class="dashboard-user-details"><strong>Admin Workspace</strong><small>Prototype mode</small></span>
+            </section>
+        </div>
+    </aside>
+
+    <main class="dashboard-main admin-dashboard-main">
+        <div class="admin-dashboard-content" id="overview">
+            <header class="admin-page-heading">
+                <div>
+                    <p class="admin-eyebrow">ADMIN CONTROL CENTER</p>
+                    <h1>Admin Dashboard</h1>
+                    <p class="admin-page-description">Review campus reports and keep lost-and-found listings trustworthy.</p>
+                </div>
+                <span class="admin-mode-badge">
+                    <span aria-hidden="true"></span>
+                    ADMIN OVERVIEW
+                </span>
+            </header>
+
+            <div class="admin-prototype-notice" role="note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" />
+                </svg>
+                <p><strong>Frontend prototype:</strong> report data and moderation actions are not connected or saved yet.</p>
+            </div>
+
+            <section class="admin-stat-grid" aria-label="Report overview">
+                <article class="admin-stat-card">
+                    <span class="admin-stat-icon admin-stat-icon-blue" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 3h8l5 5v13H6z" /><path d="M14 3v6h5M9 13h7M9 17h7" />
+                        </svg>
+                    </span>
+                    <span class="admin-stat-label">REPORTS TO REVIEW</span>
+                    <strong class="admin-stat-value" aria-label="Not connected">—</strong>
+                    <small>Waiting for report data</small>
+                </article>
+                <article class="admin-stat-card">
+                    <span class="admin-stat-icon admin-stat-icon-gold" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 21V4" /><path d="M5 4c5-3 9 3 14 0v11c-5 3-9-3-14 0" />
+                        </svg>
+                    </span>
+                    <span class="admin-stat-label">FLAGGED FOR REVIEW</span>
+                    <strong class="admin-stat-value" aria-label="Not connected">—</strong>
+                    <small>Requires a closer look</small>
+                </article>
+                <article class="admin-stat-card">
+                    <span class="admin-stat-icon admin-stat-icon-red" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 7h16M10 11v6M14 11v6M5 7l1 14h12l1-14M9 7V4h6v3" />
+                        </svg>
+                    </span>
+                    <span class="admin-stat-label">HIDDEN FROM PUBLIC</span>
+                    <strong class="admin-stat-value" aria-label="Not connected">—</strong>
+                    <small>Can be restored by an admin</small>
+                </article>
+                <article class="admin-stat-card">
+                    <span class="admin-stat-icon admin-stat-icon-teal" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="8" height="8" rx="1.5" /><rect x="13" y="3" width="8" height="8" rx="1.5" /><rect x="3" y="13" width="8" height="8" rx="1.5" /><rect x="13" y="13" width="8" height="8" rx="1.5" />
+                        </svg>
+                    </span>
+                    <span class="admin-stat-label">CATEGORIES</span>
+                    <strong class="admin-stat-value" aria-label="Not connected">—</strong>
+                    <small>Shared category data not connected</small>
+                </article>
+            </section>
+
+            <div class="admin-overview-grid">
+                <div class="admin-overview-primary">
+                    <section class="dashboard-panel admin-content-panel admin-review-panel" id="reports" aria-labelledby="admin-reports-title">
+                        <div class="admin-panel-heading">
+                            <div>
+                                <p class="admin-section-kicker">INCOMING</p>
+                                <h2 id="admin-reports-title">Reports awaiting review</h2>
+                            </div>
+                            <span class="admin-panel-count">Not connected</span>
+                        </div>
+                        <div class="admin-empty-state" role="status">
+                            <span class="admin-empty-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M6 3h8l5 5v13H6z" /><path d="M14 3v6h5M9 14h6" />
+                                </svg>
+                            </span>
+                            <strong>Report queue is not connected yet</strong>
+                            <p>Once reports are stored in a shared backend, new submissions will appear here for review.</p>
+                        </div>
+                        <a class="admin-inline-link" href="admin-reports.html">Open report management <span aria-hidden="true">→</span></a>
+                    </section>
+
+                    <section class="dashboard-panel admin-content-panel admin-activity-panel" id="activity" aria-labelledby="admin-activity-title">
+                        <div class="admin-panel-heading">
+                            <div>
+                                <p class="admin-section-kicker">AUDIT TRAIL</p>
+                                <h2 id="admin-activity-title">Recent moderation activity</h2>
+                            </div>
+                        </div>
+                        <div class="admin-activity-empty">
+                            <span class="admin-activity-dot" aria-hidden="true"></span>
+                            <p>Moderation history will be recorded here, including the admin, action, and reason.</p>
+                        </div>
+                        <a class="admin-inline-link" href="admin-activity-log.html">View activity log <span aria-hidden="true">→</span></a>
+                    </section>
+                </div>
+
+                <div class="admin-overview-secondary">
+                    <section class="dashboard-panel admin-content-panel admin-flagged-panel" id="flagged" aria-labelledby="admin-flagged-title">
+                        <div class="admin-panel-heading">
+                            <span class="admin-panel-symbol admin-panel-symbol-gold" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M5 21V4" /><path d="M5 4c5-3 9 3 14 0v11c-5 3-9-3-14 0" />
+                                </svg>
+                            </span>
+                            <span class="admin-panel-count">Not connected</span>
+                        </div>
+                        <h2 id="admin-flagged-title">Flagged for review</h2>
+                        <p class="admin-panel-description">Flagging asks for a closer look. It does not accuse the reporter or remove the listing.</p>
+                        <div class="admin-panel-note">Add a reason when flagging so the next reviewer knows what to check.</div>
+                        <a class="admin-inline-link" href="admin-flagged-reports.html">Open flagged review <span aria-hidden="true">→</span></a>
+                    </section>
+
+                    <section class="dashboard-panel admin-content-panel admin-categories-panel" id="categories" aria-labelledby="admin-categories-title">
+                        <div class="admin-panel-heading">
+                            <span class="admin-panel-symbol admin-panel-symbol-teal" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="8" height="8" rx="1.5" /><rect x="13" y="3" width="8" height="8" rx="1.5" /><rect x="3" y="13" width="8" height="8" rx="1.5" /><rect x="13" y="13" width="8" height="8" rx="1.5" />
+                                </svg>
+                            </span>
+                            <span class="admin-coming-soon">COMING NEXT</span>
+                        </div>
+                        <h2 id="admin-categories-title">Category management</h2>
+                        <p class="admin-panel-description">A shared category source is needed before admins can safely add, rename, or retire categories.</p>
+                        <a class="admin-inline-link" href="admin-categories.html">View categories <span aria-hidden="true">→</span></a>
+                    </section>
+
+                    <section class="dashboard-panel admin-content-panel admin-removal-panel" aria-labelledby="admin-removal-title">
+                        <div class="admin-panel-heading">
+                            <span class="admin-panel-symbol admin-panel-symbol-red" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 7h16M10 11v6M14 11v6M5 7l1 14h12l1-14M9 7V4h6v3" />
+                                </svg>
+                            </span>
+                            <span class="admin-safe-badge">RESTORABLE</span>
+                        </div>
+                        <h2 id="admin-removal-title">Remove from public view</h2>
+                        <p class="admin-panel-description">Keep removed reports for review and possible restoration. Permanent deletion is not the default.</p>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>
