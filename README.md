@@ -81,6 +81,7 @@ Smart-Campus-Lost-and-Found/
 ├── about-us.html
 ├── lost-items.html
 ├── found-items.html
+├── found-item-details.html
 ├── report-item.html
 ├── report-found-item.html
 ├── user-dashboard.html
@@ -108,6 +109,7 @@ Smart-Campus-Lost-and-Found/
 │   ├── dashboard.js
 │   ├── admin-search.js
 │   ├── my-lost-items.js
+│   ├── found-item-details.js
 │   ├── script.js
 │   ├── valuable-items.js
 │   ├── potential-matches.js
@@ -128,6 +130,8 @@ The Potential Matches page currently displays an empty state and filter feedback
 Messages support requests are kept in the current browser and are not delivered to administrators until a messaging backend is connected.
 
 The Found Items directory reuses the Lost Items layout, search filters, and pagination. It currently uses the three found-item examples from the homepage as frontend-only sample data; those examples repeat across the three 12-card pages until a shared listings backend is connected.
+
+Found-item cards open a responsive detail page using the matching sample item. Description, condition, and reporter identity are kept hidden because those details are not present in the sample data.
 
 Lost and Found report forms validate required details and preview selected photos in the browser. Report submission and AI auto-fill are not connected to a backend.
 
