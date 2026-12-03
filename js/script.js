@@ -210,7 +210,6 @@ if (lostItemsGrid) {
     const pageIndicator = document.querySelector(".lost-items-page-indicator");
     const previousPageButton = document.querySelector(".lost-items-previous-page");
     const nextPageButton = document.querySelector(".lost-items-next-page");
-    const pageNumberButtons = Array.from(document.querySelectorAll(".lost-items-page-number"));
     const cards = [];
     const searchAliases = new Map([["electric", "electronics"]]);
     let currentPage = 1;
@@ -272,13 +271,6 @@ if (lostItemsGrid) {
         pageIndicator.textContent = `Page ${currentPage} of ${pageCount}`;
         previousPageButton.disabled = currentPage === 1;
         nextPageButton.disabled = currentPage === pageCount;
-        pageNumberButtons.forEach((button) => {
-            if (Number(button.dataset.pageNumber) === currentPage) {
-                button.setAttribute("aria-current", "page");
-            } else {
-                button.removeAttribute("aria-current");
-            }
-        });
     };
 
     const resetToFirstPage = () => {
@@ -334,18 +326,6 @@ if (lostItemsGrid) {
             renderCurrentPage();
             revealCurrentPage();
         }
-    });
-
-    pageNumberButtons.forEach((button) => {
-        button.addEventListener("click", () => {
-            const pageNumber = Number(button.dataset.pageNumber);
-
-            if (pageNumber >= 1 && pageNumber <= pageCount && pageNumber !== currentPage) {
-                currentPage = pageNumber;
-                renderCurrentPage();
-                revealCurrentPage();
-            }
-        });
     });
 
     renderCurrentPage();
