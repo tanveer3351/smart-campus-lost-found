@@ -2391,6 +2391,36 @@ h1 {
     text-transform: uppercase;
 }
 
+.found-items-page .lost-items-grid .hidden-flag {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+    background: rgba(23, 38, 79, 0.9);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 650;
+    line-height: 1;
+}
+
+.found-items-page .lost-items-grid .hidden-flag svg {
+    width: 0.9rem;
+    height: 0.9rem;
+    flex: 0 0 auto;
+}
+
+.found-items-page .found-items-coming-soon {
+    font-size: 0.75em;
+    font-weight: 500;
+    opacity: 0.8;
+}
+
 .lost-items-page .lost-items-grid .item-detail {
     display: flex;
     min-width: 0;
@@ -2543,6 +2573,27 @@ h1 {
     color: #1c2a59;
 }
 
+.lost-items-page .lost-items-pagination .lost-items-page-number {
+    border-radius: 0.65rem;
+    color: #58647c;
+    font-weight: 650;
+}
+
+.lost-items-page .lost-items-pagination .lost-items-page-number[aria-current="page"] {
+    background: #1c2a59;
+    color: #fff;
+}
+
+.lost-items-page .lost-items-pagination .lost-items-page-number:not([aria-current="page"]):hover {
+    background: #f3f5f9;
+    color: #1c2a59;
+}
+
+.lost-items-page .lost-items-pagination .lost-items-page-number:focus-visible {
+    outline: 2px solid #008489;
+    outline-offset: 2px;
+}
+
 .lost-items-page .lost-items-pagination button:disabled {
     color: #b7c0d0;
 }
@@ -2641,6 +2692,11 @@ h1 {
     .lost-items-page .lost-items-directory {
         width: min(90%, 34rem);
         margin-top: 1.5rem;
+    }
+
+    .found-items-page .lost-items-pagination {
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
     }
 
     .lost-items-page .lost-items-grid {

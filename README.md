@@ -80,6 +80,7 @@ Smart-Campus-Lost-and-Found/
 ├── index.html
 ├── about-us.html
 ├── lost-items.html
+├── found-items.html
 ├── report-item.html
 ├── user-dashboard.html
 ├── admin-dashboard.html
@@ -124,6 +125,8 @@ The Valuable Items dashboard page generates QR labels locally and saves item det
 The Potential Matches page currently displays an empty state and filter feedback; AI match data is not connected yet.
 
 Messages support requests are kept in the current browser and are not delivered to administrators until a messaging backend is connected.
+
+The Found Items directory reuses the Lost Items layout, search filters, and pagination. It currently uses the three found-item examples from the homepage as frontend-only sample data; those examples repeat across the three 12-card pages until a shared listings backend is connected.
 
 ### Admin Dashboard Prototype
 
