@@ -46,10 +46,10 @@ The system will allow users to report lost items, report found items, search exi
 - Track item recovery status.
 - Mark items as recovered or returned.
 
-### 6. Admin Module
-- Manage reports and categories.
-- Moderate inappropriate content.
-- Review suspicious reports.
+### 6. Admin Module (Prototype UI)
+- Admin overview, reports, flagged-review, categories, and activity-log pages.
+- Review suspicious reports and moderate inappropriate content after backend integration.
+- Manage shared categories after a backend data source is available.
 
 ## 🛠️ Technology Stack
 
@@ -125,7 +125,14 @@ The Potential Matches page currently displays an empty state and filter feedback
 
 Messages support requests are kept in the current browser and are not delivered to administrators until a messaging backend is connected.
 
-The Admin Dashboard, Reports, Flagged Review, Categories, and Activity Log pages are responsive frontend prototypes that share the user dashboard styling and navigation patterns. Report, flagged-review, and activity search controls filter clearly labeled demo rows in the current page; category search filters the existing hard-coded category options. None of this demo data or moderation action state is connected to a backend or saved. Reports should be hidden from public view rather than permanently deleted by default; restoration and audit history require backend support.
+### Admin Dashboard Prototype
+
+Open `admin-dashboard.html` to view the responsive admin overview and navigate to Reports, Flagged Review, Categories, and Activity Log.
+
+- Reports, Flagged Review, and Activity Log contain clearly labeled fictional demo rows. Their search and filter controls work only on the current page and do not save changes.
+- Categories search filters the existing hard-coded category options. Adding, renaming, or archiving categories is not enabled.
+- Real report storage, moderation, restoration, category management, and audit history require a shared backend. Admin authentication and authorization are also not implemented, so this frontend prototype is not suitable for production use.
+- Reports should be hidden from public view rather than permanently deleted by default. A real moderation system should record the reason and allow authorized admins to restore hidden reports.
 
 ## 🚀 Getting Started
 
