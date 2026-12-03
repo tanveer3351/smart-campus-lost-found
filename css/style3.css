@@ -5705,8 +5705,9 @@ h1 {
 .valuable-field select:focus,
 .valuable-field textarea:focus {
     border-color: rgba(240, 165, 0, 0.8);
+    outline: none;
     background: #fff;
-    box-shadow: 0 0 0 2px rgba(240, 165, 0, 0.12);
+    box-shadow: none;
 }
 
 .valuable-field-row {
