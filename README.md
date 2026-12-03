@@ -85,6 +85,7 @@ Smart-Campus-Lost-and-Found/
 ├── my-claims.html
 ├── my-lost-items.html
 ├── my-found-items.html
+├── valuable-items.html
 ├── login.html
 ├── register.html
 │
@@ -94,12 +95,17 @@ Smart-Campus-Lost-and-Found/
 ├── js/
 │   ├── dashboard.js
 │   ├── my-lost-items.js
-│   └── script.js
+│   ├── script.js
+│   ├── valuable-items.js
+│   ├── qrcode-generator.js
+│   └── third-party-licenses.txt
 │
 ├── images/
 │
 └── README.md
 ```
+
+The Valuable Items dashboard page generates QR labels locally and saves item details and photo thumbnails in the current browser. It is not connected to an account backend or shared across devices.
 
 ## 🚀 Getting Started
 
