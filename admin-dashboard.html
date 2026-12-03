@@ -42,31 +42,31 @@
         </a>
 
         <nav class="dashboard-navigation" aria-label="Admin dashboard">
-            <a class="dashboard-nav-item is-current" href="#overview" aria-current="page">
+            <a class="dashboard-nav-item is-current" href="admin-dashboard.html#overview" aria-current="page">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="3" y="3" width="8" height="8" rx="1.5" /><rect x="13" y="3" width="8" height="5" rx="1.5" /><rect x="13" y="10" width="8" height="11" rx="1.5" /><rect x="3" y="13" width="8" height="8" rx="1.5" />
                 </svg>
                 <span>Overview</span>
             </a>
-            <a class="dashboard-nav-item" href="#reports">
+            <a class="dashboard-nav-item" href="admin-reports.html">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M6 3h8l5 5v13H6z" /><path d="M14 3v6h5M9 13h7M9 17h7" />
                 </svg>
                 <span>Reports</span>
             </a>
-            <a class="dashboard-nav-item" href="#flagged">
+            <a class="dashboard-nav-item" href="admin-flagged-reports.html">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M5 21V4" /><path d="M5 4c5-3 9 3 14 0v11c-5 3-9-3-14 0" />
                 </svg>
                 <span>Flagged Review</span>
             </a>
-            <a class="dashboard-nav-item" href="#categories">
+            <a class="dashboard-nav-item" href="admin-categories.html">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="3" y="3" width="8" height="8" rx="1.5" /><rect x="13" y="3" width="8" height="8" rx="1.5" /><rect x="3" y="13" width="8" height="8" rx="1.5" /><rect x="13" y="13" width="8" height="8" rx="1.5" />
                 </svg>
                 <span>Categories</span>
             </a>
-            <a class="dashboard-nav-item" href="#activity">
+            <a class="dashboard-nav-item" href="admin-activity-log.html">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 19V5M4 19h17" /><path d="m7 15 4-4 3 2 6-7" />
                 </svg>
@@ -180,6 +180,7 @@
                             <strong>Report queue is not connected yet</strong>
                             <p>Once reports are stored in a shared backend, new submissions will appear here for review.</p>
                         </div>
+                        <a class="admin-inline-link" href="admin-reports.html">Open report management <span aria-hidden="true">→</span></a>
                     </section>
 
                     <section class="dashboard-panel admin-content-panel admin-activity-panel" id="activity" aria-labelledby="admin-activity-title">
@@ -193,6 +194,7 @@
                             <span class="admin-activity-dot" aria-hidden="true"></span>
                             <p>Moderation history will be recorded here, including the admin, action, and reason.</p>
                         </div>
+                        <a class="admin-inline-link" href="admin-activity-log.html">View activity log <span aria-hidden="true">→</span></a>
                     </section>
                 </div>
 
@@ -209,6 +211,7 @@
                         <h2 id="admin-flagged-title">Flagged for review</h2>
                         <p class="admin-panel-description">Flagging asks for a closer look. It does not accuse the reporter or remove the listing.</p>
                         <div class="admin-panel-note">Add a reason when flagging so the next reviewer knows what to check.</div>
+                        <a class="admin-inline-link" href="admin-flagged-reports.html">Open flagged review <span aria-hidden="true">→</span></a>
                     </section>
 
                     <section class="dashboard-panel admin-content-panel admin-categories-panel" id="categories" aria-labelledby="admin-categories-title">
@@ -222,6 +225,7 @@
                         </div>
                         <h2 id="admin-categories-title">Category management</h2>
                         <p class="admin-panel-description">A shared category source is needed before admins can safely add, rename, or retire categories.</p>
+                        <a class="admin-inline-link" href="admin-categories.html">View categories <span aria-hidden="true">→</span></a>
                     </section>
 
                     <section class="dashboard-panel admin-content-panel admin-removal-panel" aria-labelledby="admin-removal-title">

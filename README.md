@@ -83,6 +83,10 @@ Smart-Campus-Lost-and-Found/
 ├── report-item.html
 ├── user-dashboard.html
 ├── admin-dashboard.html
+├── admin-reports.html
+├── admin-flagged-reports.html
+├── admin-categories.html
+├── admin-activity-log.html
 ├── my-claims.html
 ├── my-lost-items.html
 ├── my-found-items.html
@@ -120,7 +124,7 @@ The Potential Matches page currently displays an empty state and filter feedback
 
 Messages support requests are kept in the current browser and are not delivered to administrators until a messaging backend is connected.
 
-The Admin Dashboard is currently a responsive frontend prototype. It shares the user dashboard styling and navigation patterns, but report data, moderation actions, category management, and activity history are not connected to a backend or saved. Reports should be hidden from public view rather than permanently deleted by default; restoration and audit history require backend support.
+The Admin Dashboard, Reports, Flagged Review, Categories, and Activity Log pages are responsive frontend prototypes that share the user dashboard styling and navigation patterns. Report data, moderation actions, category edits, and activity history are not connected to a backend or saved. Reports should be hidden from public view rather than permanently deleted by default; restoration and audit history require backend support.
 
 ## 🚀 Getting Started
 
