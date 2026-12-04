@@ -206,7 +206,7 @@ function HomePage() {
           {"\r\n        "}
         </section>
         {"\r\n\r\n        "}
-        <Reveal className="quick-summary" as="section" onVisible={setStatisticsVisible} revealType="stats">
+        <Reveal className="quick-summary" as="section" onVisible={() => setStatisticsVisible(true)} revealType="stats">
           {"\r\n            "}
           <div className="summary-content">
             {"\r\n                "}

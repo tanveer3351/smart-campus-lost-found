@@ -1,13 +1,25 @@
 import { useEffect, useState } from 'react'
 
+function getInitialDisplayValue(value) {
+  const match = value.match(/^([^0-9]*)([\d,]+)(.*)$/)
+  if (!match || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return value
+  }
+
+  const [, prefix, , suffix] = match
+  const startValue = prefix.includes('<') ? 1 : 0
+  return `${prefix}${startValue.toLocaleString('en-US')}${suffix}`
+}
+
 function AnimatedStat({ start, value }) {
-  const [displayValue, setDisplayValue] = useState(value)
+  const [displayValue, setDisplayValue] = useState(() => getInitialDisplayValue(value))
 
   useEffect(() => {
-    if (
-      !start ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
+    if (!start) {
+      return undefined
+    }
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return undefined
     }
 

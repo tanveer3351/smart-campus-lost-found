@@ -4,6 +4,8 @@ import PlaceholderPage from '../components/common/PlaceholderPage.jsx'
 import PublicLayout from '../components/layout/PublicLayout.jsx'
 import AboutUsPage from '../pages/public/AboutUsPage.jsx'
 import HomePage from '../pages/public/HomePage.jsx'
+import LoginPage from '../pages/auth/LoginPage.jsx'
+import RegisterPage from '../pages/auth/RegisterPage.jsx'
 
 const publicPages = [
   { index: true, title: 'Home', element: <HomePage /> },
@@ -17,8 +19,8 @@ const publicPages = [
 ]
 
 const standalonePages = [
-  { path: 'login', title: 'Login' },
-  { path: 'register', title: 'Create Account' },
+  { path: 'login', title: 'Login', element: <LoginPage /> },
+  { path: 'register', title: 'Create Account', element: <RegisterPage /> },
   { path: 'user-dashboard', title: 'User Dashboard' },
   { path: 'my-lost-items', title: 'My Lost Items' },
   { path: 'my-found-items', title: 'My Found Items' },
@@ -43,9 +45,9 @@ const router = createBrowserRouter([
       element: element || <PlaceholderPage title={title} />,
     })),
   },
-  ...standalonePages.map(({ path, title }) => ({
+  ...standalonePages.map(({ path, title, element }) => ({
     path: `/${path}`,
-    element: <PlaceholderPage title={title} />,
+    element: element || <PlaceholderPage title={title} />,
   })),
   {
     path: '*',

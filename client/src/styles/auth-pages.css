@@ -1,0 +1,56 @@
+body.auth-body {
+  width: 100%;
+}
+
+body.auth-body > #root {
+  width: 100%;
+  min-width: 0;
+}
+
+.auth-body .Login-page {
+  max-width: 100%;
+}
+
+.auth-body .password-toggle {
+  position: absolute;
+  right: 15px;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 14px;
+  font-weight: normal;
+  line-height: 1;
+  box-shadow: none;
+}
+
+.auth-body .password-toggle:hover {
+  background: transparent;
+}
+
+.auth-body .password-toggle i,
+.auth-body .password-toggle:hover i {
+  transform: none;
+}
+
+.auth-body .password-toggle:focus-visible {
+  outline: 2px solid #FFB703;
+  outline-offset: 3px;
+}
+
+.auth-body .auth-form-status {
+  margin: 15px 0 0;
+  color: #e2e8f0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+@media (max-width: 400px) {
+  .auth-body .register-page .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+}
