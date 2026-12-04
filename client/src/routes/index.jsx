@@ -3,17 +3,37 @@ import NotFoundPage from '../components/common/NotFoundPage.jsx'
 import PlaceholderPage from '../components/common/PlaceholderPage.jsx'
 import PublicLayout from '../components/layout/PublicLayout.jsx'
 import AboutUsPage from '../pages/public/AboutUsPage.jsx'
+import FoundItemDetailsPage from '../pages/public/FoundItemDetailsPage.jsx'
+import FoundItemsPage from '../pages/public/FoundItemsPage.jsx'
 import HomePage from '../pages/public/HomePage.jsx'
+import LostItemDetailsPage from '../pages/public/LostItemDetailsPage.jsx'
+import LostItemsPage from '../pages/public/LostItemsPage.jsx'
 import LoginPage from '../pages/auth/LoginPage.jsx'
 import RegisterPage from '../pages/auth/RegisterPage.jsx'
 
 const publicPages = [
   { index: true, title: 'Home', element: <HomePage /> },
   { path: 'about-us', title: 'About Us', element: <AboutUsPage /> },
-  { path: 'lost-items', title: 'Lost Items Directory' },
-  { path: 'found-items', title: 'Found Items Directory' },
-  { path: 'lost-item-details', title: 'Lost Item Details' },
-  { path: 'found-item-details', title: 'Found Item Details' },
+  {
+    path: 'lost-items',
+    title: 'Lost Items Directory',
+    element: <LostItemsPage />,
+  },
+  {
+    path: 'found-items',
+    title: 'Found Items Directory',
+    element: <FoundItemsPage />,
+  },
+  {
+    path: 'lost-item-details',
+    title: 'Lost Item Details',
+    element: <LostItemDetailsPage />,
+  },
+  {
+    path: 'found-item-details',
+    title: 'Found Item Details',
+    element: <FoundItemDetailsPage />,
+  },
   { path: 'report-item', title: 'Report Lost Item' },
   { path: 'report-found-item', title: 'Report Found Item' },
 ]

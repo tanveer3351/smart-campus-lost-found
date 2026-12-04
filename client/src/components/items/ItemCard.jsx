@@ -1,0 +1,142 @@
+import { Link } from 'react-router-dom'
+import Reveal from '../common/Reveal.jsx'
+
+function ItemCard({ item, kind, hidden }) {
+  const isFound = kind === 'found'
+  const detailPath = isFound ? '/found-item-details' : '/lost-item-details'
+  const cardClasses = [
+    'lost-boxes',
+    isFound ? 'found-boxes' : '',
+    'lost-items-card',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  return (
+    <Reveal
+      as={Link}
+      className={cardClasses}
+      to={`${detailPath}?item=${encodeURIComponent(item.id)}`}
+      aria-label={`View details for ${item.title}`}
+      hidden={hidden}
+    >
+      <div className={item.imageClass}>
+        <div className="img-flages">
+          {isFound ? (
+            <>
+              <span className="found-flag">Found</span>
+              <span className={`${item.cardStatusClass} status-flag`}>
+                {item.status}
+              </span>
+              <span
+                className="hidden-flag"
+                aria-label="Sensitive description hidden"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <use href="#found-icon-lock" />
+                </svg>
+                Hidden
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="lost-flag">Lost</span>
+              <span className={`status-flag ${item.cardStatusClass}`}>
+                {item.status}
+              </span>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="item-detail">
+        <h3>{item.title}</h3>
+        <p>{item.description}</p>
+        <div className="item-icons">
+          <div className="item-location">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <use href="#lost-icon-location" />
+            </svg>
+            <p>{item.location}</p>
+          </div>
+          <div className="item-time">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <use href="#lost-icon-calendar" />
+            </svg>
+            <p>{item.date}</p>
+          </div>
+          <div className="icon-catagory">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <use href="#lost-icon-category" />
+            </svg>
+            <p>{item.category}</p>
+          </div>
+        </div>
+        <div className="card-footer">
+          <div className="views">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <use href="#lost-icon-views" />
+            </svg>
+            <p>{item.views} views</p>
+          </div>
+          <div className="view-details">
+            <p>View Details</p>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <use href="#lost-icon-arrow" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </Reveal>
+  )
+}
+
+export default ItemCard
