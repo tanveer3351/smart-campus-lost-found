@@ -1,0 +1,7 @@
+html:has(.home-page) {
+  overflow-x: clip;
+}
+
+.home-page {
+  overflow-x: clip;
+}

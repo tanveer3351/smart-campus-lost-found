@@ -2,10 +2,12 @@ import { createBrowserRouter } from 'react-router-dom'
 import NotFoundPage from '../components/common/NotFoundPage.jsx'
 import PlaceholderPage from '../components/common/PlaceholderPage.jsx'
 import PublicLayout from '../components/layout/PublicLayout.jsx'
+import AboutUsPage from '../pages/public/AboutUsPage.jsx'
+import HomePage from '../pages/public/HomePage.jsx'
 
 const publicPages = [
-  { index: true, title: 'Home' },
-  { path: 'about-us', title: 'About Us' },
+  { index: true, title: 'Home', element: <HomePage /> },
+  { path: 'about-us', title: 'About Us', element: <AboutUsPage /> },
   { path: 'lost-items', title: 'Lost Items Directory' },
   { path: 'found-items', title: 'Found Items Directory' },
   { path: 'lost-item-details', title: 'Lost Item Details' },
@@ -36,9 +38,9 @@ const router = createBrowserRouter([
   {
     path: '/',
     element: <PublicLayout />,
-    children: publicPages.map(({ index, path, title }) => ({
+    children: publicPages.map(({ index, path, title, element }) => ({
       ...(index ? { index: true } : { path }),
-      element: <PlaceholderPage title={title} />,
+      element: element || <PlaceholderPage title={title} />,
     })),
   },
   ...standalonePages.map(({ path, title }) => ({
