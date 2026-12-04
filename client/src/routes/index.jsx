@@ -8,6 +8,8 @@ import FoundItemsPage from '../pages/public/FoundItemsPage.jsx'
 import HomePage from '../pages/public/HomePage.jsx'
 import LostItemDetailsPage from '../pages/public/LostItemDetailsPage.jsx'
 import LostItemsPage from '../pages/public/LostItemsPage.jsx'
+import ReportFoundItemPage from '../pages/public/ReportFoundItemPage.jsx'
+import ReportLostItemPage from '../pages/public/ReportLostItemPage.jsx'
 import LoginPage from '../pages/auth/LoginPage.jsx'
 import RegisterPage from '../pages/auth/RegisterPage.jsx'
 
@@ -34,8 +36,16 @@ const publicPages = [
     title: 'Found Item Details',
     element: <FoundItemDetailsPage />,
   },
-  { path: 'report-item', title: 'Report Lost Item' },
-  { path: 'report-found-item', title: 'Report Found Item' },
+  {
+    path: 'report-item',
+    title: 'Report Lost Item',
+    element: <ReportLostItemPage />,
+  },
+  {
+    path: 'report-found-item',
+    title: 'Report Found Item',
+    element: <ReportFoundItemPage />,
+  },
 ]
 
 const standalonePages = [
