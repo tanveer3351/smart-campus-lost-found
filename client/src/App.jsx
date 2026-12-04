@@ -1,7 +1,8 @@
+import { RouterProvider } from 'react-router-dom'
+import router from './routes/index.jsx'
+
 function App() {
-  return (
-    <h1>Setup OK</h1>
-  )
+  return <RouterProvider router={router} />
 }
 
 export default App

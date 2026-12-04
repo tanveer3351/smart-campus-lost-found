@@ -1,0 +1,54 @@
+import { createBrowserRouter } from 'react-router-dom'
+import NotFoundPage from '../components/common/NotFoundPage.jsx'
+import PlaceholderPage from '../components/common/PlaceholderPage.jsx'
+import PublicLayout from '../components/layout/PublicLayout.jsx'
+
+const publicPages = [
+  { index: true, title: 'Home' },
+  { path: 'about-us', title: 'About Us' },
+  { path: 'lost-items', title: 'Lost Items Directory' },
+  { path: 'found-items', title: 'Found Items Directory' },
+  { path: 'lost-item-details', title: 'Lost Item Details' },
+  { path: 'found-item-details', title: 'Found Item Details' },
+  { path: 'report-item', title: 'Report Lost Item' },
+  { path: 'report-found-item', title: 'Report Found Item' },
+]
+
+const standalonePages = [
+  { path: 'login', title: 'Login' },
+  { path: 'register', title: 'Create Account' },
+  { path: 'user-dashboard', title: 'User Dashboard' },
+  { path: 'my-lost-items', title: 'My Lost Items' },
+  { path: 'my-found-items', title: 'My Found Items' },
+  { path: 'my-claims', title: 'My Claims' },
+  { path: 'potential-matches', title: 'Potential Matches' },
+  { path: 'messages', title: 'Messages' },
+  { path: 'settings', title: 'Profile Settings' },
+  { path: 'valuable-items', title: 'Valuable Items' },
+  { path: 'admin-dashboard', title: 'Admin Dashboard' },
+  { path: 'admin-reports', title: 'Admin Reports' },
+  { path: 'admin-flagged-reports', title: 'Flagged Review' },
+  { path: 'admin-categories', title: 'Categories' },
+  { path: 'admin-activity-log', title: 'Activity Log' },
+]
+
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <PublicLayout />,
+    children: publicPages.map(({ index, path, title }) => ({
+      ...(index ? { index: true } : { path }),
+      element: <PlaceholderPage title={title} />,
+    })),
+  },
+  ...standalonePages.map(({ path, title }) => ({
+    path: `/${path}`,
+    element: <PlaceholderPage title={title} />,
+  })),
+  {
+    path: '*',
+    element: <NotFoundPage />,
+  },
+])
+
+export default router
