@@ -1,10 +1,10 @@
-# Smart University Lost & Found 🎓
+# Smart Campus Lost & Found 🎓
 
 A web-based platform designed to provide a centralized solution for reporting, searching, and recovering lost and found items within a university campus.
 
 ## 📌 Project Overview
 
-**Smart University Lost & Found** aims to make it easier for students, faculty members, and university staff to report lost or found belongings.
+**Smart Campus Lost & Found** aims to make it easier for students, faculty members, and university staff to report lost or found belongings.
 
 Currently, lost and found information is often shared through class groups, emails, word of mouth, and notice boards. This project aims to bring all these activities into one centralized and user-friendly web platform.
 
@@ -117,8 +117,7 @@ Smart-Campus-Lost-and-Found/
 │   ├── potential-matches.js
 │   ├── messages.js
 │   ├── settings.js
-│   ├── qrcode-generator.js
-│   └── third-party-licenses.txt
+│   └── qrcode-generator.js
 │
 ├── images/
 │
@@ -156,6 +155,7 @@ Follow these steps to run the frontend locally:
 
    ```bash
    git clone https://github.com/tanveer3351/smart-campus-lost-found
+   cd smart-campus-lost-found
    ```
 
 2. Open the project folder in VS Code.
@@ -163,6 +163,8 @@ Follow these steps to run the frontend locally:
 3. Open `index.html` in your browser.
 
 4. Alternatively, use the VS Code Live Server extension to run the website.
+
+No package installation or build step is required. An internet connection is needed for the optional GSAP CDN scripts used on the homepage.
 
 ## 🔮 Future Scope
 
