@@ -14,6 +14,12 @@ import ReportLostItemPage from '../pages/public/ReportLostItemPage.jsx'
 import UserDashboardPage from '../pages/user/UserDashboardPage.jsx'
 import LoginPage from '../pages/auth/LoginPage.jsx'
 import RegisterPage from '../pages/auth/RegisterPage.jsx'
+import MyClaimsPage from '../pages/user/MyClaimsPage.jsx'
+import { MyFoundItemsPage, MyLostItemsPage } from '../pages/user/MyReportedItemsPage.jsx'
+import ValuableItemsPage from '../pages/user/ValuableItemsPage.jsx'
+import PotentialMatchesPage from '../pages/user/PotentialMatchesPage.jsx'
+import MessagesPage from '../pages/user/MessagesPage.jsx'
+import SettingsPage from '../pages/user/SettingsPage.jsx'
 
 const publicPages = [
   { index: true, title: 'Home', element: <HomePage /> },
@@ -66,13 +72,13 @@ const dashboardPages = [
     title: 'User Dashboard',
     element: <UserDashboardPage />,
   },
-  { path: 'my-claims', title: 'My Claims' },
-  { path: 'my-lost-items', title: 'My Lost Items' },
-  { path: 'my-found-items', title: 'My Found Items' },
-  { path: 'valuable-items', title: 'Valuable Items' },
-  { path: 'potential-matches', title: 'Potential Matches' },
-  { path: 'messages', title: 'Messages' },
-  { path: 'settings', title: 'Profile Settings' },
+  { path: 'my-claims', title: 'My Claims', element: <MyClaimsPage /> },
+  { path: 'my-lost-items', title: 'My Lost Items', element: <MyLostItemsPage /> },
+  { path: 'my-found-items', title: 'My Found Items', element: <MyFoundItemsPage /> },
+  { path: 'valuable-items', title: 'Valuable Items', element: <ValuableItemsPage /> },
+  { path: 'potential-matches', title: 'Potential Matches', element: <PotentialMatchesPage /> },
+  { path: 'messages', title: 'Messages', element: <MessagesPage /> },
+  { path: 'settings', title: 'Profile Settings', element: <SettingsPage /> },
 ]
 
 const router = createBrowserRouter([
@@ -88,7 +94,13 @@ const router = createBrowserRouter([
     element: <DashboardLayout />,
     children: dashboardPages.map(({ path, title, element }) => ({
       path,
-      element: element || <PlaceholderPage title={title} />,
+      element:
+        element ||
+        (
+          <main className="dashboard-main">
+            <PlaceholderPage title={title} />
+          </main>
+        ),
     })),
   },
   ...standalonePages.map(({ path, title, element }) => ({

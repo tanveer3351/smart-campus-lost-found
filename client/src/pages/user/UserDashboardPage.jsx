@@ -1,17 +1,12 @@
-import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import useDashboardPageMetadata from '../../hooks/useDashboardPageMetadata.js'
 
 function UserDashboardPage() {
-  useEffect(() => {
-    const previousTitle = document.title
-    document.title = 'User Dashboard | Smart Campus Lost & Found'
-    return () => {
-      document.title = previousTitle
-    }
-  }, [])
+  useDashboardPageMetadata('User Dashboard | Smart Campus Lost & Found', [])
 
   return (
-    <div className="dashboard-layout">
+    <main className="dashboard-main">
+      <div className="dashboard-layout">
       <div className="dashboard-primary-column">
         <section className="dashboard-welcome" aria-labelledby="dashboard-welcome-title">
           <div className="dashboard-welcome-copy">
@@ -174,7 +169,8 @@ function UserDashboardPage() {
           <a href="mailto:info@iba-suk.edu.pk">OPEN SUPPORT DESK</a>
         </section>
       </aside>
-    </div>
+      </div>
+    </main>
   )
 }
 

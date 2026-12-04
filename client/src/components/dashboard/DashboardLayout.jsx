@@ -58,9 +58,7 @@ function DashboardLayout() {
         </button>
       </header>
       <DashboardSidebar isOpen={isMenuOpen} onNavigate={closeMenu} />
-      <main className="dashboard-main">
-        <Outlet />
-      </main>
+      <Outlet />
     </>
   )
 }
