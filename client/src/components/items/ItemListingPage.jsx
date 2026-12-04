@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../common/Reveal.jsx'
 import ItemCard from './ItemCard.jsx'
+import '../../styles/item-pages.css'
 
 const ITEMS_PER_PAGE = 12
 const PAGE_COUNT = 3

@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import '../../styles/item-pages.css'
 
 function LocationIcon() {
   return (
