@@ -1,3 +1,11 @@
+html:has(.about-page) {
+  scrollbar-width: none;
+}
+
+html:has(.about-page)::-webkit-scrollbar {
+  display: none;
+}
+
 .navbar > .logo:link,
 .navbar > .logo:visited,
 .navbar > .logo:hover,
