@@ -1,0 +1,12 @@
+html:has(.home-page) {
+  overflow-x: clip;
+  scrollbar-width: none;
+}
+
+html:has(.home-page)::-webkit-scrollbar {
+  display: none;
+}
+
+.home-page {
+  overflow-x: clip;
+}

@@ -1,0 +1,13 @@
+html:has(.lost-items-page),
+html:has(.found-items-page),
+html:has(.found-item-detail-page),
+html:has(.lost-item-detail-page) {
+  scrollbar-width: none;
+}
+
+html:has(.lost-items-page)::-webkit-scrollbar,
+html:has(.found-items-page)::-webkit-scrollbar,
+html:has(.found-item-detail-page)::-webkit-scrollbar,
+html:has(.lost-item-detail-page)::-webkit-scrollbar {
+  display: none;
+}
