@@ -1,5 +1,5 @@
 /* =========================================================
-   UniMatters Lost & Found — Merged Stylesheet
+   Smart Campus Lost & Found — Merged Stylesheet
    Base design + box sizes: style.css
    Typography & responsive layout: style-responsive.css
    Font sizes scaled up slightly for readability.
@@ -3449,7 +3449,7 @@ h1 {
 }
 
 .report-form-page .report-form-shell {
-    width: min(100%, 32.25rem);
+    width: min(100%, 45rem);
     margin: 0 auto;
 }
 
