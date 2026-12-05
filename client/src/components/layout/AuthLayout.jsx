@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import '../../styles/auth-pages.css'
 
 function AuthLayout({
@@ -12,6 +12,8 @@ function AuthLayout({
   switchTo,
   children,
 }) {
+  const location = useLocation()
+
   useLayoutEffect(() => {
     const bodyHadAuthClass = document.body.classList.contains('auth-body')
     document.body.classList.add('auth-body')
@@ -48,7 +50,13 @@ function AuthLayout({
       <div className={formClasses}>
         {children}
         <p className="bottom-text">
-          {switchPrompt} <Link to={switchTo}>{switchLabel}</Link>
+          {switchPrompt}{' '}
+          <Link
+            to={switchTo}
+            state={location.state?.from ? { from: location.state.from } : undefined}
+          >
+            {switchLabel}
+          </Link>
         </p>
       </div>
 

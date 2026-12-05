@@ -26,6 +26,11 @@ import AdminReportsPage from '../pages/admin/AdminReportsPage.jsx'
 import AdminFlaggedReportsPage from '../pages/admin/AdminFlaggedReportsPage.jsx'
 import AdminCategoriesPage from '../pages/admin/AdminCategoriesPage.jsx'
 import AdminActivityLogPage from '../pages/admin/AdminActivityLogPage.jsx'
+import {
+  RedirectAuthenticatedUser,
+  RequireAdministrator,
+  RequireAuthenticatedUser,
+} from './routeGuards.jsx'
 
 const publicPages = [
   { index: true, title: 'Home', element: <HomePage /> },
@@ -100,35 +105,48 @@ const router = createBrowserRouter([
     })),
   },
   {
-    element: <DashboardLayout />,
-    children: dashboardPages.map(({ path, title, element }) => ({
-      path,
-      element:
-        element ||
-        (
-          <main className="dashboard-main">
-            <PlaceholderPage title={title} />
-          </main>
-        ),
-    })),
+    element: <RequireAuthenticatedUser />,
+    children: [
+      {
+        element: <DashboardLayout />,
+        children: dashboardPages.map(({ path, title, element }) => ({
+          path,
+          element:
+            element ||
+            (
+              <main className="dashboard-main">
+                <PlaceholderPage title={title} />
+              </main>
+            ),
+        })),
+      },
+    ],
   },
   {
-    element: <AdminDashboardLayout />,
-    children: adminPages.map(({ path, title, element }) => ({
-      path,
-      element:
-        element ||
-        (
-          <main className="admin-dashboard-main">
-            <PlaceholderPage title={title} />
-          </main>
-        ),
+    element: <RequireAdministrator />,
+    children: [
+      {
+        element: <AdminDashboardLayout />,
+        children: adminPages.map(({ path, title, element }) => ({
+          path,
+          element:
+            element ||
+            (
+              <main className="admin-dashboard-main">
+                <PlaceholderPage title={title} />
+              </main>
+            ),
+        })),
+      },
+    ],
+  },
+  {
+    element: <RedirectAuthenticatedUser />,
+    children: standalonePages.map(({ path, title, element }) => ({
+      path: `/${path}`,
+      element: element || <PlaceholderPage title={title} />,
     })),
   },
-  ...standalonePages.map(({ path, title, element }) => ({
-    path: `/${path}`,
-    element: element || <PlaceholderPage title={title} />,
-  })),
   {
     path: '*',
     element: <NotFoundPage />,
