@@ -22,6 +22,10 @@ import MessagesPage from '../pages/user/MessagesPage.jsx'
 import SettingsPage from '../pages/user/SettingsPage.jsx'
 import AdminDashboardLayout from '../components/admin/AdminDashboardLayout.jsx'
 import AdminDashboardPage from '../pages/admin/AdminDashboardPage.jsx'
+import AdminReportsPage from '../pages/admin/AdminReportsPage.jsx'
+import AdminFlaggedReportsPage from '../pages/admin/AdminFlaggedReportsPage.jsx'
+import AdminCategoriesPage from '../pages/admin/AdminCategoriesPage.jsx'
+import AdminActivityLogPage from '../pages/admin/AdminActivityLogPage.jsx'
 
 const publicPages = [
   { index: true, title: 'Home', element: <HomePage /> },
@@ -65,10 +69,10 @@ const standalonePages = [
 
 const adminPages = [
   { path: 'admin-dashboard', element: <AdminDashboardPage /> },
-  { path: 'admin-reports', title: 'Admin Reports' },
-  { path: 'admin-flagged-reports', title: 'Flagged Review' },
-  { path: 'admin-categories', title: 'Categories' },
-  { path: 'admin-activity-log', title: 'Activity Log' },
+  { path: 'admin-reports', element: <AdminReportsPage /> },
+  { path: 'admin-flagged-reports', element: <AdminFlaggedReportsPage /> },
+  { path: 'admin-categories', element: <AdminCategoriesPage /> },
+  { path: 'admin-activity-log', element: <AdminActivityLogPage /> },
 ]
 
 const dashboardPages = [

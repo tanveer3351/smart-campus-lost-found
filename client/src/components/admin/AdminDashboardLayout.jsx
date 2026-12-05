@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import AdminDashboardSidebar from './AdminDashboardSidebar.jsx'
 import { DashboardBrand } from '../dashboard/DashboardSidebar.jsx'
+import '../../styles/admin-dashboard.css'
 
 function AdminDashboardLayout() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)

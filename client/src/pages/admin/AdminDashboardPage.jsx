@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
+import { AdminPageHeading, AdminPrototypeNotice } from '../../components/admin/AdminPageElements.jsx'
 import useDashboardPageMetadata from '../../hooks/useDashboardPageMetadata.js'
-import '../../styles/admin-dashboard.css'
 
 function AdminDashboardPage() {
   useDashboardPageMetadata('Admin Dashboard | Admin | Smart Campus Lost & Found', [
@@ -10,38 +10,14 @@ function AdminDashboardPage() {
   return (
     <main className="admin-dashboard-main">
       <div className="admin-dashboard-content" id="overview">
-        <header className="admin-page-heading">
-          <div>
-            <p className="admin-eyebrow">ADMIN CONTROL CENTER</p>
-            <h1>Admin Dashboard</h1>
-            <p className="admin-page-description">
-              Review campus reports and keep lost-and-found listings trustworthy.
-            </p>
-          </div>
-          <span className="admin-mode-badge">
-            <span aria-hidden="true" />
-            ADMIN OVERVIEW
-          </span>
-        </header>
-
-        <div className="admin-prototype-notice" role="note">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 11v5M12 8h.01" />
-          </svg>
-          <p>
-            <strong>Frontend prototype:</strong> report data and moderation actions are not
-            connected or saved yet.
-          </p>
-        </div>
+        <AdminPageHeading
+          title="Admin Dashboard"
+          description="Review campus reports and keep lost-and-found listings trustworthy."
+          badge="ADMIN OVERVIEW"
+        />
+        <AdminPrototypeNotice label="Frontend prototype">
+          report data and moderation actions are not connected or saved yet.
+        </AdminPrototypeNotice>
 
         <section className="admin-stat-grid" aria-label="Report overview">
           <article className="admin-stat-card">
