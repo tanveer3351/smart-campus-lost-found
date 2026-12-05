@@ -105,16 +105,16 @@ function MessagesPage() {
           </span>
           <span>
             <h1>Messages</h1>
-            <p>Approved claim chats and support requests</p>
+            <p>Local support requests only. Chat is not connected.</p>
           </span>
         </header>
 
         <div className="messages-layout">
-          <aside className="messages-conversations" aria-label="Conversations">
-            <h2>CONVERSATIONS</h2>
-            <h3>SUPPORT REQUESTS</h3>
+          <aside className="messages-conversations" aria-label="Saved support requests">
+            <h2>LOCAL REQUEST HISTORY</h2>
+            <h3>SAVED SUPPORT REQUESTS</h3>
             <p className="messages-list-empty" role="status" hidden={requests.length > 0}>
-              No support requests yet.
+              No locally saved support requests.
             </p>
             <div className="messages-request-list" aria-live="polite">
               {requests.map((request) => (
@@ -139,10 +139,11 @@ function MessagesPage() {
                 <circle cx="12" cy="12" r="9" />
                 <path d="M12 8v8M8 12h8" />
               </svg>
-              Request Admin Contact
+              Save a Support Request
             </h2>
             <p className="messages-request-intro">
-              You have no approved claims yet. Send a support request and wait for admin acceptance.
+              Save a note in this browser. It will not be sent to an administrator, and this page
+              does not send or receive chat messages.
             </p>
             <form id="messages-request-form" onSubmit={submitRequest}>
               <label className="messages-visually-hidden" htmlFor="messages-subject">
@@ -177,11 +178,12 @@ function MessagesPage() {
                 {status}
               </p>
               <button className="messages-send-button" type="submit" disabled={Boolean(initialRequests.error)}>
-                Send Request
+                Save Request
               </button>
             </form>
             <p className="messages-local-note">
-              Requests are saved in this browser only. An administrator is not notified.
+              Requests are saved in this browser only. Real-time messaging and administrator
+              notifications are not available.
             </p>
           </section>
         </div>

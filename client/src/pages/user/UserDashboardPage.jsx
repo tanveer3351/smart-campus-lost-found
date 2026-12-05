@@ -11,37 +11,22 @@ function UserDashboardPage() {
         <section className="dashboard-welcome" aria-labelledby="dashboard-welcome-title">
           <div className="dashboard-welcome-copy">
             <div className="dashboard-identity-line">
-              <span className="dashboard-role-badge">STUDENT</span>
-              <span className="dashboard-verified">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
-                  <path d="m9 12 2 2 4-4" />
-                </svg>
-                Verified ID: IT65858595
-              </span>
+              <span className="dashboard-role-badge">PREVIEW</span>
             </div>
-            <h1 id="dashboard-welcome-title">Welcome back, Tanveer!</h1>
+            <h1 id="dashboard-welcome-title">Student Dashboard</h1>
             <p>
-              You have <strong className="dashboard-claim-count">0 active claims</strong>{' '}
-              being processed. AI is heavily monitoring for new potential matches.
+              Account, claim, match, and notification data are not connected in this frontend
+              preview.
             </p>
           </div>
           <div className="dashboard-summary" aria-label="Claim summary">
             <article className="dashboard-summary-card is-highlighted">
-              <strong>0</strong>
-              <span>ACTIVE</span>
+              <strong aria-label="Unavailable">N/A</strong>
+              <span>ACTIVE CLAIMS</span>
             </article>
             <article className="dashboard-summary-card">
-              <strong>0</strong>
-              <span>HISTORY</span>
+              <strong aria-label="Unavailable">N/A</strong>
+              <span>CLAIM HISTORY</span>
             </article>
           </div>
         </section>
@@ -64,7 +49,7 @@ function UserDashboardPage() {
               <path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3Z" />
               <path d="m19 14 .8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8L19 14ZM5 16l.7 1.8L7.5 18l-1.8.7L5 20.5l-.7-1.8L2.5 18l1.8-.2L5 16Z" />
             </svg>
-            AI Found Matches
+            Potential Matches
           </h2>
           <div className="dashboard-empty-matches" role="status">
             <span className="dashboard-empty-icon" aria-hidden="true">
@@ -81,9 +66,9 @@ function UserDashboardPage() {
               </svg>
             </span>
             <div className="dashboard-empty-copy">
-              <p className="dashboard-empty-title">No active matches yet</p>
+              <p className="dashboard-empty-title">Matching is not active yet</p>
               <p className="dashboard-empty-description">
-                Potential matches will appear here when available.
+                Item matching requires connected report data and a matching service.
               </p>
             </div>
           </div>
@@ -125,10 +110,10 @@ function UserDashboardPage() {
               </svg>
             </span>
             <strong>No updates yet</strong>
-            <p>AI is monitoring for potential matches.</p>
+            <p>Notifications are not connected in this frontend preview.</p>
           </div>
-          <button className="dashboard-view-updates" type="button">
-            VIEW ALL NOTIFICATIONS
+          <button className="dashboard-view-updates" type="button" disabled>
+            NOTIFICATIONS UNAVAILABLE
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -159,7 +144,7 @@ function UserDashboardPage() {
           </span>
           <span className="dashboard-message-copy">
             <strong>Messages</strong>
-            <small>Chat with admin about your claims</small>
+            <small>Save a local support request; chat is not connected</small>
           </span>
         </Link>
 

@@ -32,7 +32,7 @@ function Header() {
   const isFoundReportPage =
     pathname === '/found-items' || pathname === '/report-found-item'
   const reportPath = isFoundReportPage ? '/report-found-item' : '/report-item'
-  const reportLabel = isFoundReportPage ? 'Report Found Item' : 'Report Items'
+  const reportLabel = 'Report Items'
 
   const closeMenu = () => setMenuOpen(false)
 

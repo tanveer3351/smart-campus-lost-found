@@ -3,9 +3,9 @@ import useDashboardPageMetadata from '../../hooks/useDashboardPageMetadata.js'
 
 const STORAGE_KEY = 'smartCampusProfile:IT65858595'
 const defaultProfile = {
-  name: 'Tanveer',
-  email: 'tanveereditings@gmail.com',
-  phone: '3063351221',
+  name: '',
+  email: '',
+  phone: '',
 }
 
 function readProfile() {
@@ -51,8 +51,8 @@ function SettingsPage() {
   const [status, setStatus] = useState(savedData.status)
   const [deleteValues, setDeleteValues] = useState({ password: '', reason: '' })
   const [deleteStatus, setDeleteStatus] = useState('')
-  const profileName = profile.name.trim() || 'Tanveer'
-  const avatarLetter = (profile.name.trim() || 'T').charAt(0).toUpperCase()
+  const profileName = profile.name.trim() || 'Profile not connected'
+  const avatarLetter = (profile.name.trim() || 'P').charAt(0).toUpperCase()
   const phonePreview = profile.phone.trim()
 
   const updateProfile = (event) => {
@@ -105,7 +105,7 @@ function SettingsPage() {
           </span>
           <span>
             <h1>Profile Settings</h1>
-            <p>Manage your account details</p>
+            <p>Local profile preview; account details are not connected</p>
           </span>
         </header>
 
@@ -116,21 +116,9 @@ function SettingsPage() {
           <div className="settings-profile-details">
             <h2>{profileName}</h2>
             <div className="settings-profile-meta">
-              <span className="settings-role-badge">STUDENT</span>
+              <span className="settings-role-badge">PREVIEW</span>
               <span className="settings-student-id">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
-                  <path d="m9 12 2 2 4-4" />
-                </svg>
-                IT65858595
+                Account not connected
               </span>
             </div>
           </div>
@@ -189,19 +177,18 @@ function SettingsPage() {
               <div className="settings-field">
                 <label htmlFor="settings-faculty">FACULTY</label>
                 <div className="settings-readonly-field">
-                  <input id="settings-faculty" type="text" value="COMPUTING" readOnly />
-                  <span>READ-ONLY</span>
+                  <input id="settings-faculty" type="text" value="Not connected" readOnly />
+                  <span>NOT CONNECTED</span>
                 </div>
                 <small>
-                  Your faculty cannot be changed after registration. Contact admin if changes are
-                  needed.
+                  Academic details are unavailable until an account service is connected.
                 </small>
               </div>
               <div className="settings-field">
                 <label htmlFor="settings-student-id">STUDENT / STAFF ID</label>
-                <input id="settings-student-id" type="text" value="IT65858595" readOnly />
+                <input id="settings-student-id" type="text" value="Not connected" readOnly />
                 <small>
-                  Your student ID cannot be changed. Contact admin if changes are needed.
+                  Student or staff ID is not available in this frontend preview.
                 </small>
               </div>
             </div>
@@ -243,7 +230,7 @@ function SettingsPage() {
             </div>
           </fieldset>
 
-          <section className="settings-information" aria-label="Protected information">
+          <section className="settings-information" aria-label="Account information">
             <h2>
               <svg
                 viewBox="0 0 24 24"
@@ -260,9 +247,8 @@ function SettingsPage() {
               INFORMATION
             </h2>
             <p>
-              <strong>Protected Fields:</strong> Your faculty and student ID are protected and
-              cannot be changed after registration. This ensures data integrity and security. If
-              you need to update these fields, please contact the administration office.
+              Account details are not connected in this frontend preview. Faculty and student or
+              staff ID information will be available when an account service is connected.
             </p>
           </section>
         </form>

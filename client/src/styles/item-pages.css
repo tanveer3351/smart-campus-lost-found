@@ -11,3 +11,19 @@ html:has(.found-item-detail-page)::-webkit-scrollbar,
 html:has(.lost-item-detail-page)::-webkit-scrollbar {
   display: none;
 }
+
+.lost-items-preview-note {
+  margin: 1rem 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #dfe8ef;
+  border-left: 3px solid #0e8e9b;
+  border-radius: 0.65rem;
+  background: #f7fafc;
+  color: #475569;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.lost-items-page .lost-items-help-wrap {
+  margin-top: 2.5rem;
+}

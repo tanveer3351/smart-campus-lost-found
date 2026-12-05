@@ -23,7 +23,7 @@ const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp']
 const allowedExtensions = ['.jpg', '.jpeg', '.png', '.webp']
 const maxPhotoSize = 5 * 1024 * 1024
 
-function SmartModePanel({ isFound, enabled, onToggle }) {
+function SmartModePanel() {
   const title = 'smart-mode-title'
 
   return (
@@ -53,22 +53,15 @@ function SmartModePanel({ isFound, enabled, onToggle }) {
           AI Smart Mode <span>(Image only)</span>
         </h2>
         <p>
-          {isFound
-            ? 'Upload an image and let AI auto-fill key fields before submit.'
-            : 'Upload an image and let AI auto-fill title, description, category, and color.'}
+          Image-based AI assistance is not available in this frontend preview.
+          Enter the item details manually.
         </p>
-        <p className="smart-mode-note" hidden={!enabled}>
-          AI auto-fill is not connected yet; this control is a UI preview only.
+        <p className="smart-mode-note">
+          Reports are not submitted or saved when this form is completed.
         </p>
       </div>
-      <button
-        className={`smart-mode-toggle${enabled ? ' is-on' : ''}`}
-        type="button"
-        aria-pressed={enabled}
-        aria-describedby={title}
-        onClick={onToggle}
-      >
-        <span>Smart Mode {enabled ? 'ON' : 'OFF'}</span>
+      <button className="smart-mode-toggle" type="button" disabled aria-describedby={title}>
+        <span>Smart Mode unavailable</span>
       </button>
     </section>
   )
@@ -120,7 +113,6 @@ function ReportItemForm({ isFound = false }) {
   const [errors, setErrors] = useState({})
   const [photoError, setPhotoError] = useState('')
   const [submitStatus, setSubmitStatus] = useState('')
-  const [smartModeEnabled, setSmartModeEnabled] = useState(false)
   const [photo, setPhoto] = useState(null)
   const photoInputRef = useRef(null)
   const uploadButtonRef = useRef(null)
@@ -276,7 +268,7 @@ function ReportItemForm({ isFound = false }) {
       </svg>
       {isFound
         ? 'Detailed descriptions help the owner identify their item.'
-        : 'Detailed descriptions help our AI find better matches.'}
+        : 'Detailed descriptions make it easier for people to recognize the item.'}
     </p>
   )
 
@@ -377,7 +369,7 @@ function ReportItemForm({ isFound = false }) {
 
   return (
     <div className={`report-form-page${isFound ? ' report-found-page' : ''}`}>
-      <main className="report-form-main">
+      <div className="report-form-main">
         <div className="report-form-shell">
           <div className="report-page-heading">
             <Link
@@ -409,11 +401,7 @@ function ReportItemForm({ isFound = false }) {
             </div>
           </div>
 
-          <SmartModePanel
-            isFound={isFound}
-            enabled={smartModeEnabled}
-            onToggle={() => setSmartModeEnabled((enabled) => !enabled)}
-          />
+          <SmartModePanel />
 
           <form className="report-form-card" noValidate onSubmit={handleSubmit}>
             {isFound ? (
@@ -746,7 +734,7 @@ function ReportItemForm({ isFound = false }) {
             {renderSubmitButton()}
           </form>
         </div>
-      </main>
+      </div>
     </div>
   )
 }

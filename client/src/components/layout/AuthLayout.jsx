@@ -33,7 +33,7 @@ function AuthLayout({
   const formClasses = ['Login-page', formClassName].filter(Boolean).join(' ')
 
   return (
-    <div className="main-wrapper">
+    <main className="main-wrapper">
       <div className="logo-box">
         <i
           className="fa-solid fa-graduation-cap"
@@ -55,7 +55,7 @@ function AuthLayout({
       <div className="back-home">
         <Link to="/">← Back to Home</Link>
       </div>
-    </div>
+    </main>
   )
 }
 

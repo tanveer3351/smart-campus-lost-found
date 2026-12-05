@@ -60,7 +60,7 @@ function AboutUsPage() {
             </h1>
             {"\r\n                "}
             <p className="about-hero-description">
-              {"\r\n                    We are a team of passionate SIBAU students who built the Smart Campus Lost & Found System to solve a real-world problem using AI and modern web technologies.\r\n                "}
+              {"\r\n                    We are a team of SIBAU students building a frontend preview for a campus Lost & Found system, with AI and backend features planned for a later phase.\r\n                "}
             </p>
             {"\r\n            "}
           </Reveal>
@@ -126,10 +126,10 @@ function AboutUsPage() {
             {"\r\n                "}
             <span className="about-stat-copy">
               <strong>
-                {"AI"}
+                {"Planned"}
               </strong>
               <span>
-                {"POWERED ENGINE"}
+                {"AI MATCHING"}
               </span>
             </span>
             {"\r\n            "}
@@ -314,7 +314,7 @@ function AboutUsPage() {
                 </h3>
                 {"\r\n                        "}
                 <p>
-                  {"Every claim is tracked and visible to both parties throughout the entire verification process."}
+                  {"Claim tracking will be available when account and backend services are connected."}
                 </p>
                 {"\r\n                    "}
               </Reveal>
@@ -342,7 +342,7 @@ function AboutUsPage() {
                 </h3>
                 {"\r\n                        "}
                 <p>
-                  {"Student data is encrypted and only verified users can access the platform features."}
+                  {"Authentication and data protection are not implemented in this frontend preview. Do not enter sensitive personal information."}
                 </p>
                 {"\r\n                    "}
               </Reveal>
@@ -366,7 +366,7 @@ function AboutUsPage() {
                 </h3>
                 {"\r\n                        "}
                 <p>
-                  {"AI matching runs in real-time, connecting lost and found reports within minutes of submission."}
+                  {"Automated matching is planned but is not active in this frontend preview."}
                 </p>
                 {"\r\n                    "}
               </Reveal>
@@ -422,7 +422,7 @@ function AboutUsPage() {
             </h2>
             {"\r\n                "}
             <p>
-              {"Join thousands of students who are already using the system to recover their lost items."}
+              {"Explore the frontend preview and its sample lost and found listings."}
             </p>
             {"\r\n                "}
             <div className="about-cta-actions">

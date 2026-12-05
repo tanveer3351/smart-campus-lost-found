@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import useDashboardPageMetadata from '../../hooks/useDashboardPageMetadata.js'
 
@@ -18,32 +17,16 @@ function MyReportedItemsPage({ type }) {
   const isLost = type === 'lost'
   const itemType = isLost ? 'lost' : 'found'
   const itemTitle = isLost ? 'My Lost Items' : 'My Found Items'
-  const defaultDescription = `Create a ${itemType} item report to see it here.`
-  const filteredDescription = `No ${itemType} item reports match your search.`
   const reportPath = isLost ? '/report-item' : '/report-found-item'
   const reportButtonLabel = isLost ? 'Report Lost Item' : 'Report Found Item'
   const keywordId = `my-${itemType}-keyword`
   const categoryId = `my-${itemType}-category`
   const locationId = `my-${itemType}-location`
   const emptyTitleId = `my-${itemType}-items-empty-title`
-  const [filters, setFilters] = useState({ keyword: '', category: '', location: '' })
-  const [emptyDescription, setEmptyDescription] = useState(defaultDescription)
-
   useDashboardPageMetadata(
     `${itemTitle} | Smart Campus Lost & Found`,
     ['lost-items-page', 'my-lost-items-page'],
   )
-
-  const updateFilter = (event) => {
-    setFilters((current) => ({ ...current, [event.target.name]: event.target.value }))
-    setEmptyDescription(defaultDescription)
-  }
-
-  const submitSearch = (event) => {
-    event.preventDefault()
-    const hasSearchCriteria = Object.values(filters).some((value) => value.trim() !== '')
-    setEmptyDescription(hasSearchCriteria ? filteredDescription : defaultDescription)
-  }
 
   return (
     <main className="dashboard-main my-lost-items-main">
@@ -70,15 +53,19 @@ function MyReportedItemsPage({ type }) {
             {itemTitle}
           </h1>
           <p className="my-lost-items-description">
-            Reports you created for {itemType} items.
+            Reports you create will appear here when account and report services are connected.
           </p>
         </div>
       </section>
 
       <div className="my-lost-items-content">
+        <p className="preview-unavailable-note" role="status">
+          Account and report data are not connected. Reports created from the
+          form preview are not saved here.
+        </p>
         <form
           className="lost-items-filters my-lost-items-filters"
-          onSubmit={submitSearch}
+          onSubmit={(event) => event.preventDefault()}
           role="search"
           aria-label={`Search your ${itemType} item reports`}
         >
@@ -106,14 +93,14 @@ function MyReportedItemsPage({ type }) {
                 type="search"
                 placeholder="Search by keyword..."
                 autoComplete="off"
-                value={filters.keyword}
-                onChange={updateFilter}
+                disabled
               />
             </label>
             <button
               className="lost-items-search-button"
               type="submit"
               aria-label={`Search your ${itemType} reports`}
+              disabled
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -137,8 +124,7 @@ function MyReportedItemsPage({ type }) {
             <select
               id={categoryId}
               name="category"
-              value={filters.category}
-              onChange={updateFilter}
+              disabled
             >
               <option value="">All Categories</option>
               {categories.map((category) => (
@@ -171,8 +157,7 @@ function MyReportedItemsPage({ type }) {
               type="search"
               placeholder="Filter by location..."
               autoComplete="off"
-              value={filters.location}
-              onChange={updateFilter}
+              disabled
             />
           </label>
         </form>
@@ -194,9 +179,9 @@ function MyReportedItemsPage({ type }) {
               <path d="m20 20-4-4" />
             </svg>
           </div>
-          <h2 id={emptyTitleId}>No {itemType} item reports yet</h2>
+          <h2 id={emptyTitleId}>No {itemType} report data available</h2>
           <p className="my-lost-items-empty-description" role="status" aria-live="polite">
-            {emptyDescription}
+            Report history will be available when account and report services are connected.
           </p>
           <Link className="my-lost-items-report-button" to={reportPath}>
             {reportButtonLabel}

@@ -185,6 +185,11 @@ function ItemDetailsPage({ items, kind }) {
           }
           aria-label={`${pageName} item details`}
         >
+          <div className="found-item-shell">
+            <p className="preview-unavailable-note" role="note">
+              This is a sample item record. It is not connected to a live report or claim service.
+            </p>
+          </div>
           <div className="found-item-shell found-item-layout">
             <div className="found-item-image-card">
               <img
