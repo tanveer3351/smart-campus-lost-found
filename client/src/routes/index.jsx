@@ -20,6 +20,8 @@ import ValuableItemsPage from '../pages/user/ValuableItemsPage.jsx'
 import PotentialMatchesPage from '../pages/user/PotentialMatchesPage.jsx'
 import MessagesPage from '../pages/user/MessagesPage.jsx'
 import SettingsPage from '../pages/user/SettingsPage.jsx'
+import AdminDashboardLayout from '../components/admin/AdminDashboardLayout.jsx'
+import AdminDashboardPage from '../pages/admin/AdminDashboardPage.jsx'
 
 const publicPages = [
   { index: true, title: 'Home', element: <HomePage /> },
@@ -59,7 +61,10 @@ const publicPages = [
 const standalonePages = [
   { path: 'login', title: 'Login', element: <LoginPage /> },
   { path: 'register', title: 'Create Account', element: <RegisterPage /> },
-  { path: 'admin-dashboard', title: 'Admin Dashboard' },
+]
+
+const adminPages = [
+  { path: 'admin-dashboard', element: <AdminDashboardPage /> },
   { path: 'admin-reports', title: 'Admin Reports' },
   { path: 'admin-flagged-reports', title: 'Flagged Review' },
   { path: 'admin-categories', title: 'Categories' },
@@ -98,6 +103,19 @@ const router = createBrowserRouter([
         element ||
         (
           <main className="dashboard-main">
+            <PlaceholderPage title={title} />
+          </main>
+        ),
+    })),
+  },
+  {
+    element: <AdminDashboardLayout />,
+    children: adminPages.map(({ path, title, element }) => ({
+      path,
+      element:
+        element ||
+        (
+          <main className="admin-dashboard-main">
             <PlaceholderPage title={title} />
           </main>
         ),
