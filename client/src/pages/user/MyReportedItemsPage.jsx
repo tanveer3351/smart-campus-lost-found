@@ -1,17 +1,8 @@
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import ItemCard from '../../components/items/ItemCard.jsx'
+import { foundItems, itemCategories, lostItems } from '../../data/items.js'
 import useDashboardPageMetadata from '../../hooks/useDashboardPageMetadata.js'
-
-const categories = [
-  'Electronics',
-  'Books',
-  'Clothing',
-  'Keys',
-  'ID Card',
-  'Bag',
-  'Jewelry',
-  'Sports',
-  'Other',
-]
 
 function MyReportedItemsPage({ type }) {
   const isLost = type === 'lost'
@@ -19,14 +10,63 @@ function MyReportedItemsPage({ type }) {
   const itemTitle = isLost ? 'My Lost Items' : 'My Found Items'
   const reportPath = isLost ? '/report-item' : '/report-found-item'
   const reportButtonLabel = isLost ? 'Report Lost Item' : 'Report Found Item'
+  const items = isLost ? lostItems : foundItems
+  const [keyword, setKeyword] = useState('')
+  const [category, setCategory] = useState('')
+  const [location, setLocation] = useState('')
   const keywordId = `my-${itemType}-keyword`
   const categoryId = `my-${itemType}-category`
   const locationId = `my-${itemType}-location`
   const emptyTitleId = `my-${itemType}-items-empty-title`
   useDashboardPageMetadata(
     `${itemTitle} | Smart Campus Lost & Found`,
-    ['lost-items-page', 'my-lost-items-page'],
+    [
+      'lost-items-page',
+      'my-lost-items-page',
+      ...(isLost ? [] : ['found-items-page']),
+    ],
   )
+
+  const matchingItems = useMemo(() => {
+    const keywordTerms = keyword
+      .trim()
+      .toLocaleLowerCase()
+      .split(/\s+/)
+      .filter(Boolean)
+    const selectedCategory = category.trim().toLocaleLowerCase()
+    const selectedLocation = location.trim().toLocaleLowerCase()
+
+    return items.filter((item) => {
+      const searchableText = [
+        item.title,
+        item.description,
+        item.location,
+        item.date,
+        item.category,
+        item.status,
+        ...(item.keywords || []),
+      ]
+        .join(' ')
+        .toLocaleLowerCase()
+      const matchesKeyword = keywordTerms.every((term) =>
+        searchableText.includes(term),
+      )
+      const matchesCategory =
+        !selectedCategory ||
+        item.category.toLocaleLowerCase() === selectedCategory
+      const matchesLocation =
+        !selectedLocation ||
+        item.location.toLocaleLowerCase().includes(selectedLocation)
+
+      return matchesKeyword && matchesCategory && matchesLocation
+    })
+  }, [category, items, keyword, location])
+
+  const clearFilters = () => {
+    setKeyword('')
+    setCategory('')
+    setLocation('')
+  }
 
   return (
     <main className="dashboard-main my-lost-items-main">
@@ -53,19 +93,23 @@ function MyReportedItemsPage({ type }) {
             {itemTitle}
           </h1>
           <p className="my-lost-items-description">
-            Reports you create will appear here when account and report services are connected.
+            Preview sample {itemType} listings with searchable details. They are not linked to
+            your account.
           </p>
         </div>
       </section>
 
       <div className="my-lost-items-content">
         <p className="preview-unavailable-note" role="status">
-          Account and report data are not connected. Reports created from the
-          form preview are not saved here.
+          These are sample public listings, not your report history. Reports created from the
+          form preview are not submitted or saved here.
         </p>
         <form
           className="lost-items-filters my-lost-items-filters"
-          onSubmit={(event) => event.preventDefault()}
+          onSubmit={(event) => {
+            event.preventDefault()
+            setKeyword((currentKeyword) => currentKeyword.trim())
+          }}
           role="search"
           aria-label={`Search your ${itemType} item reports`}
         >
@@ -91,16 +135,16 @@ function MyReportedItemsPage({ type }) {
                 id={keywordId}
                 name="keyword"
                 type="search"
+                value={keyword}
+                onChange={(event) => setKeyword(event.target.value)}
                 placeholder="Search by keyword..."
                 autoComplete="off"
-                disabled
               />
             </label>
             <button
               className="lost-items-search-button"
               type="submit"
               aria-label={`Search your ${itemType} reports`}
-              disabled
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -124,10 +168,11 @@ function MyReportedItemsPage({ type }) {
             <select
               id={categoryId}
               name="category"
-              disabled
+              value={category}
+              onChange={(event) => setCategory(event.target.value)}
             >
               <option value="">All Categories</option>
-              {categories.map((category) => (
+              {itemCategories.map((category) => (
                 <option value={category} key={category}>
                   {category}
                 </option>
@@ -155,38 +200,60 @@ function MyReportedItemsPage({ type }) {
               id={locationId}
               name="location"
               type="search"
+              value={location}
+              onChange={(event) => setLocation(event.target.value)}
               placeholder="Filter by location..."
               autoComplete="off"
-              disabled
             />
           </label>
         </form>
 
-        <section className="my-lost-items-empty" aria-labelledby={emptyTitleId}>
-          <div className="my-lost-items-empty-icon" aria-hidden="true">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="27"
-              height="27"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+        <p className="my-reported-items-count" role="status" aria-live="polite">
+          Showing {matchingItems.length} of {items.length} sample {itemType} items.
+        </p>
+        {matchingItems.length > 0 ? (
+          <section
+            className="recent-lost-boxes lost-items-grid my-reported-items-grid"
+            aria-label={`Sample ${itemType} items`}
+          >
+            {matchingItems.map((item) => (
+              <ItemCard item={item} kind={itemType} key={item.id} />
+            ))}
+          </section>
+        ) : (
+          <section className="my-lost-items-empty" aria-labelledby={emptyTitleId}>
+            <div className="my-lost-items-empty-icon" aria-hidden="true">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="27"
+                height="27"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-4-4" />
+              </svg>
+            </div>
+            <h2 id={emptyTitleId}>No matching sample {itemType} items</h2>
+            <p className="my-lost-items-empty-description" role="status">
+              Try changing your search or filters.
+            </p>
+            <button
+              className="my-lost-items-clear-button"
+              type="button"
+              onClick={clearFilters}
             >
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-4-4" />
-            </svg>
-          </div>
-          <h2 id={emptyTitleId}>No {itemType} report data available</h2>
-          <p className="my-lost-items-empty-description" role="status" aria-live="polite">
-            Report history will be available when account and report services are connected.
-          </p>
-          <Link className="my-lost-items-report-button" to={reportPath}>
-            {reportButtonLabel}
-          </Link>
-        </section>
+              Clear filters
+            </button>
+            <Link className="my-lost-items-report-button" to={reportPath}>
+              {reportButtonLabel}
+            </Link>
+          </section>
+        )}
       </div>
     </main>
   )
