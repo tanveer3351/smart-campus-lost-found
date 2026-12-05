@@ -2,3 +2,8 @@
 /server/.env
 /server/.env.*
 !/server/.env.example
+# Root-level dependencies
+/node_modules/
+
+# Supabase CLI temporary state
+/supabase/.temp/

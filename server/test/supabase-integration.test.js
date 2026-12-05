@@ -203,8 +203,8 @@ test('valid identity comes from Supabase and the same token scopes profile acces
         full_name: 'Campus User',
         faculty: 'Computer Science',
         role: 'user',
-        phone: 'private phone',
-        student_id: 'private student id',
+        phone: '+1 555 123 4567',
+        student_id: 'SC-1234',
       },
     },
   })
@@ -224,17 +224,18 @@ test('valid identity comes from Supabase and the same token scopes profile acces
       user: { id: userId, email: 'user@example.test' },
       profile: {
         fullName: 'Campus User',
+        studentId: 'SC-1234',
         faculty: 'Computer Science',
+        phone: '+1 555 123 4567',
         role: 'user',
       },
     })
-    assert.equal(JSON.stringify(response.body).includes('private phone'), false)
     assert.equal(JSON.stringify(response.body).includes('privateNote'), false)
     assert.deepEqual(clients.authCalls, ['userToken'])
     assert.deepEqual(clients.userClientTokens, ['userToken'])
     assert.deepEqual(clients.profileQueries, [
       {
-        columns: 'full_name, faculty, role',
+        columns: 'full_name, student_id, faculty, phone, role',
         column: 'id',
         value: userId,
         token: 'userToken',

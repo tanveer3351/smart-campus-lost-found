@@ -1,6 +1,15 @@
 import { useState } from 'react'
 
-function PasswordInput({ id, name, placeholder, required = false }) {
+function PasswordInput({
+  id,
+  name,
+  placeholder,
+  required = false,
+  minLength,
+  autoComplete,
+  ariaInvalid = false,
+  ariaDescribedBy,
+}) {
   const [isVisible, setIsVisible] = useState(false)
 
   return (
@@ -12,6 +21,10 @@ function PasswordInput({ id, name, placeholder, required = false }) {
         type={isVisible ? 'text' : 'password'}
         placeholder={placeholder}
         required={required}
+        minLength={minLength}
+        autoComplete={autoComplete}
+        aria-invalid={ariaInvalid}
+        aria-describedby={ariaDescribedBy}
       />
       <button
         className="password-toggle eye-icon"

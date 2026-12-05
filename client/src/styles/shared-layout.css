@@ -285,6 +285,60 @@ html:has(.about-page)::-webkit-scrollbar {
   color: #087c87;
 }
 
+.dashboard-user-details strong,
+.dashboard-user-details small {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-sign-out {
+  cursor: pointer;
+}
+
+.dashboard-sign-out:hover,
+.dashboard-sign-out:focus-visible {
+  color: #1c2a59 !important;
+}
+
+.dashboard-sign-out:focus-visible {
+  outline: 2px solid rgba(14, 142, 155, 0.55);
+  outline-offset: 3px;
+}
+
+.dashboard-logout-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #b4413c;
+  font-size: 0.68rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.settings-field select {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #dfe4ec;
+  border-radius: 9px;
+  background: #f7f8fa;
+  color: #263552;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.settings-field select:focus-visible {
+  border-color: #e8a000;
+  outline: 2px solid rgba(232, 160, 0, 0.2);
+}
+
+.settings-field small[role="alert"] {
+  color: #b4413c;
+}
+
 @media (max-width: 860px) {
   .dashboard-sidebar {
     visibility: hidden;

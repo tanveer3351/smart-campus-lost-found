@@ -7,7 +7,7 @@ export async function getCurrentUser(req, res) {
   try {
     result = await req.supabase
       .from('profiles')
-      .select('full_name, faculty, role')
+      .select('full_name, student_id, faculty, phone, role')
       .eq('id', req.user.id)
       .maybeSingle()
   } catch {
@@ -47,7 +47,9 @@ export async function getCurrentUser(req, res) {
       },
       profile: {
         fullName: result.data.full_name,
+        studentId: result.data.student_id,
         faculty: result.data.faculty,
+        phone: result.data.phone,
         role: result.data.role,
       },
     },

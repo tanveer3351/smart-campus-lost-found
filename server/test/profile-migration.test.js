@@ -10,9 +10,14 @@ const initialMigrationUrl = new URL(
   '../../supabase/migrations/20261205160000_initial_database_foundation.sql',
   import.meta.url,
 )
-const [migration, initialMigration] = await Promise.all([
+const profileUpdateMigrationUrl = new URL(
+  '../../supabase/migrations/20261205194500_allow_own_student_id_profile_updates.sql',
+  import.meta.url,
+)
+const [migration, initialMigration, profileUpdateMigration] = await Promise.all([
   readFile(migrationUrl, 'utf8'),
   readFile(initialMigrationUrl, 'utf8'),
+  readFile(profileUpdateMigrationUrl, 'utf8'),
 ])
 
 function extractProfileTriggerFunction(sql) {
@@ -69,5 +74,24 @@ test('existing profile policies still restrict inserts to self with the ordinary
   assert.doesNotMatch(
     initialMigration,
     /grant (?:insert|update)[^;]*\brole\b[^;]*on table public\.profiles/i,
+  )
+})
+
+test('student ID updates are granted without widening self-only RLS or privileged columns', () => {
+  assert.match(
+    initialMigration,
+    /create policy profiles_update_self[\s\S]*?using \(id = \(select auth\.uid\(\)\)\)\s*with check \(id = \(select auth\.uid\(\)\)\)/i,
+  )
+  assert.match(
+    initialMigration,
+    /grant update \(full_name, faculty, phone\) on table public\.profiles to authenticated/i,
+  )
+  assert.match(
+    profileUpdateMigration,
+    /grant update \(student_id\) on table public\.profiles to authenticated/i,
+  )
+  assert.doesNotMatch(
+    profileUpdateMigration,
+    /grant update on table public\.profiles|grant update \([^)]*\b(?:id|role)\b/i,
   )
 })

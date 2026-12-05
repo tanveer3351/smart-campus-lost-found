@@ -26,6 +26,9 @@ import AdminReportsPage from '../pages/admin/AdminReportsPage.jsx'
 import AdminFlaggedReportsPage from '../pages/admin/AdminFlaggedReportsPage.jsx'
 import AdminCategoriesPage from '../pages/admin/AdminCategoriesPage.jsx'
 import AdminActivityLogPage from '../pages/admin/AdminActivityLogPage.jsx'
+import EmailConfirmationPage from '../pages/auth/EmailConfirmationPage.jsx'
+import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage.jsx'
+import ResetPasswordPage from '../pages/auth/ResetPasswordPage.jsx'
 import {
   RedirectAuthenticatedUser,
   RequireAdministrator,
@@ -70,6 +73,12 @@ const publicPages = [
 const standalonePages = [
   { path: 'login', title: 'Login', element: <LoginPage /> },
   { path: 'register', title: 'Create Account', element: <RegisterPage /> },
+]
+
+const recoveryPages = [
+  { path: 'email-confirmation', element: <EmailConfirmationPage /> },
+  { path: 'forgot-password', element: <ForgotPasswordPage /> },
+  { path: 'reset-password', element: <ResetPasswordPage /> },
 ]
 
 const adminPages = [
@@ -147,6 +156,10 @@ const router = createBrowserRouter([
       element: element || <PlaceholderPage title={title} />,
     })),
   },
+  ...recoveryPages.map(({ path, element }) => ({
+    path: `/${path}`,
+    element,
+  })),
   {
     path: '*',
     element: <NotFoundPage />,

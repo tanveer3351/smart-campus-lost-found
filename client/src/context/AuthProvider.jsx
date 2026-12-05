@@ -7,7 +7,9 @@ import AuthContext from './authContext.js'
 import { getCurrentUser } from '../services/api/authService.js'
 import { createAuthController } from '../services/auth/authController.js'
 import { createSupabaseAuthService } from '../services/auth/supabaseAuthService.js'
+import { createProfileService } from '../services/profile/profileService.js'
 import { setAccessTokenProvider } from '../services/api/tokenProvider.js'
+import authRedirects from '../config/authRedirects.js'
 
 function AuthProvider({ children }) {
   const authService = useMemo(() => {
@@ -15,21 +17,24 @@ function AuthProvider({ children }) {
       return null
     }
 
-    return createSupabaseAuthService(supabaseClient, {
-      redirectTo:
-        typeof window === 'undefined' ? undefined : window.location.origin,
-    })
+    return createSupabaseAuthService(supabaseClient, authRedirects)
   }, [])
+
+  const profileService = useMemo(
+    () => (supabaseClient ? createProfileService(supabaseClient) : null),
+    [],
+  )
 
   const controller = useMemo(
     () =>
       createAuthController({
         authService,
         fetchCurrentUser: getCurrentUser,
+        profileService,
         setAccessTokenProvider,
         configurationError: supabaseConfigurationError,
       }),
-    [authService],
+    [authService, profileService],
   )
 
   const state = useSyncExternalStore(
@@ -52,7 +57,11 @@ function AuthProvider({ children }) {
       login: controller.login,
       register: controller.register,
       logout: controller.logout,
+      requestPasswordReset: controller.requestPasswordReset,
       refreshProfile: controller.refreshProfile,
+      updateProfile: controller.updateProfile,
+      resendVerificationEmail: controller.resendVerificationEmail,
+      updatePassword: controller.updatePassword,
     }),
     [controller, state],
   )

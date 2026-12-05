@@ -1,4 +1,5 @@
 import { AuthOperationError, toAuthOperationError } from './authErrors.js'
+import { ProfileServiceError } from '../profile/profileService.js'
 
 const PROFILE_LOAD_ERROR =
   'Unable to load your profile right now. You can try again shortly.'
@@ -10,9 +11,18 @@ function getPublicUser(user) {
     return null
   }
 
+  const emailVerified =
+    typeof user.email_confirmed_at === 'string' &&
+    user.email_confirmed_at.trim().length > 0
+      ? true
+      : user.email_confirmed_at === null
+        ? false
+        : null
+
   return {
     id: user.id,
     email: typeof user.email === 'string' ? user.email : null,
+    emailVerified,
   }
 }
 
@@ -29,22 +39,28 @@ function getProfileErrorMessage(error) {
 export function createAuthController({
   authService,
   fetchCurrentUser,
+  profileService,
   setAccessTokenProvider,
   configurationError,
 }) {
   let session = null
   let active = false
   let authEventVersion = 0
+  let recoveryCheckVersion = 0
   let profileRequestVersion = 0
   let profileAbortController = null
   let profileRefreshTimer = null
   let subscription = null
+  let isPasswordUpdateInProgress = false
   let state = {
     user: null,
     profile: null,
     loading: true,
     profileLoading: false,
     error: null,
+    isPasswordRecovery: false,
+    isPasswordRecoveryChecking: false,
+    isPasswordRecoveryVerificationError: false,
   }
   const listeners = new Set()
 
@@ -53,6 +69,69 @@ export function createAuthController({
     for (const listener of listeners) {
       listener()
     }
+  }
+
+  function clearPasswordRecoveryState() {
+    recoveryCheckVersion += 1
+    publish({
+      isPasswordRecovery: false,
+      isPasswordRecoveryChecking: false,
+      isPasswordRecoveryVerificationError: false,
+    })
+  }
+
+  function verifyPasswordRecoverySession(nextSession) {
+    const checkVersion = ++recoveryCheckVersion
+    const userId = nextSession?.user?.id
+    const accessToken = nextSession?.access_token
+
+    if (!userId || !accessToken) {
+      publish({
+        isPasswordRecovery: false,
+        isPasswordRecoveryChecking: false,
+        isPasswordRecoveryVerificationError: false,
+      })
+      return
+    }
+
+    publish({
+      isPasswordRecovery: false,
+      isPasswordRecoveryChecking: true,
+      isPasswordRecoveryVerificationError: false,
+    })
+
+    Promise.resolve()
+      .then(() => authService.isPasswordRecoverySession(nextSession))
+      .then((isRecoverySession) => {
+        if (
+          !active ||
+          checkVersion !== recoveryCheckVersion ||
+          session?.user?.id !== userId ||
+          session?.access_token !== accessToken
+        ) {
+          return
+        }
+
+        publish({
+          isPasswordRecovery: isRecoverySession === true,
+          isPasswordRecoveryChecking: false,
+          isPasswordRecoveryVerificationError: false,
+        })
+      })
+      .catch(() => {
+        if (
+          active &&
+          checkVersion === recoveryCheckVersion &&
+          session?.user?.id === userId &&
+          session?.access_token === accessToken
+        ) {
+          publish({
+            isPasswordRecovery: false,
+            isPasswordRecoveryChecking: false,
+            isPasswordRecoveryVerificationError: true,
+          })
+        }
+      })
   }
 
   function getSnapshot() {
@@ -98,10 +177,14 @@ export function createAuthController({
       if (!verifiedUser || verifiedUser.id !== userId) {
         throw new Error('Authenticated profile response did not match the session.')
       }
+      const sessionUser = getPublicUser(session.user)
 
       const profile = result?.profile ?? null
       publish({
-        user: verifiedUser,
+        user: {
+          ...verifiedUser,
+          emailVerified: sessionUser?.emailVerified ?? verifiedUser.emailVerified,
+        },
         profile,
         profileLoading: false,
         error: null,
@@ -155,6 +238,7 @@ export function createAuthController({
     }
 
     if (!session) {
+      clearPasswordRecoveryState()
       cancelProfileRequest()
       if (profileRefreshTimer !== null) {
         clearTimeout(profileRefreshTimer)
@@ -166,6 +250,9 @@ export function createAuthController({
         loading: false,
         profileLoading: false,
         error: null,
+        isPasswordRecovery: false,
+        isPasswordRecoveryChecking: false,
+        isPasswordRecoveryVerificationError: false,
       })
       return
     }
@@ -214,6 +301,7 @@ export function createAuthController({
     ensureAuthIsConfigured()
     try {
       const result = await authService.login(credentials)
+      clearPasswordRecoveryState()
       if (result.session) {
         applySession(result.session)
       }
@@ -227,11 +315,13 @@ export function createAuthController({
     ensureAuthIsConfigured()
     try {
       const result = await authService.register(details)
+      clearPasswordRecoveryState()
       if (result.session) {
         applySession(result.session)
       }
       return {
         requiresEmailConfirmation: result.requiresEmailConfirmation,
+        canResendVerification: result.canResendVerification === true,
         user: getPublicUser(result.user),
       }
     } catch (error) {
@@ -249,8 +339,130 @@ export function createAuthController({
     }
   }
 
+  async function updateProfile(details) {
+    ensureAuthIsConfigured()
+    if (!session?.access_token || !state.profile) {
+      throw new AuthOperationError(
+        'Your profile is unavailable. Please try again after it loads.',
+        'PROFILE_UNAVAILABLE',
+      )
+    }
+    if (!profileService?.updateCurrentProfile) {
+      throw new AuthOperationError(
+        'Profile updates are not configured. Please contact support.',
+        'PROFILE_SERVICE_NOT_CONFIGURED',
+      )
+    }
+
+    const userId = session.user.id
+    try {
+      const updatedFields = await profileService.updateCurrentProfile(details)
+      if (session?.user?.id !== userId) {
+        throw new AuthOperationError(
+          'Your session changed while saving. Please sign in again.',
+          'SESSION_CHANGED',
+        )
+      }
+
+      const updatedProfile = {
+        ...state.profile,
+        fullName: updatedFields.fullName,
+        studentId: updatedFields.studentId,
+        faculty: updatedFields.faculty,
+        phone: updatedFields.phone,
+      }
+      publish({ profile: updatedProfile, error: null })
+      const refreshedProfile = await refreshProfile()
+      return refreshedProfile ?? updatedProfile
+    } catch (error) {
+      if (
+        error instanceof AuthOperationError ||
+        error instanceof ProfileServiceError
+      ) {
+        throw error
+      }
+      throw new AuthOperationError(
+        'Unable to save profile changes. Please try again.',
+        'PROFILE_UPDATE_FAILED',
+      )
+    }
+  }
+
+  async function resendVerificationEmail(email) {
+    ensureAuthIsConfigured()
+    try {
+      await authService.resendVerificationEmail(email)
+    } catch (error) {
+      throw toAuthOperationError(error, 'resend-verification')
+    }
+  }
+
+  async function requestPasswordReset(email) {
+    ensureAuthIsConfigured()
+    try {
+      await authService.requestPasswordReset(email)
+    } catch (error) {
+      throw toAuthOperationError(error, 'password-recovery')
+    }
+  }
+
+  async function updatePassword(password) {
+    ensureAuthIsConfigured()
+    if (
+      isPasswordUpdateInProgress ||
+      !session?.access_token ||
+      !state.isPasswordRecovery
+    ) {
+      throw new AuthOperationError(
+        'This password reset link is invalid or has expired. Request a new reset email.',
+        'PASSWORD_RECOVERY_REQUIRED',
+      )
+    }
+
+    const recoveryUserId = session.user.id
+    isPasswordUpdateInProgress = true
+    try {
+      const user = await authService.updatePassword(password)
+      if (session?.user?.id !== recoveryUserId) {
+        clearPasswordRecoveryState()
+        throw new AuthOperationError(
+          'Your recovery session changed while updating. Please sign in to continue.',
+          'SESSION_CHANGED',
+        )
+      }
+
+      clearPasswordRecoveryState()
+
+      let logoutWarning = null
+      try {
+        await authService.logoutLocal()
+      } catch {
+        logoutWarning =
+          'Your password was updated, but this device could not confirm sign-out. Close this page before signing in again.'
+      }
+
+      applySession(null)
+      return { user: getPublicUser(user), logoutWarning }
+    } catch (error) {
+      const authError = toAuthOperationError(error, 'password-update')
+      if (authError.code === 'PASSWORD_RECOVERY_EXPIRED') {
+        clearPasswordRecoveryState()
+      }
+      throw authError
+    } finally {
+      isPasswordUpdateInProgress = false
+    }
+  }
+
   function stop() {
     active = false
+    recoveryCheckVersion += 1
+    state = {
+      ...state,
+      isPasswordRecovery: false,
+      isPasswordRecoveryChecking: false,
+      isPasswordRecoveryVerificationError: false,
+    }
     cancelProfileRequest()
     if (profileRefreshTimer !== null) {
       clearTimeout(profileRefreshTimer)
@@ -265,6 +477,7 @@ export function createAuthController({
     active = true
 
     if (!authService) {
+      clearPasswordRecoveryState()
       setAccessTokenProvider(null)
       publish({ loading: false })
       return stop
@@ -272,7 +485,18 @@ export function createAuthController({
 
     setAccessTokenProvider(() => session?.access_token ?? null)
     try {
-      subscription = authService.subscribeToAuthChanges((_event, nextSession) => {
+      subscription = authService.subscribeToAuthChanges((event, nextSession) => {
+        if (event === 'PASSWORD_RECOVERY' || event === 'INITIAL_SESSION') {
+          verifyPasswordRecoverySession(nextSession)
+        } else if (
+          event === 'TOKEN_REFRESHED' &&
+          (state.isPasswordRecovery || state.isPasswordRecoveryChecking) &&
+          session?.user?.id === nextSession?.user?.id
+        ) {
+          verifyPasswordRecoverySession(nextSession)
+        } else {
+          clearPasswordRecoveryState()
+        }
         applySession(nextSession)
       })
     } catch {
@@ -285,6 +509,7 @@ export function createAuthController({
       .then(() => authService.getSession())
       .then((restoredSession) => {
         if (active && authEventVersion === versionAtRestoreStart) {
+          verifyPasswordRecoverySession(restoredSession)
           applySession(restoredSession)
         }
       })
@@ -301,9 +526,13 @@ export function createAuthController({
     getSnapshot,
     login,
     logout,
+    requestPasswordReset,
     refreshProfile,
     register,
+    resendVerificationEmail,
     start,
     subscribe,
+    updateProfile,
+    updatePassword,
   }
 }

@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
+import DashboardAccountCard from './DashboardAccountCard.jsx'
 
 const navigationItems = [
   {
@@ -169,30 +170,7 @@ function DashboardSidebar({ isOpen, onNavigate }) {
           </svg>
         </Link>
 
-        <section className="dashboard-user-card" aria-label="Account status">
-          <span className="dashboard-user-avatar" aria-hidden="true">
-            P
-          </span>
-          <span className="dashboard-user-details">
-            <strong>Preview User</strong>
-            <small>Not signed in</small>
-          </span>
-          <button className="dashboard-sign-out" type="button" disabled>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M10 17l5-5-5-5M15 12H3" />
-              <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
-            </svg>
-            <span>Sign Out</span>
-          </button>
-        </section>
+        <DashboardAccountCard onNavigate={onNavigate} />
       </div>
     </aside>
   )
