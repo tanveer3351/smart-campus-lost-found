@@ -285,6 +285,18 @@ html:has(.about-page)::-webkit-scrollbar {
   color: #087c87;
 }
 
+@media (max-width: 860px) {
+  .dashboard-sidebar {
+    visibility: hidden;
+    transition: transform 200ms ease, visibility 0s linear 200ms;
+  }
+
+  .dashboard-sidebar.is-open {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+}
+
 body.my-lost-items-page .my-reported-items-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-rows: 33rem;

@@ -99,6 +99,7 @@ function ValuableItemsPage() {
   }, [photo])
 
   const updateForm = (event) => {
+    setStatus(savedData.status)
     setFormValues((current) => ({ ...current, [event.target.name]: event.target.value }))
   }
 
@@ -108,7 +109,7 @@ function ValuableItemsPage() {
   }
 
   const choosePhoto = (file) => {
-    setStatus('')
+    setStatus(savedData.status)
     if (!file) {
       clearPhoto()
       return
@@ -122,7 +123,7 @@ function ValuableItemsPage() {
       validExtensions.some((extension) => fileName.endsWith(extension))
     if (!hasValidType || file.size > 5 * 1024 * 1024) {
       clearPhoto()
-      setStatus('Choose a JPG, PNG, or WebP photo smaller than 5MB.')
+      setStatus('Choose a JPG, PNG, or WebP photo up to 5MB.')
       return
     }
 
@@ -248,7 +249,10 @@ function ValuableItemsPage() {
           </span>
           <span>
             <h1>Register Valuable Item</h1>
-            <p>Generate a QR label so finders can contact you quickly.</p>
+            <p>
+              Generate a QR label that opens an email to Lost &amp; Found. Item details stay in
+              this browser only.
+            </p>
           </span>
         </header>
 

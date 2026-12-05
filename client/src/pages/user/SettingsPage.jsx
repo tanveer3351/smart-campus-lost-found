@@ -56,6 +56,7 @@ function SettingsPage() {
   const phonePreview = profile.phone.trim()
 
   const updateProfile = (event) => {
+    setStatus(savedData.status)
     setProfile((current) => ({ ...current, [event.target.name]: event.target.value }))
   }
 

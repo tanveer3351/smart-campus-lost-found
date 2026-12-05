@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import DashboardSidebar, { DashboardBrand } from './DashboardSidebar.jsx'
 
 function DashboardLayout() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const menuToggleRef = useRef(null)
 
   useEffect(() => {
     const bodyHadDashboardClass = document.body.classList.contains('dashboard-page')
@@ -23,6 +24,7 @@ function DashboardLayout() {
 
     const closeOnEscape = (event) => {
       if (event.key === 'Escape') {
+        menuToggleRef.current?.focus()
         setIsMenuOpen(false)
       }
     }
@@ -31,13 +33,19 @@ function DashboardLayout() {
     return () => document.removeEventListener('keydown', closeOnEscape)
   }, [isMenuOpen])
 
-  const closeMenu = () => setIsMenuOpen(false)
+  const closeMenu = () => {
+    if (isMenuOpen) {
+      menuToggleRef.current?.focus()
+    }
+    setIsMenuOpen(false)
+  }
 
   return (
     <>
       <header className="dashboard-mobile-bar">
         <DashboardBrand className="dashboard-mobile-brand" onNavigate={closeMenu} />
         <button
+          ref={menuToggleRef}
           className="dashboard-menu-toggle"
           type="button"
           aria-label={isMenuOpen ? 'Close dashboard navigation' : 'Open dashboard navigation'}
