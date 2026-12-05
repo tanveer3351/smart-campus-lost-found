@@ -52,7 +52,11 @@ erDiagram
 
 ## Profiles, roles, and permissions
 
-An `auth.users` insert attempts to create a minimal `profiles` row using a security-definer trigger with an empty search path. The trigger catches and warns on profile insertion errors so they do not abort Auth registration; a signed-in user can create a missing profile for their own Auth UUID. A profile starts with the `user` role. Neither profile insert nor profile update grants the `role` column, and RLS independently requires a self-created profile to have the ordinary role. Promote the initial administrator only through a trusted operator-controlled SQL session after confirming their Auth UUID; never use client metadata or a browser call for promotion.
+The `on_auth_user_created` security-definer trigger uses an empty search path and creates one profile for each Auth user. It copies only string values from the allowlisted `full_name`, `student_id`, `faculty`, and `phone` keys in `raw_user_meta_data`, trims whitespace, and treats empty strings as null. It ignores all other metadata, including `role`; the profile's role is always supplied by the database default (`user`). The trigger does not catch profile insertion errors, so a failed insert aborts the Auth user insert instead of leaving a successfully registered user without a profile.
+
+The profile-sync migration also backfills only Auth users whose profile ID is absent. Existing profiles are not updated. Both the trigger and backfill use `ON CONFLICT (id) DO NOTHING` to avoid duplicate profiles. Existing metadata that violates a profile length constraint or the unique `student_id` constraint will fail the migration rather than be silently truncated or overwrite another profile; resolve those data conflicts before retrying. Auth user metadata is user-controlled and is not an authorization source.
+
+The existing profile RLS and grants remain unchanged: authenticated users can insert only a profile for their own Auth UUID with the ordinary role, and role is not granted for client insert/update. Administrators are assigned only through a trusted operator-controlled SQL session after confirming the Auth UUID; never use client metadata or a browser call for promotion.
 
 Credentials and Auth secrets remain in Supabase Auth and are not copied into profiles. The UI collects student ID, faculty, phone, and full name; student ID uniqueness is enforced, but campus affiliation is not verified by this schema. Profile reads are self/admin only, and the item table's column grants omit `owner_id`. No user-facing contact values or private identifiers are included in public item fields. Treat photo paths as opaque storage references; their ownership-scoped path contains a UUID but no profile contact information.
 
@@ -84,7 +88,7 @@ The helper and trigger functions use schema-qualified objects and fixed search p
 
 ## Applying and operating migrations
 
-The ordered migration is `supabase/migrations/20261205160000_initial_database_foundation.sql`. With the Supabase CLI installed and a local Supabase stack running, apply it using:
+The ordered migrations are `supabase/migrations/20261205160000_initial_database_foundation.sql` and `supabase/migrations/20261205172000_sync_auth_user_profiles.sql`. With the Supabase CLI installed and a local Supabase stack running, apply them using:
 
 ```powershell
 supabase start
@@ -117,4 +121,4 @@ Manual setup after creating a project:
 - Activity-log target IDs are polymorphic and intentionally not foreign keys so audit history survives target deletion. Administrative rows are append-only for API roles, but a future moderation workflow should write the state change and log atomically (for example through a narrowly scoped database function).
 - Profile phone and campus ID are private by RLS; student ID is unique but not independently verified. Public reports disclose their location, description, category, and approved photo, so users should not include secret identifying details in public report text.
 - Conversation/message access is limited to the claimant and found-item owner; administrators do not receive blanket access to private message bodies.
-- The Supabase CLI and local Supabase environment were unavailable. For additional validation, the migration was applied to an ephemeral PGlite PostgreSQL engine with minimal mock `auth` and `storage` schemas. Smoke checks covered profile self-promotion, hidden owner IDs/private details, owner moderation limits, claim ownership, participant-only conversations/messages (including admin exclusion), append-only admin logs, cross-owner photo-path rejection, and approved/private Storage object visibility. This is not a Supabase stack: it does not verify Supabase Auth trigger behavior, managed Storage API behavior, or Supabase-specific deployment compatibility. The migration and RLS have not been tested against a running Supabase environment.
+- The Supabase CLI and local Supabase environment are unavailable. The initial database-foundation migration was previously applied to an ephemeral PGlite PostgreSQL engine with minimal mock `auth` and `storage` schemas; smoke checks covered profile self-promotion and the listed RLS/Storage boundaries. This is not a Supabase stack and does not verify managed Auth triggers, Storage API behavior, or deployment compatibility. The profile-sync migration has only static migration-contract tests and has not been executed against PostgreSQL or Supabase. Neither migration nor RLS has been tested against a running Supabase environment.

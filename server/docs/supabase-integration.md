@@ -40,6 +40,8 @@ The migration allows only `user` and `admin`; clients cannot update the role col
 - `GET /api/v1/auth/me` requires a valid access token. It returns verified ID/email and the caller's `full_name`, `faculty`, and database role. It omits credentials, Auth metadata, phone, and student ID.
 - `GET /api/v1/admin/access-check` requires a valid token and a database profile role of `admin`.
 
+The database Auth trigger creates a profile before signup completes and copies only string `full_name`, `student_id`, `faculty`, and `phone` values from Auth user metadata. If profile insertion fails a table constraint (including a duplicate student ID), the Auth user creation transaction fails rather than leaving an account without a profile. A migration backfills missing profiles for existing Auth users without changing existing profile records. The API continues to read the trusted profile and role from `public.profiles`; it does not use Auth metadata for authorization.
+
 Example requests (replace the placeholder with a valid **development** user's access token):
 
 ```powershell
@@ -61,6 +63,8 @@ npm test
 ```
 
 Tests mock Supabase Auth, profile queries, and the SDK's HTTP request. They cover missing/malformed/invalid/expired tokens, verified identity and token forwarding, ordinary/admin roles, missing profiles, invalid roles, lookup/transport failures, sanitized responses, and the unchanged public health route. They do **not** authenticate against a real Supabase project. Configure a non-production development project and test accounts separately before relying on live behavior.
+
+`test/profile-migration.test.js` statically checks the profile trigger's metadata allowlist, error propagation, backfill idempotency, and existing self-only/ordinary-role profile grants. It does not execute the migration SQL; validate it against a local Supabase stack before applying it to a development project.
 
 ## Security and limitations
 
