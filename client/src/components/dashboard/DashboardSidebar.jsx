@@ -169,13 +169,13 @@ function DashboardSidebar({ isOpen, onNavigate }) {
           </svg>
         </Link>
 
-        <section className="dashboard-user-card" aria-label="Signed-in user">
+        <section className="dashboard-user-card" aria-label="Account status">
           <span className="dashboard-user-avatar" aria-hidden="true">
-            T
+            P
           </span>
           <span className="dashboard-user-details">
-            <strong>Tanveer</strong>
-            <small>ID: IT65858595</small>
+            <strong>Preview User</strong>
+            <small>Not signed in</small>
           </span>
           <button className="dashboard-sign-out" type="button" disabled>
             <svg

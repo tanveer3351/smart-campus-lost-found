@@ -5,7 +5,6 @@ import ItemCard from './ItemCard.jsx'
 import '../../styles/item-pages.css'
 
 const ITEMS_PER_PAGE = 12
-const PAGE_COUNT = 3
 const SEARCH_ALIASES = new Map([['electric', 'electronics']])
 
 function normalizeSearchText(value) {
@@ -14,20 +13,6 @@ function normalizeSearchText(value) {
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
     .replace(/\s+/g, ' ')
-}
-
-function createListingCards(items) {
-  return Array.from({ length: ITEMS_PER_PAGE * PAGE_COUNT }, (_, index) => {
-    const pageIndex = Math.floor(index / ITEMS_PER_PAGE)
-    const itemIndex = index % ITEMS_PER_PAGE
-    const sourceIndex = (itemIndex + pageIndex) % items.length
-
-    return {
-      item: items[sourceIndex],
-      page: pageIndex + 1,
-      key: `${pageIndex + 1}-${itemIndex}`,
-    }
-  })
 }
 
 function ItemIconDefinitions() {
@@ -97,9 +82,9 @@ function LostItemsHelp() {
         Found something that&apos;s yours?
       </h2>
       <p>
-        If you see your lost item in the Found Items directory, you can submit a
-        claim with proof of ownership. Our admin team will review and approve
-        verified claims.
+        Browse the sample found-item listings. Claim submission and admin review
+        are not connected in this preview; contact the campus office directly
+        for help.
       </p>
       <Link to="/found-items">
         Browse Found Items
@@ -137,8 +122,8 @@ function FoundItemsHelp() {
         Lost something recently?
       </h2>
       <p>
-        Browse the Lost Items directory to see reports from students and check
-        whether a possible match has been found on campus.
+        Browse the sample lost-item listings. Automated matching is not
+        available in this frontend preview.
       </p>
       <Link to="/lost-items">
         Browse Lost Items
@@ -161,7 +146,6 @@ function FoundItemsHelp() {
 function ItemListingPage({ items, kind, categories }) {
   const isFound = kind === 'found'
   const title = isFound ? 'Found Items Directory' : 'Lost Items Directory'
-  const cards = useMemo(() => createListingCards(items), [items])
   const pageRootRef = useRef(null)
   const gridRef = useRef(null)
   const paginationNavigation = useRef(false)
@@ -169,45 +153,55 @@ function ItemListingPage({ items, kind, categories }) {
   const [category, setCategory] = useState('')
   const [location, setLocation] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
+  const filteredItems = useMemo(() => {
+    const keywordTerms = normalizeSearchText(keyword).split(' ').filter(Boolean)
+    const categoryValue = normalizeSearchText(category)
+    const locationTerms = normalizeSearchText(location).split(' ').filter(Boolean)
+
+    return items.filter((item) => {
+      const itemLocation = normalizeSearchText(item.location)
+      const searchableText = normalizeSearchText(
+        [
+          item.title,
+          item.description,
+          itemLocation,
+          item.date,
+          item.category,
+          item.status,
+        ].join(' '),
+      )
+      const matchesKeyword = keywordTerms.every((term) => {
+        const alias = SEARCH_ALIASES.get(term)
+        return (
+          searchableText.includes(term) ||
+          Boolean(alias && searchableText.includes(alias))
+        )
+      })
+      const matchesCategory =
+        !categoryValue || normalizeSearchText(item.category) === categoryValue
+      const matchesLocation = locationTerms.every((term) =>
+        itemLocation.includes(term),
+      )
+
+      return matchesKeyword && matchesCategory && matchesLocation
+    })
+  }, [category, items, keyword, location])
+  const pageCount = Math.max(
+    1,
+    Math.ceil(filteredItems.length / ITEMS_PER_PAGE),
+  )
+  const pageItems = useMemo(
+    () =>
+      filteredItems.slice(
+        (currentPage - 1) * ITEMS_PER_PAGE,
+        currentPage * ITEMS_PER_PAGE,
+      ),
+    [currentPage, filteredItems],
+  )
 
   useEffect(() => {
     document.title = `${title} | Smart Campus Lost & Found`
   }, [title])
-
-  const matchingCards = cards.filter(({ item, page }) => {
-    if (page !== currentPage) {
-      return false
-    }
-
-    const keywordTerms = normalizeSearchText(keyword).split(' ').filter(Boolean)
-    const categoryValue = normalizeSearchText(category)
-    const locationTerms = normalizeSearchText(location).split(' ').filter(Boolean)
-    const itemLocation = normalizeSearchText(item.location)
-    const searchableText = normalizeSearchText(
-      [
-        item.title,
-        item.description,
-        itemLocation,
-        item.date,
-        item.category,
-        item.status,
-      ].join(' '),
-    )
-    const matchesKeyword = keywordTerms.every((term) => {
-      const alias = SEARCH_ALIASES.get(term)
-      return (
-        searchableText.includes(term) ||
-        Boolean(alias && searchableText.includes(alias))
-      )
-    })
-    const matchesCategory =
-      !categoryValue || normalizeSearchText(item.category) === categoryValue
-    const matchesLocation = locationTerms.every((term) =>
-      itemLocation.includes(term),
-    )
-
-    return matchesKeyword && matchesCategory && matchesLocation
-  })
 
   useEffect(() => {
     if (!paginationNavigation.current) {
@@ -267,7 +261,7 @@ function ItemListingPage({ items, kind, categories }) {
   }
 
   const navigatePage = (nextPage) => {
-    if (nextPage < 1 || nextPage > PAGE_COUNT) {
+    if (nextPage < 1 || nextPage > pageCount) {
       return
     }
 
@@ -319,8 +313,8 @@ function ItemListingPage({ items, kind, categories }) {
                 </h1>
                 <p className="lost-items-description">
                   {isFound
-                    ? 'Browse items found across campus and check whether they are still available to claim.'
-                    : 'Explore items reported missing across campus.'}
+                    ? 'Browse sample found-item listings. Claims are not processed in this frontend preview.'
+                    : 'Explore sample listings for items reported missing. Reports are not connected in this frontend preview.'}
                 </p>
               </div>
               <Link
@@ -340,7 +334,7 @@ function ItemListingPage({ items, kind, categories }) {
                   <path d="M12 5v14" />
                   <path d="M5 12h14" />
                 </svg>
-                Report {isFound ? 'Found' : 'Lost'} Item
+                {isFound ? 'Report Item' : 'Report Lost Item'}
               </Link>
             </div>
           </div>
@@ -453,24 +447,20 @@ function ItemListingPage({ items, kind, categories }) {
             </label>
           </Reveal>
 
+          <p className="lost-items-preview-note" role="note">
+            Sample listings are shown for preview only. Reports are not submitted
+            or synchronized in this frontend.
+          </p>
+
           <section
             className="lost-items-directory"
             aria-label={`${isFound ? 'Found' : 'Lost'} items`}
           >
             <ItemIconDefinitions />
             <div className="recent-lost-boxes lost-items-grid" ref={gridRef}>
-              {cards.map(({ item, page, key }) => {
-                const hidden =
-                  page !== currentPage ||
-                  !matchingCards.some((card) => card.key === key)
-
+              {pageItems.map((item) => {
                 return (
-                  <ItemCard
-                    item={item}
-                    kind={kind}
-                    hidden={hidden}
-                    key={key}
-                  />
+                  <ItemCard item={item} kind={kind} key={item.id} />
                 )
               })}
             </div>
@@ -478,60 +468,66 @@ function ItemListingPage({ items, kind, categories }) {
               as="p"
               className="lost-items-empty-state"
               role="status"
-              hidden={matchingCards.length > 0}
+              hidden={filteredItems.length > 0}
             >
               No {isFound ? 'found' : 'lost'} items match your filters.
             </Reveal>
 
-            <Reveal
-              as="nav"
-              className="lost-items-pagination"
-              aria-label={isFound ? 'Found items pagination' : 'Pagination'}
-            >
-              <button
-                className="lost-items-previous-page"
-                type="button"
-                aria-label="Previous page"
-                disabled={currentPage === 1}
-                onClick={() => navigatePage(currentPage - 1)}
+            {pageCount > 1 && (
+              <Reveal
+                as="nav"
+                className="lost-items-pagination"
+                aria-label={isFound ? 'Found items pagination' : 'Pagination'}
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+                <button
+                  className="lost-items-previous-page"
+                  type="button"
+                  aria-label="Previous page"
+                  disabled={currentPage === 1}
+                  onClick={() => navigatePage(currentPage - 1)}
                 >
-                  <use href="#lost-icon-left" />
-                </svg>
-              </button>
-              <span aria-live={isFound ? 'polite' : undefined}>
-                Page {currentPage} of {PAGE_COUNT}
-              </span>
-              <button
-                className="lost-items-next-page"
-                type="button"
-                aria-label="Next page"
-                disabled={currentPage === PAGE_COUNT}
-                onClick={() => navigatePage(currentPage + 1)}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <use href="#lost-icon-left" />
+                  </svg>
+                </button>
+                <span aria-live={isFound ? 'polite' : undefined}>
+                  Page {currentPage} of {pageCount}
+                </span>
+                <button
+                  className="lost-items-next-page"
+                  type="button"
+                  aria-label="Next page"
+                  disabled={currentPage === pageCount}
+                  onClick={() => navigatePage(currentPage + 1)}
                 >
-                  <use href="#lost-icon-right" />
-                </svg>
-              </button>
-            </Reveal>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <use href="#lost-icon-right" />
+                  </svg>
+                </button>
+              </Reveal>
+            )}
 
-            <Reveal as="div" revealType="scroll">
+            <Reveal
+              as="div"
+              className="lost-items-help-wrap"
+              revealType="scroll"
+            >
               {isFound ? <FoundItemsHelp /> : <LostItemsHelp />}
             </Reveal>
           </section>

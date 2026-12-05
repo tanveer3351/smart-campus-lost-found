@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import useDashboardPageMetadata from '../../hooks/useDashboardPageMetadata.js'
 
@@ -18,10 +17,6 @@ function PotentialMatchesPage() {
   useDashboardPageMetadata('Potential Matches | Smart Campus Lost & Found', [
     'potential-matches-page',
   ])
-
-  const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('')
-  const hasFilters = query.trim() !== '' || category !== ''
 
   return (
     <main className="dashboard-main potential-main">
@@ -47,8 +42,8 @@ function PotentialMatchesPage() {
               </svg>
             </span>
             <div className="potential-title-copy">
-              <h1>AI Potential Matches</h1>
-              <p>Potential matches for your lost item reports.</p>
+              <h1>Potential Matches</h1>
+              <p>Matching is not active in this frontend preview.</p>
             </div>
           </div>
         </header>
@@ -79,8 +74,7 @@ function PotentialMatchesPage() {
               type="search"
               placeholder="Search matches by title or location..."
               autoComplete="off"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              disabled
             />
           </label>
           <svg
@@ -99,8 +93,7 @@ function PotentialMatchesPage() {
             <span className="potential-visually-hidden">Filter by category</span>
             <select
               id="potential-category"
-              value={category}
-              onChange={(event) => setCategory(event.target.value)}
+              disabled
             >
               <option value="">All Categories</option>
               {categories.map((itemCategory) => (
@@ -112,15 +105,15 @@ function PotentialMatchesPage() {
 
         <section className="potential-stats" aria-label="Potential match totals">
           <article className="potential-stat-card">
-            <strong>0</strong>
+            <strong aria-label="Unavailable">N/A</strong>
             <span>TOTAL MATCHES</span>
           </article>
           <article className="potential-stat-card is-showing">
-            <strong>0</strong>
+            <strong aria-label="Unavailable">N/A</strong>
             <span>SHOWING</span>
           </article>
           <article className="potential-stat-card is-categories">
-            <strong>0</strong>
+            <strong aria-label="Unavailable">N/A</strong>
             <span>CATEGORIES</span>
           </article>
         </section>
@@ -139,13 +132,10 @@ function PotentialMatchesPage() {
               <path d="m19 14 .8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8L19 14Z" />
             </svg>
           </span>
-          <h2 id="potential-empty-title">
-            {hasFilters ? 'No matching results' : 'No matches yet'}
-          </h2>
+          <h2 id="potential-empty-title">Matching data is not connected</h2>
           <p id="potential-empty-description">
-            {hasFilters
-              ? 'No potential matches match your current search or category.'
-              : 'Potential matches will appear here when matching data is available.'}
+            Potential matches require connected lost and found reports and a
+            matching service. Neither is available in this preview.
           </p>
         </section>
       </div>

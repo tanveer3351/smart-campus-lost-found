@@ -13,9 +13,9 @@ function Footer() {
                 </h2>
               </div>
               <p>
-                The Smart Campus Lost &amp; Found System an AI-powered platform
-                helping SIBAU students recover their belongings quickly and
-                safely.
+                Smart Campus Lost &amp; Found is a frontend preview with sample
+                listings. Reports, account services, and AI matching are not
+                connected yet.
               </p>
             </div>
           </div>
@@ -175,16 +175,16 @@ function Footer() {
             &copy; 2026 SIBAU UNI &ndash; Sukkur Institute of Business
             Administration University. All rights reserved.
           </p>
-          <nav className="legal-links" aria-label="Legal links">
-            <span>Privacy Policy</span>
-            <span>Terms of Use</span>
+          <div className="legal-links">
+            <span>Privacy Policy unavailable</span>
+            <span>Terms of Use unavailable</span>
             <a
               href="https://www.iba-suk.edu.pk/"
               className="institution-link"
             >
               SIBAU UNI <span aria-hidden="true">&#8599;</span>
             </a>
-          </nav>
+          </div>
         </div>
       </section>
     </footer>

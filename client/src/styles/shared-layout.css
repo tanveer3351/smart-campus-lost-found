@@ -60,6 +60,36 @@ html:has(.about-page)::-webkit-scrollbar {
   color: var(--darkblue);
 }
 
+.preview-unavailable-note {
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #dfe8ef;
+  border-left: 3px solid #0e8e9b;
+  border-radius: 0.65rem;
+  background: #f7fafc;
+  color: #475569;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.my-lost-items-filters :disabled,
+.potential-filter-bar :disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.claims-control:disabled,
+.smart-mode-toggle:disabled,
+.dashboard-view-updates:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.claims-control:disabled:hover {
+  border-color: #e0e4eb;
+  box-shadow: 0 1px 2px rgba(28, 42, 89, 0.04);
+}
+
 @media (max-width: 600px) {
   .migration-placeholder {
     padding-top: 7rem;

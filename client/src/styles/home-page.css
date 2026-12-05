@@ -10,3 +10,15 @@ html:has(.home-page)::-webkit-scrollbar {
 .home-page {
   overflow-x: clip;
 }
+
+.home-page a.lost-boxes,
+.home-page a.found-boxes {
+  color: inherit;
+  text-decoration: none;
+}
+
+.home-page a.lost-boxes:focus-visible,
+.home-page a.found-boxes:focus-visible {
+  outline: 3px solid #f0a500;
+  outline-offset: 3px;
+}
