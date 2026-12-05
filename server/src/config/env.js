@@ -1,6 +1,10 @@
 const portValue = process.env.PORT?.trim()
 const clientOriginValue = process.env.CLIENT_ORIGIN?.trim()
 const nodeEnvValue = process.env.NODE_ENV?.trim()
+const supabaseUrlValue = process.env.SUPABASE_URL?.trim()
+const supabaseKeyValue =
+  process.env.SUPABASE_PUBLISHABLE_KEY?.trim() ||
+  process.env.SUPABASE_ANON_KEY?.trim()
 const configurationErrors = []
 
 if (!portValue || !/^\d+$/.test(portValue)) {
@@ -31,6 +35,41 @@ if (!clientOriginValue) {
   }
 }
 
+let supabaseUrl
+if (!supabaseUrlValue) {
+  configurationErrors.push('SUPABASE_URL is required.')
+} else {
+  try {
+    const parsedUrl = new URL(supabaseUrlValue)
+    const isLocalHost = ['localhost', '127.0.0.1', '[::1]'].includes(
+      parsedUrl.hostname,
+    )
+    if (
+      !['http:', 'https:'].includes(parsedUrl.protocol) ||
+      parsedUrl.username ||
+      parsedUrl.password ||
+      parsedUrl.pathname !== '/' ||
+      parsedUrl.search ||
+      parsedUrl.hash ||
+      (parsedUrl.protocol === 'http:' && !isLocalHost)
+    ) {
+      configurationErrors.push(
+        'SUPABASE_URL must be an HTTPS project URL or a local HTTP URL without a path.',
+      )
+    } else {
+      supabaseUrl = parsedUrl.origin
+    }
+  } catch {
+    configurationErrors.push('SUPABASE_URL must be a valid project URL.')
+  }
+}
+
+if (!supabaseKeyValue || /\s/.test(supabaseKeyValue)) {
+  configurationErrors.push(
+    'SUPABASE_PUBLISHABLE_KEY or SUPABASE_ANON_KEY is required.',
+  )
+}
+
 if (!['development', 'test', 'production'].includes(nodeEnvValue)) {
   configurationErrors.push('NODE_ENV must be development, test, or production.')
 }
@@ -47,6 +86,8 @@ const env = Object.freeze({
   port,
   clientOrigin,
   nodeEnv: nodeEnvValue,
+  supabaseUrl,
+  supabasePublicKey: supabaseKeyValue,
 })
 
 export default env
