@@ -69,4 +69,4 @@ Tests mock Supabase Auth, profile queries, and the SDK's HTTP request. They cove
 - The database migration, not JWT metadata, is the source of role authorization. Auth user identity is only accepted after `auth.getUser` succeeds.
 - Access tokens are not refreshed or persisted by this backend. The caller must send a currently valid token.
 - The local tests are mocked; there is no configured Supabase project in this milestone. Real Auth, RLS, and managed Storage behavior still require development-project verification.
-- React remains disconnected. Frontend Auth/API integration is a later milestone.
+- The React client now uses Supabase Auth and its existing API client for `/api/v1/auth/me`. Business-specific item, claim, messaging, and admin integrations remain later milestones. Live Auth and RLS behavior still requires verification against a configured development project.

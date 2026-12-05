@@ -1,12 +1,29 @@
 import { useState } from 'react'
 import AuthLayout from '../../components/layout/AuthLayout.jsx'
+import useAuth from '../../hooks/useAuth.js'
 
 function LoginPage() {
   const [notice, setNotice] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const { login } = useAuth()
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    setNotice("Sign-in isn't connected to an authentication service. No sign-in was attempted.")
+    setNotice('')
+    setIsSubmitting(true)
+
+    const formData = new FormData(event.currentTarget)
+    try {
+      await login({
+        email: formData.get('email'),
+        password: formData.get('password'),
+      })
+      setNotice('Signed in successfully.')
+    } catch (error) {
+      setNotice(error.message)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const clearNotice = () => {
@@ -28,11 +45,11 @@ function LoginPage() {
         <div className="input-group">
           <i className="fa-regular fa-user icon" aria-hidden="true" />
           <input
-            type="text"
-            placeholder="Campus ID"
-            name="campus_id"
-            aria-label="Campus ID"
-            autoComplete="username"
+            type="email"
+            placeholder="Email"
+            name="email"
+            aria-label="Email"
+            autoComplete="email"
             required
           />
         </div>
@@ -49,9 +66,9 @@ function LoginPage() {
           />
         </div>
 
-        <button type="submit">
+        <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting}>
           <i className="fa-solid fa-arrow-right-to-bracket" aria-hidden="true" />
-          SIGN IN
+          {isSubmitting ? 'SIGNING IN...' : 'SIGN IN'}
         </button>
         {notice && <p className="auth-form-status" role="status">{notice}</p>}
       </form>

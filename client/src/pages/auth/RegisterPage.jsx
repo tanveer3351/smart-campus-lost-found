@@ -1,13 +1,38 @@
 import { useState } from 'react'
 import AuthLayout from '../../components/layout/AuthLayout.jsx'
 import PasswordInput from '../../components/forms/PasswordInput.jsx'
+import useAuth from '../../hooks/useAuth.js'
 
 function RegisterPage() {
   const [notice, setNotice] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const { register } = useAuth()
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    setNotice("Registration isn't connected to an account service. No account was created.")
+    setNotice('')
+    setIsSubmitting(true)
+
+    const formData = new FormData(event.currentTarget)
+    try {
+      const result = await register({
+        fullName: formData.get('name'),
+        studentId: formData.get('student_id'),
+        email: formData.get('email'),
+        faculty: formData.get('faculty'),
+        phone: formData.get('phone'),
+        password: formData.get('password'),
+      })
+      setNotice(
+        result.requiresEmailConfirmation
+          ? 'Account created. Check your email to confirm your address before signing in.'
+          : 'Account created and signed in successfully.',
+      )
+    } catch (error) {
+      setNotice(error.message)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const clearNotice = () => {
@@ -90,9 +115,9 @@ function RegisterPage() {
           />
         </div>
 
-        <button type="submit">
+        <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting}>
           <i className="fa-solid fa-user-plus" aria-hidden="true" />
-          CREATE ACCOUNT
+          {isSubmitting ? 'CREATING ACCOUNT...' : 'CREATE ACCOUNT'}
         </button>
         {notice && <p className="auth-form-status" role="status">{notice}</p>}
       </form>
