@@ -1,3 +1,121 @@
 .admin-dashboard-page .admin-dashboard-content {
   min-width: 0;
 }
+
+.admin-add-category-button,
+.admin-category-form-submit {
+  min-height: 38px;
+  padding: 0 13px;
+  border: 1px solid #e6a000;
+  border-radius: 9px;
+  background: #f0a500;
+  color: #1c2a59;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.admin-add-category-button:hover,
+.admin-category-form-submit:hover {
+  background: #ffb719;
+}
+
+.admin-add-category-button:focus-visible,
+.admin-category-form-submit:focus-visible,
+.admin-category-form-cancel:focus-visible {
+  outline: 2px solid rgba(14, 142, 155, 0.55);
+  outline-offset: 2px;
+}
+
+.admin-category-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 15px;
+  border: 1px solid #e6e9ef;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.admin-category-form-field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.admin-category-form-field label {
+  color: #34425e;
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+
+.admin-category-form-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid #dfe4ec;
+  border-radius: 8px;
+  background: #fff;
+  color: #263552;
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.admin-category-form-field input:focus-visible {
+  border-color: #0e8e9b;
+  outline: 2px solid rgba(14, 142, 155, 0.22);
+}
+
+.admin-category-form-field input[aria-invalid="true"] {
+  border-color: #c94943;
+}
+
+.admin-category-form-submit {
+  white-space: nowrap;
+}
+
+.admin-category-form-cancel {
+  min-height: 38px;
+  padding: 0 13px;
+  border: 1px solid #dfe4ec;
+  border-radius: 9px;
+  background: #fff;
+  color: #526078;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.admin-category-form-cancel:hover {
+  border-color: #aeb8c7;
+  color: #263552;
+}
+
+.admin-category-error {
+  margin: 0;
+  color: #b4413c;
+  font-size: 0.7rem;
+}
+
+.admin-category-feedback {
+  margin: 14px 0 0;
+  color: #18764b;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .admin-category-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-category-form-submit,
+  .admin-category-form-cancel {
+    width: 100%;
+  }
+}

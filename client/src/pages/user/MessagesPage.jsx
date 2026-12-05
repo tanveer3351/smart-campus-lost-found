@@ -43,6 +43,7 @@ function MessagesPage() {
 
   const updateForm = (event) => {
     event.target.setCustomValidity('')
+    setStatus(initialRequests.error)
     setFormValues((current) => ({ ...current, [event.target.name]: event.target.value }))
   }
 
