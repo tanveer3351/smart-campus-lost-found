@@ -5,12 +5,15 @@ import env from './config/env.js'
 import {
   createUserSupabaseClient,
   supabaseAuthClient,
+  supabasePublicClient,
 } from './config/supabase.js'
 import { createAuthMiddleware } from './middleware/auth.middleware.js'
 import errorMiddleware from './middleware/error.middleware.js'
 import notFoundMiddleware from './middleware/notFound.middleware.js'
 import createAdminRoutes from './routes/admin.routes.js'
 import createAuthRoutes from './routes/auth.routes.js'
+import createClaimsRoutes from './routes/claims.routes.js'
+import createItemsRoutes from './routes/items.routes.js'
 import healthRoutes from './routes/health.routes.js'
 
 const corsOptions = {
@@ -28,6 +31,7 @@ const corsOptions = {
 export function createApp({
   authClient = supabaseAuthClient,
   userSupabaseClientFactory = createUserSupabaseClient,
+  publicSupabaseClient = supabasePublicClient,
 } = {}) {
   const app = express()
   const authenticate = createAuthMiddleware({
@@ -43,6 +47,11 @@ export function createApp({
   app.use('/api/v1', healthRoutes)
   app.use('/api/v1', createAuthRoutes({ authenticate }))
   app.use('/api/v1', createAdminRoutes({ authenticate }))
+  app.use('/api/v1', createClaimsRoutes({ authenticate }))
+  app.use(
+    '/api/v1',
+    createItemsRoutes({ authenticate, publicSupabaseClient }),
+  )
 
   app.use(notFoundMiddleware)
   app.use(errorMiddleware)

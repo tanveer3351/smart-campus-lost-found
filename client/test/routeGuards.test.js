@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import {
   getAdminRouteDecision,
   getAuthenticationRouteDecision,
+  getDashboardPathForRole,
   getSafeReturnTo,
 } from '../src/routes/routeGuardUtils.js'
 
@@ -85,6 +86,7 @@ test('admin guard requires a loaded backend profile with the admin role', () => 
 })
 
 test('return destinations remain same-origin and cannot loop through auth pages', () => {
+  assert.equal(getSafeReturnTo(undefined, '/'), '/')
   assert.equal(
     getSafeReturnTo({ pathname: '/my-claims', search: '?page=2', hash: '#list' }),
     '/my-claims?page=2#list',
@@ -96,4 +98,16 @@ test('return destinations remain same-origin and cannot loop through auth pages'
   assert.equal(getSafeReturnTo('/LOGIN/', '/user-dashboard'), '/user-dashboard')
   assert.equal(getSafeReturnTo('/%6cogin', '/user-dashboard'), '/user-dashboard')
   assert.equal(getSafeReturnTo('/register', '/user-dashboard'), '/user-dashboard')
+  assert.equal(getSafeReturnTo('/report-item', '/'), '/report-item')
+  assert.equal(
+    getSafeReturnTo('/found-item-details?item=approved-id', '/'),
+    '/found-item-details?item=approved-id',
+  )
+})
+
+test('dashboard destinations are selected only from a verified application role', () => {
+  assert.equal(getDashboardPathForRole('user'), '/user-dashboard')
+  assert.equal(getDashboardPathForRole('admin'), '/admin-dashboard')
+  assert.equal(getDashboardPathForRole('untrusted-admin'), null)
+  assert.equal(getDashboardPathForRole(null), null)
 })

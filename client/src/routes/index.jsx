@@ -16,12 +16,14 @@ import LoginPage from '../pages/auth/LoginPage.jsx'
 import RegisterPage from '../pages/auth/RegisterPage.jsx'
 import MyClaimsPage from '../pages/user/MyClaimsPage.jsx'
 import { MyFoundItemsPage, MyLostItemsPage } from '../pages/user/MyReportedItemsPage.jsx'
+import MyReportDetailsPage from '../pages/user/MyReportDetailsPage.jsx'
 import ValuableItemsPage from '../pages/user/ValuableItemsPage.jsx'
 import PotentialMatchesPage from '../pages/user/PotentialMatchesPage.jsx'
 import MessagesPage from '../pages/user/MessagesPage.jsx'
 import SettingsPage from '../pages/user/SettingsPage.jsx'
 import AdminDashboardLayout from '../components/admin/AdminDashboardLayout.jsx'
 import AdminDashboardPage from '../pages/admin/AdminDashboardPage.jsx'
+import AdminClaimsPage from '../pages/admin/AdminClaimsPage.jsx'
 import AdminReportsPage from '../pages/admin/AdminReportsPage.jsx'
 import AdminFlaggedReportsPage from '../pages/admin/AdminFlaggedReportsPage.jsx'
 import AdminCategoriesPage from '../pages/admin/AdminCategoriesPage.jsx'
@@ -83,6 +85,7 @@ const recoveryPages = [
 
 const adminPages = [
   { path: 'admin-dashboard', element: <AdminDashboardPage /> },
+  { path: 'admin-claims', element: <AdminClaimsPage /> },
   { path: 'admin-reports', element: <AdminReportsPage /> },
   { path: 'admin-flagged-reports', element: <AdminFlaggedReportsPage /> },
   { path: 'admin-categories', element: <AdminCategoriesPage /> },
@@ -98,6 +101,7 @@ const dashboardPages = [
   { path: 'my-claims', title: 'My Claims', element: <MyClaimsPage /> },
   { path: 'my-lost-items', title: 'My Lost Items', element: <MyLostItemsPage /> },
   { path: 'my-found-items', title: 'My Found Items', element: <MyFoundItemsPage /> },
+  { path: 'my-reports/:itemId', title: 'My Report Details', element: <MyReportDetailsPage /> },
   { path: 'valuable-items', title: 'Valuable Items', element: <ValuableItemsPage /> },
   { path: 'potential-matches', title: 'Potential Matches', element: <PotentialMatchesPage /> },
   { path: 'messages', title: 'Messages', element: <MessagesPage /> },
@@ -108,10 +112,21 @@ const router = createBrowserRouter([
   {
     path: '/',
     element: <PublicLayout />,
-    children: publicPages.map(({ index, path, title, element }) => ({
-      ...(index ? { index: true } : { path }),
-      element: element || <PlaceholderPage title={title} />,
-    })),
+    children: [
+      ...publicPages
+        .filter(({ path }) => path !== 'report-item' && path !== 'report-found-item')
+        .map(({ index, path, title, element }) => ({
+          ...(index ? { index: true } : { path }),
+          element: element || <PlaceholderPage title={title} />,
+        })),
+      {
+        element: <RequireAuthenticatedUser />,
+        children: [
+          { path: 'report-item', element: <ReportLostItemPage /> },
+          { path: 'report-found-item', element: <ReportFoundItemPage /> },
+        ],
+      },
+    ],
   },
   {
     element: <RequireAuthenticatedUser />,

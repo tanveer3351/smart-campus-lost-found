@@ -3,6 +3,16 @@ export const ADMIN_DASHBOARD_PATH = '/admin-dashboard'
 
 const INTERNAL_ORIGIN = 'https://smart-campus.invalid'
 
+export function getDashboardPathForRole(role) {
+  if (role === 'admin') {
+    return ADMIN_DASHBOARD_PATH
+  }
+  if (role === 'user') {
+    return USER_DASHBOARD_PATH
+  }
+  return null
+}
+
 export function getSafeReturnTo(candidate, fallback = USER_DASHBOARD_PATH) {
   let destination
   if (typeof candidate === 'string') {

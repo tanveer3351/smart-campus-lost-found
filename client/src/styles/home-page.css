@@ -22,3 +22,35 @@ html:has(.home-page)::-webkit-scrollbar {
   outline: 3px solid #f0a500;
   outline-offset: 3px;
 }
+
+.home-page .recent-lost-boxes[hidden],
+.home-page .recent-found-boxes[hidden] {
+  display: none !important;
+}
+
+.home-page .recent-report-cards .item-api-image::before {
+  background-image: none;
+}
+
+.home-reports-status {
+  margin: 1rem 0;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.home-reports-status button {
+  min-height: 2.5rem;
+  margin-top: 0.5rem;
+  padding: 0 1rem;
+  border: 1px solid #dfe5ec;
+  border-radius: 0.6rem;
+  background: #fff;
+  color: #1c2a59;
+  cursor: pointer;
+  font: inherit;
+}
+
+.home-reports-status button:hover {
+  border-color: #0e8e9b;
+  color: #087c87;
+}

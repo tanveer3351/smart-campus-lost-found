@@ -17,6 +17,12 @@ export const supabaseAuthClient = createClient(
   createAuthOptions(),
 )
 
+export const supabasePublicClient = createClient(
+  env.supabaseUrl,
+  env.supabasePublicKey,
+  createAuthOptions(),
+)
+
 export function createUserSupabaseClient(accessToken) {
   if (typeof accessToken !== 'string' || accessToken.trim().length === 0) {
     throw new TypeError('A verified Supabase access token is required.')

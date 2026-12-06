@@ -16,6 +16,16 @@ const navigationItems = [
     ),
   },
   {
+    label: 'Claims',
+    to: '/admin-claims',
+    icon: (
+      <>
+        <path d="M8 7h12M8 12h12M8 17h8" />
+        <path d="M4 7h.01M4 12h.01M4 17h.01" />
+      </>
+    ),
+  },
+  {
     label: 'Reports',
     to: '/admin-reports',
     icon: (

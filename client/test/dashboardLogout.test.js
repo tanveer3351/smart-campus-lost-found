@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { logoutAndRedirect } from '../src/utils/dashboardLogout.js'
 
-test('successful dashboard logout redirects to login after clearing the session', async () => {
+test('successful dashboard logout clears the session and returns to the public homepage', async () => {
   const calls = []
 
   await logoutAndRedirect({
@@ -20,7 +20,7 @@ test('successful dashboard logout redirects to login after clearing the session'
   assert.deepEqual(calls, [
     'logout',
     'close-sidebar',
-    { path: '/login', options: { replace: true } },
+    { path: '/', options: { replace: true } },
   ])
 })
 

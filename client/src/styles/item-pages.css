@@ -24,6 +24,306 @@ html:has(.lost-item-detail-page)::-webkit-scrollbar {
   line-height: 1.5;
 }
 
+.lost-items-page .lost-items-grid .item-api-image::before {
+  background-image: none;
+}
+
+.item-listing-photo,
+.item-listing-photo-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.item-listing-photo {
+  object-fit: cover;
+}
+
+.item-listing-photo-fallback,
+.item-detail-photo-fallback {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: linear-gradient(135deg, #edf2f7, #f8fafc);
+  color: #64748b;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.item-listing-photo-fallback[hidden],
+.item-detail-photo-fallback[hidden] {
+  display: none;
+}
+
+.lost-items-page .lost-items-grid .img-flages {
+  z-index: 1;
+}
+
+.lost-items-load-error,
+.item-detail-load-status {
+  margin: 1.25rem 0;
+  color: #475569;
+}
+
+.lost-items-load-error button,
+.found-item-not-found button {
+  min-height: 2.5rem;
+  margin: 0.5rem 0.5rem 0.5rem 0;
+  padding: 0 1rem;
+  border: 1px solid #dfe5ec;
+  border-radius: 0.6rem;
+  background: #fff;
+  color: #1c2a59;
+  cursor: pointer;
+  font: inherit;
+}
+
+.lost-items-load-error button:hover,
+.found-item-not-found button:hover {
+  border-color: #0e8e9b;
+  color: #087c87;
+}
+
+.found-item-image-card .item-detail-photo-fallback {
+  min-height: 100%;
+}
+
 .lost-items-page .lost-items-help-wrap {
   margin-top: 2.5rem;
+}
+
+.my-report-review-status {
+  margin: 0.35rem 0 0.6rem;
+  color: #64748b;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.my-report-detail {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.my-report-back {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  color: #087c87;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.my-report-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid #e3e8ef;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.my-report-kind {
+  margin: 0 0 0.45rem;
+  color: #087c87;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.my-report-summary h1 {
+  margin: 0 0 0.65rem;
+  color: #1c2a59;
+}
+
+.my-report-summary p:last-child {
+  margin-bottom: 0;
+  color: #566276;
+}
+
+.my-report-edit-toggle,
+.my-report-edit-actions button,
+.my-report-photo-actions button,
+.my-report-state button {
+  min-height: 2.65rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid #0e8e9b;
+  border-radius: 0.6rem;
+  background: #0e8e9b;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.my-report-notice,
+.my-report-error,
+.my-report-readonly-note {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  border-radius: 0.65rem;
+  line-height: 1.5;
+}
+
+.my-report-notice,
+.my-report-readonly-note {
+  border: 1px solid #dfe8ef;
+  background: #f7fafc;
+  color: #475569;
+}
+
+.my-report-error {
+  border: 1px solid #efc7c3;
+  background: #fff7f6;
+  color: #9c302a;
+}
+
+.my-report-content {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.my-report-photo-section,
+.my-report-facts,
+.my-report-edit-form,
+.my-report-state {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid #e3e8ef;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.my-report-photo-section {
+  display: flex;
+  min-height: 17rem;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 1rem;
+}
+
+.my-report-photo {
+  width: 100%;
+  max-height: 28rem;
+  border-radius: 0.75rem;
+  object-fit: contain;
+}
+
+.my-report-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.my-report-photo-actions label {
+  display: inline-flex;
+  min-height: 2.65rem;
+  align-items: center;
+  padding: 0.55rem 1rem;
+  border: 1px solid #0e8e9b;
+  border-radius: 0.6rem;
+  color: #087c87;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.my-report-photo-actions input[type='file'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.my-report-photo-actions button:disabled,
+.my-report-edit-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.my-report-facts p {
+  margin: 0 0 0.9rem;
+  color: #475569;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.my-report-facts p:last-child {
+  margin-bottom: 0;
+}
+
+.my-report-edit-form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.my-report-edit-form label {
+  display: grid;
+  gap: 0.4rem;
+  color: #34425b;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.my-report-edit-form input,
+.my-report-edit-form select,
+.my-report-edit-form textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #d5dce6;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: #263552;
+  font: inherit;
+}
+
+.my-report-edit-form textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.my-report-edit-form input:focus-visible,
+.my-report-edit-form select:focus-visible,
+.my-report-edit-form textarea:focus-visible {
+  border-color: #0e8e9b;
+  outline: 2px solid rgba(14, 142, 155, 0.2);
+}
+
+.my-report-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.my-report-edit-actions button[type='button'] {
+  border-color: #d5dce6;
+  background: #fff;
+  color: #34425b;
+}
+
+.my-report-state {
+  margin-top: 1rem;
+}
+
+.my-report-state h1 {
+  color: #1c2a59;
+}
+
+@media (max-width: 760px) {
+  .my-report-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .my-report-summary {
+    flex-direction: column;
+  }
 }

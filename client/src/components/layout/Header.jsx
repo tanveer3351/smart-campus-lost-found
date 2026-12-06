@@ -1,40 +1,100 @@
-import { useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
-
-const navigationItems = [
-  { label: 'Home', to: '/', isCurrent: (pathname) => pathname === '/' },
-  {
-    label: 'Lost Items',
-    to: '/lost-items',
-    isCurrent: (pathname) =>
-      pathname.startsWith('/lost-items') ||
-      pathname.startsWith('/lost-item-details') ||
-      pathname === '/report-item',
-  },
-  {
-    label: 'Found Items',
-    to: '/found-items',
-    isCurrent: (pathname) =>
-      pathname.startsWith('/found-items') ||
-      pathname.startsWith('/found-item-details') ||
-      pathname === '/report-found-item',
-  },
-  {
-    label: 'About Us',
-    to: '/about-us',
-    isCurrent: (pathname) => pathname === '/about-us',
-  },
-]
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import useAuth from '../../hooks/useAuth.js'
+import { logoutAndRedirect } from '../../utils/dashboardLogout.js'
+import { getDashboardProfilePresentation } from '../../utils/dashboardProfile.js'
+import {
+  getPublicHeaderControls,
+  getPublicNavigationItems,
+} from '../../utils/publicNavigation.js'
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const { pathname } = useLocation()
+  const [accountOpen, setAccountOpen] = useState(false)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
+  const accountMenuRef = useRef(null)
+  const accountTriggerRef = useRef(null)
+  const location = useLocation()
+  const { pathname } = location
+  const navigate = useNavigate()
+  const auth = useAuth()
+  const verifiedRole =
+    auth.authenticated &&
+    !auth.error &&
+    !auth.profileLoading &&
+    ['user', 'admin'].includes(auth.profile?.role)
+      ? auth.profile.role
+      : null
+  const navigationItems = getPublicNavigationItems(verifiedRole)
+  const headerControls = getPublicHeaderControls({
+    authenticated: auth.authenticated,
+    role: verifiedRole,
+  })
+  const presentation = getDashboardProfilePresentation({
+    user: auth.user,
+    profile: auth.profile,
+    authLoading: auth.loading,
+    profileLoading: auth.profileLoading,
+    error: auth.error,
+  })
   const isFoundReportPage =
-    pathname === '/found-items' || pathname === '/report-found-item'
+    pathname.startsWith('/found-items') ||
+    pathname.startsWith('/found-item-details') ||
+    pathname === '/report-found-item'
   const reportPath = isFoundReportPage ? '/report-found-item' : '/report-item'
-  const reportLabel = 'Report Items'
 
-  const closeMenu = () => setMenuOpen(false)
+  useEffect(() => {
+    if (!accountOpen) {
+      return undefined
+    }
+
+    const closeOnOutsidePointer = (event) => {
+      if (!accountMenuRef.current?.contains(event.target)) {
+        setAccountOpen(false)
+      }
+    }
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') {
+        setAccountOpen(false)
+        accountTriggerRef.current?.focus()
+      }
+    }
+
+    document.addEventListener('pointerdown', closeOnOutsidePointer)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsidePointer)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [accountOpen])
+
+  const closeMenus = () => {
+    setMenuOpen(false)
+    setAccountOpen(false)
+  }
+
+  const handleLogout = async () => {
+    if (isLoggingOut) {
+      return
+    }
+
+    setLogoutError('')
+    setIsLoggingOut(true)
+    try {
+      await logoutAndRedirect({
+        logout: auth.logout,
+        navigate,
+        onNavigate: closeMenus,
+      })
+    } catch (error) {
+      setLogoutError(
+        error?.message || 'Unable to sign out right now. Please try again.',
+      )
+    } finally {
+      setIsLoggingOut(false)
+    }
+  }
 
   return (
     <header className="header">
@@ -42,10 +102,15 @@ function Header() {
         className={`navbar${menuOpen ? ' menu-open' : ''}`}
         aria-label="Main navigation"
       >
-        <Link className="logo" to="/" aria-label="SIBAUNI Lost and Found home" onClick={closeMenu}>
+        <Link
+          className="logo"
+          to="/"
+          aria-label="SLiT UNI Lost and Found home"
+          onClick={closeMenus}
+        >
           <span className="logo-text">
             <h2>
-              SIBA<span id="uni">UNI</span>
+              SLiT <span id="uni">UNI</span>
             </h2>
           </span>
           <h3 className="lostfound">Lost &amp; Found</h3>
@@ -60,7 +125,7 @@ function Header() {
                   <NavLink
                     to={item.to}
                     aria-current={isCurrent ? 'page' : undefined}
-                    onClick={closeMenu}
+                    onClick={closeMenus}
                   >
                     {item.label}
                   </NavLink>
@@ -71,57 +136,189 @@ function Header() {
         </div>
 
         <div className="navbright">
-          <Link
-            to={reportPath}
-            id="report-icon"
-            aria-current={pathname === reportPath ? 'page' : undefined}
-            onClick={closeMenu}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+          {headerControls.showReportAction && (
+            <Link
+              to={reportPath}
+              id="report-icon"
+              aria-current={pathname === reportPath ? 'page' : undefined}
+              onClick={closeMenus}
             >
-              <circle cx="12" cy="12" r="10" />
-              <path d="M5 12h14" />
-              <path d="M12 5v14" />
-            </svg>
-            <h3 id="report-text">{reportLabel}</h3>
-          </Link>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M5 12h14" />
+                <path d="M12 5v14" />
+              </svg>
+              <h3 id="report-text">Report Item</h3>
+            </Link>
+          )}
 
-          <div className="navbtns">
-            <NavLink
-              className="btns"
-              id="login-btn"
-              to="/login"
-              onClick={closeMenu}
-            >
-              Login
-            </NavLink>
-            <NavLink
-              className="btns"
-              id="register-btn"
-              to="/register"
-              onClick={closeMenu}
-            >
-              Register
-            </NavLink>
-          </div>
+          {headerControls.showAccountMenu ? (
+            <>
+              {headerControls.showNotifications && (
+                <button
+                  className="notifications-button"
+                  type="button"
+                  disabled
+                  aria-label="Notifications unavailable"
+                  title="Notifications are not available yet"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />
+                  </svg>
+                </button>
+              )}
+
+              <div className="account-menu" ref={accountMenuRef}>
+                <button
+                  ref={accountTriggerRef}
+                  className="account-trigger"
+                  type="button"
+                  aria-label={accountOpen ? 'Close account menu' : 'Open account menu'}
+                  aria-haspopup="true"
+                  aria-expanded={accountOpen}
+                  aria-controls="account-dropdown"
+                  onClick={() => {
+                    setLogoutError('')
+                    setAccountOpen((open) => !open)
+                  }}
+                >
+                  <span className="account-avatar" aria-hidden="true">
+                    {presentation.initials}
+                  </span>
+                  <svg
+                    className="account-chevron"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+
+                <div
+                  className="account-dropdown"
+                  id="account-dropdown"
+                  role="group"
+                  aria-label="Account options"
+                  hidden={!accountOpen}
+                >
+                  <div className="account-dropdown-profile">
+                    <span className="account-avatar" aria-hidden="true">
+                      {presentation.initials}
+                    </span>
+                    <span className="account-profile-copy">
+                      <strong title={presentation.name}>
+                        {presentation.name}
+                      </strong>
+                      <span title={presentation.email}>
+                        {presentation.email}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="account-dropdown-links">
+                    {headerControls.dashboardPath ? (
+                      <Link
+                        to={headerControls.dashboardPath}
+                        onClick={closeMenus}
+                      >
+                        My Dashboard
+                      </Link>
+                    ) : (
+                      <span
+                        className="account-disabled-link"
+                        aria-disabled="true"
+                      >
+                        My Dashboard
+                        <small>Verifying account access...</small>
+                      </span>
+                    )}
+                    <Link to="/messages" onClick={closeMenus}>
+                      Messages
+                    </Link>
+                  </div>
+                  <button
+                    className="account-sign-out"
+                    type="button"
+                    disabled={isLoggingOut}
+                    aria-busy={isLoggingOut}
+                    onClick={handleLogout}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M10 17l5-5-5-5M15 12H3" />
+                      <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+                    </svg>
+                    {isLoggingOut ? 'Signing Out...' : 'Sign Out'}
+                  </button>
+                  {logoutError && (
+                    <p className="account-logout-error" role="alert">
+                      {logoutError}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </>
+          ) : auth.status === 'unauthenticated' ? (
+            <div className="navbtns">
+              <NavLink
+                className="btns"
+                id="login-btn"
+                to="/login"
+                onClick={closeMenus}
+              >
+                Login
+              </NavLink>
+              <NavLink
+                className="btns"
+                id="register-btn"
+                to="/register"
+                onClick={closeMenus}
+              >
+                Register
+              </NavLink>
+            </div>
+          ) : null}
         </div>
 
         <button
           className="menu-toggle"
           type="button"
-          aria-label="Toggle navigation"
+          aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
           aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((isOpen) => !isOpen)}
+          onClick={() => {
+            setAccountOpen(false)
+            setMenuOpen((isOpen) => !isOpen)
+          }}
         >
           {menuOpen ? '✕' : '☰'}
         </button>

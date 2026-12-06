@@ -13,9 +13,8 @@ function Footer() {
                 </h2>
               </div>
               <p>
-                Smart Campus Lost &amp; Found is a frontend preview with sample
-                listings. Reports, account services, and AI matching are not
-                connected yet.
+                Browse approved reports and submit items for review. Sign-in is
+                available, while automated matching is not yet supported.
               </p>
             </div>
           </div>

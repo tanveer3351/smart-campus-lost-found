@@ -1,6 +1,11 @@
-import { useEffect } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import useAuth from '../../hooks/useAuth.js'
+import { submitClaim } from '../../services/api/claimsService.js'
+import { getItem } from '../../services/api/itemsService.js'
+import { toItemViewModel } from './itemPresentation.js'
 import '../../styles/item-pages.css'
+import '../../styles/claims-admin.css'
 
 function LocationIcon() {
   return (
@@ -74,19 +79,144 @@ function DetailFact({ className, id, label, value, icon: Icon }) {
   )
 }
 
-function ItemDetailsPage({ items, kind }) {
+function ItemDetailsPage({ kind }) {
   const isFound = kind === 'found'
   const pageName = isFound ? 'Found' : 'Lost'
+  const auth = useAuth()
+  const location = useLocation()
   const [searchParams] = useSearchParams()
   const itemId = searchParams.get('item')
-  const item = items.find((candidate) => candidate.id === itemId)
+  const [resource, setResource] = useState(null)
+  const [reloadVersion, setReloadVersion] = useState(0)
+  const [claimDetails, setClaimDetails] = useState('')
+  const [claimPending, setClaimPending] = useState(false)
+  const [claimSubmitted, setClaimSubmitted] = useState(false)
+  const [claimStateItemId, setClaimStateItemId] = useState('')
+  const [claimError, setClaimError] = useState('')
+  const [claimNotice, setClaimNotice] = useState('')
+  const claimLock = useRef(false)
+  const requestKey = JSON.stringify([itemId, kind, reloadVersion])
+  const isLoading = Boolean(itemId) && resource?.key !== requestKey
+  const item = resource?.key === requestKey ? resource.item : null
+  const loadError =
+    resource?.key === requestKey ? resource.error : ''
   const directoryPath = isFound ? '/found-items' : '/lost-items'
+  const canSubmitClaim =
+    isFound && item?.status?.toLowerCase() === 'unclaimed'
+  const isClaimSubmitted =
+    claimSubmitted && claimStateItemId === item?.id
+  const visibleClaimError =
+    claimStateItemId === item?.id ? claimError : ''
+
+  const handleClaimSubmit = async (event) => {
+    event.preventDefault()
+    if (
+      !item ||
+      !canSubmitClaim ||
+      !auth.authenticated ||
+      claimLock.current ||
+      !claimDetails.trim()
+    ) {
+      return
+    }
+
+    claimLock.current = true
+    setClaimPending(true)
+    setClaimStateItemId(item.id)
+    setClaimSubmitted(false)
+    setClaimError('')
+    setClaimNotice('')
+    try {
+      await submitClaim({ itemId: item.id, details: claimDetails.trim() })
+      setClaimStateItemId(item.id)
+      setClaimSubmitted(true)
+      setClaimDetails('')
+      setClaimNotice('Your claim was submitted for review.')
+    } catch (error) {
+      setClaimStateItemId(item.id)
+      setClaimError(error?.message || 'Your claim could not be submitted.')
+    } finally {
+      claimLock.current = false
+      setClaimPending(false)
+    }
+  }
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
+
+    if (!itemId) {
+      return () => {
+        active = false
+        controller.abort()
+      }
+    }
+
+    getItem(itemId, { signal: controller.signal })
+      .then((result) => {
+        if (!active) {
+          return
+        }
+        const nextItem =
+          result?.item?.reportType === kind
+            ? toItemViewModel(result.item)
+            : null
+        setResource({ key: requestKey, item: nextItem, error: '' })
+      })
+      .catch((error) => {
+        if (!active || error?.code === 'REQUEST_ABORTED') {
+          return
+        }
+        setResource({
+          key: requestKey,
+          item: null,
+          error:
+            error?.status === 404
+              ? ''
+              : error?.message || 'Item details could not be loaded.',
+        })
+      })
+
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [itemId, kind, reloadVersion, requestKey])
 
   useEffect(() => {
     document.title = item
-      ? `${item.title} | ${pageName} Item | Smart Campus Lost & Found System`
+      ? `${item.title} | ${pageName} Item | Smart Campus Lost & Found`
       : `${pageName} Item Details | Smart Campus Lost & Found`
   }, [item, pageName])
+
+  if (isLoading) {
+    return (
+      <div className={`${isFound ? 'found' : 'lost'}-item-detail-page`}>
+        <div className="found-item-details-main">
+          <p className="item-detail-load-status" role="status">
+            Loading {pageName.toLowerCase()} item details...
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  if (loadError) {
+    return (
+      <div className={`${isFound ? 'found' : 'lost'}-item-detail-page`}>
+        <div className="found-item-details-main">
+          <section className="found-item-not-found" role="alert">
+            <h1>{pageName} item unavailable</h1>
+            <p>{loadError}</p>
+            <button type="button" onClick={() => setReloadVersion((version) => version + 1)}>
+              Try again
+            </button>
+            <Link to={directoryPath}>Return to {pageName} Items</Link>
+          </section>
+        </div>
+      </div>
+    )
+  }
 
   if (!item) {
     return (
@@ -185,18 +315,31 @@ function ItemDetailsPage({ items, kind }) {
           }
           aria-label={`${pageName} item details`}
         >
-          <div className="found-item-shell">
-            <p className="preview-unavailable-note" role="note">
-              This is a sample item record. It is not connected to a live report or claim service.
-            </p>
-          </div>
           <div className="found-item-shell found-item-layout">
             <div className="found-item-image-card">
-              <img
-                id={isFound ? 'found-item-image' : 'lost-item-image'}
-                src={item.image}
-                alt={item.title}
-              />
+              {item.photoUrl ? (
+                <>
+                  <img
+                    id={isFound ? 'found-item-image' : 'lost-item-image'}
+                    src={item.photoUrl}
+                    alt={`${item.title} report`}
+                    onError={(event) => {
+                      event.currentTarget.hidden = true
+                      const fallback = event.currentTarget.nextElementSibling
+                      if (fallback) {
+                        fallback.hidden = false
+                      }
+                    }}
+                  />
+                  <span className="item-detail-photo-fallback" hidden>
+                    Photo unavailable
+                  </span>
+                </>
+              ) : (
+                <span className="item-detail-photo-fallback">
+                  No photo available
+                </span>
+              )}
             </div>
 
             <div className="found-item-information">
@@ -322,6 +465,60 @@ function ItemDetailsPage({ items, kind }) {
                   </Link>
                 )}
               </section>
+
+                {canSubmitClaim && (
+                  <section
+                    className="item-claim-panel found-item-hover-card"
+                    aria-labelledby="item-claim-title"
+                  >
+                    <h2 id="item-claim-title">Is this your item?</h2>
+                    {isClaimSubmitted ? (
+                      <>
+                        <p className="item-claim-success" role="status">
+                          {claimNotice} You can follow its progress in My Claims.
+                        </p>
+                        <Link className="item-claim-link" to="/my-claims">
+                          View My Claims
+                        </Link>
+                      </>
+                    ) : auth.loading ? (
+                      <p role="status">Checking your sign-in status...</p>
+                    ) : !auth.authenticated ? (
+                      <>
+                        <p>Sign in to submit a claim. A reviewer may ask for details to verify ownership.</p>
+                        <Link
+                          className="item-claim-link"
+                          to="/login"
+                          state={{ from: location }}
+                        >
+                          Sign in to claim
+                        </Link>
+                      </>
+                    ) : (
+                      <form className="item-claim-form" onSubmit={handleClaimSubmit}>
+                        <p>
+                          Describe identifying information that can help verify this item belongs
+                          to you. Do not include passwords or sensitive account information.
+                        </p>
+                        <label htmlFor="item-claim-details">Claim details</label>
+                        <textarea
+                          id="item-claim-details"
+                          required
+                          maxLength={3000}
+                          value={claimDetails}
+                          onChange={(event) => {
+                            setClaimDetails(event.target.value)
+                            setClaimError('')
+                          }}
+                        />
+                        {visibleClaimError && <p className="item-claim-error" role="alert">{visibleClaimError}</p>}
+                        <button type="submit" disabled={claimPending}>
+                          {claimPending ? 'Submitting claim...' : 'Submit claim'}
+                        </button>
+                      </form>
+                    )}
+                  </section>
+                )}
             </div>
           </div>
         </section>

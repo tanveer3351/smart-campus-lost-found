@@ -51,6 +51,6 @@ export function getDashboardProfilePresentation({
     isLoading: authLoading || (profileLoading && !profile),
     name: authLoading
       ? 'Loading account...'
-      : fullName || (profileLoading ? 'Loading profile...' : 'Name not set'),
+      : fullName || (profileLoading ? 'Loading profile...' : email),
   }
 }

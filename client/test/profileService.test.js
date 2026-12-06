@@ -220,7 +220,7 @@ test('dashboard profile presentation handles account loading, profile errors, an
       email: 'person@example.test',
       initials: 'P',
       isLoading: false,
-      name: 'Name not set',
+      name: 'person@example.test',
     },
   )
 

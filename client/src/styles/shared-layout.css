@@ -13,6 +13,211 @@ html:has(.about-page)::-webkit-scrollbar {
   text-decoration: none;
 }
 
+.notifications-button {
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 2.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  opacity: 0.72;
+}
+
+.notifications-button:disabled {
+  cursor: not-allowed;
+}
+
+.notifications-button svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.account-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.account-trigger {
+  display: inline-flex;
+  min-width: 3.25rem;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  cursor: pointer;
+}
+
+.account-trigger:hover,
+.account-trigger[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.account-trigger:focus-visible,
+.notifications-button:focus-visible,
+.account-dropdown a:focus-visible,
+.account-sign-out:focus-visible {
+  outline: 2px solid #f0a500;
+  outline-offset: 3px;
+}
+
+.account-avatar {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #f0a500;
+  color: #1c2a59;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.account-chevron {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.account-dropdown {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.65rem);
+  right: 0;
+  width: min(20rem, calc(100vw - 2rem));
+  overflow: hidden;
+  border: 1px solid #e1e7ee;
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: 0 14px 36px rgba(13, 30, 55, 0.2);
+  color: #1c2a59;
+  text-align: left;
+}
+
+.account-dropdown-profile {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.account-dropdown-profile .account-avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-basis: 2.5rem;
+}
+
+.account-profile-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.2rem;
+}
+
+.account-profile-copy strong,
+.account-profile-copy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-profile-copy strong {
+  color: #1c2a59;
+  font-size: 0.9rem;
+}
+
+.account-profile-copy span {
+  color: #6b778b;
+  font-size: 0.75rem;
+}
+
+.account-dropdown-links {
+  display: grid;
+  padding: 0.35rem 0;
+  border-top: 1px solid #edf0f4;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.account-dropdown-links a,
+.account-disabled-link {
+  display: grid;
+  min-height: 2.7rem;
+  align-content: center;
+  padding: 0.55rem 1rem;
+  color: #243452;
+  font-size: 0.82rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.account-dropdown-links a:hover {
+  background: #f4f7fa;
+  color: #087c87;
+}
+
+.account-disabled-link {
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.account-disabled-link small {
+  margin-top: 0.15rem;
+  color: #8893a3;
+  font-size: 0.68rem;
+  font-weight: 400;
+}
+
+.account-sign-out {
+  display: flex;
+  width: 100%;
+  min-height: 2.8rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 1rem;
+  border: 0;
+  background: #fff;
+  color: #9c3937;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.account-sign-out:hover {
+  background: #fff6f5;
+}
+
+.account-sign-out:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.account-sign-out svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.account-logout-error {
+  margin: 0;
+  padding: 0 1rem 0.8rem;
+  color: #b4413c;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
 .public-layout {
   display: flex;
   min-height: 100vh;
@@ -392,6 +597,28 @@ body.my-lost-items-page .my-lost-items-clear-button {
 
   body.my-lost-items-page .my-reported-items-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1100px) {
+  .navbar.menu-open .account-menu {
+    width: 100%;
+  }
+
+  .navbar.menu-open .account-trigger {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .navbar.menu-open .account-dropdown {
+    position: static;
+    width: 100%;
+    margin-top: 0.5rem;
+    box-shadow: none;
+  }
+
+  .navbar.menu-open .notifications-button {
+    align-self: center;
   }
 }
 

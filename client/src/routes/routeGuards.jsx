@@ -1,7 +1,6 @@
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom'
 import useAuth from '../hooks/useAuth.js'
 import {
-  ADMIN_DASHBOARD_PATH,
   getAdminRouteDecision,
   getAuthenticationRouteDecision,
   getSafeReturnTo,
@@ -103,13 +102,9 @@ export function RedirectAuthenticatedUser() {
     )
   }
   if (auth.authenticated) {
-    const fallback =
-      !auth.error && !auth.profileLoading && auth.profile?.role === 'admin'
-        ? ADMIN_DASHBOARD_PATH
-        : USER_DASHBOARD_PATH
     return (
       <Navigate
-        to={getSafeReturnTo(location.state?.from, fallback)}
+        to={getSafeReturnTo(location.state?.from, '/')}
         replace
       />
     )
