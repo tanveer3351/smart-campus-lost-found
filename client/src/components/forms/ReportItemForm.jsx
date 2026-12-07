@@ -1,17 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-
-const categories = [
-  'Electronics',
-  'Books',
-  'Clothing',
-  'Keys',
-  'ID Card',
-  'Bag',
-  'Jewelry',
-  'Sports',
-  'Other',
-]
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import useAuth from '../../hooks/useAuth.js'
+import useCategories from '../../hooks/useCategories.js'
+import {
+  createItemReport,
+  removeItemPhoto,
+  replaceItemPhoto,
+} from '../../services/api/itemsService.js'
+import { getRelatedLostReportId } from '../../utils/reportLinking.js'
+import { getReportSubmissionMessage } from '../../utils/reportSubmissionMessage.js'
+import '../../styles/report-form-sizing.css'
 
 const locations = [
   'AB-V R-106',
@@ -19,8 +17,11 @@ const locations = [
   'Library Discussion Room 03',
 ]
 
-const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp']
-const allowedExtensions = ['.jpg', '.jpeg', '.png', '.webp']
+const photoExtensionsByMime = new Map([
+  ['image/jpeg', ['.jpg', '.jpeg']],
+  ['image/png', ['.png']],
+  ['image/webp', ['.webp']],
+])
 const maxPhotoSize = 5 * 1024 * 1024
 
 function SmartModePanel() {
@@ -53,11 +54,11 @@ function SmartModePanel() {
           AI Smart Mode <span>(Image only)</span>
         </h2>
         <p>
-          Image-based AI assistance is not available in this frontend preview.
-          Enter the item details manually.
+          Image-based AI assistance is not available yet. Enter the item
+          details manually.
         </p>
         <p className="smart-mode-note">
-          Reports are not submitted or saved when this form is completed.
+          Reports are reviewed before they appear in public listings.
         </p>
       </div>
       <button className="smart-mode-toggle" type="button" disabled aria-describedby={title}>
@@ -76,6 +77,11 @@ function FieldError({ id, children }) {
 }
 
 function ReportItemForm({ isFound = false }) {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const relatedLostReportId = isFound
+    ? getRelatedLostReportId(location.state)
+    : null
   const dateField = isFound ? 'dateFound' : 'dateLost'
   const dateId = isFound ? 'date-found' : 'date-lost'
   const dateLabel = isFound ? 'DATE FOUND' : 'DATE LOST'
@@ -113,10 +119,26 @@ function ReportItemForm({ isFound = false }) {
   const [errors, setErrors] = useState({})
   const [photoError, setPhotoError] = useState('')
   const [submitStatus, setSubmitStatus] = useState('')
+  const [submitStatusType, setSubmitStatusType] = useState('status')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submissionComplete, setSubmissionComplete] = useState(false)
+  const [submittedItemId, setSubmittedItemId] = useState(null)
+  const [isPhotoActionPending, setIsPhotoActionPending] = useState(false)
+  const [photoActionStatus, setPhotoActionStatus] = useState('')
+  const [photoActionStatusType, setPhotoActionStatusType] = useState('status')
   const [photo, setPhoto] = useState(null)
   const photoInputRef = useRef(null)
   const uploadButtonRef = useRef(null)
   const fieldRefs = useRef({})
+  const submissionLock = useRef(false)
+  const photoActionLock = useRef(false)
+  const auth = useAuth()
+  const {
+    categories,
+    error: categoryLoadError,
+    isLoading: isLoadingCategories,
+    refetch: reloadCategories,
+  } = useCategories()
 
   useEffect(() => {
     const previousTitle = document.title
@@ -127,12 +149,71 @@ function ReportItemForm({ isFound = false }) {
   }, [isFound])
 
   useEffect(() => {
+    if (submitStatusType !== 'success' || !submissionComplete) {
+      return undefined
+    }
+
+    const redirectTimeout = window.setTimeout(() => {
+      navigate(isFound ? '/my-found-items' : '/my-lost-items', {
+        replace: true,
+      })
+    }, 2000)
+
+    return () => window.clearTimeout(redirectTimeout)
+  }, [isFound, navigate, submissionComplete, submitStatusType])
+
+  useEffect(() => {
     if (!photo) {
       return undefined
     }
 
     return () => URL.revokeObjectURL(photo.url)
   }, [photo])
+
+  const updateSubmittedPhoto = async (action, file) => {
+    if (!submittedItemId || photoActionLock.current) {
+      return
+    }
+
+    photoActionLock.current = true
+    setIsPhotoActionPending(true)
+    setPhotoActionStatusType('status')
+    setPhotoActionStatus(
+      action === 'replace' ? 'Updating report photo...' : 'Removing report photo...',
+    )
+
+    try {
+      if (action === 'replace') {
+        const formData = new FormData()
+        formData.append('photo', file, file.name)
+        await replaceItemPhoto(submittedItemId, formData)
+        setPhoto({ file, url: URL.createObjectURL(file) })
+        setPhotoError('')
+        if (photoInputRef.current) {
+          photoInputRef.current.value = ''
+        }
+        setPhotoActionStatus('The report photo has been updated.')
+      } else {
+        await removeItemPhoto(submittedItemId)
+        setPhoto(null)
+        if (photoInputRef.current) {
+          photoInputRef.current.value = ''
+        }
+        setPhotoActionStatus('The report photo has been removed.')
+      }
+    } catch (error) {
+      setPhotoActionStatusType('error')
+      setPhotoActionStatus(
+        error?.message || 'The report photo could not be updated. Please try again.',
+      )
+    } finally {
+      if (action === 'replace' && photoInputRef.current) {
+        photoInputRef.current.value = ''
+      }
+      photoActionLock.current = false
+      setIsPhotoActionPending(false)
+    }
+  }
 
   const updateValue = (name) => (event) => {
     setValues((currentValues) => ({
@@ -144,38 +225,50 @@ function ReportItemForm({ isFound = false }) {
       delete nextErrors[name]
       return nextErrors
     })
-    setSubmitStatus('')
+    if (!submittedItemId) {
+      setSubmitStatus('')
+      setSubmissionComplete(false)
+    }
   }
 
   const handlePhotoChange = (event) => {
     const [selectedPhoto] = event.target.files
     setPhotoError('')
-    setSubmitStatus('')
 
     if (!selectedPhoto) {
-      setPhoto(null)
       return
     }
 
     const fileName = selectedPhoto.name.toLowerCase()
-    const hasAllowedType = selectedPhoto.type
-      ? allowedMimeTypes.includes(selectedPhoto.type)
-      : allowedExtensions.some((extension) => fileName.endsWith(extension))
+    const extension = fileName.slice(fileName.lastIndexOf('.'))
+    const hasAllowedType =
+      photoExtensionsByMime.get(selectedPhoto.type)?.includes(extension) ?? false
 
     if (!hasAllowedType) {
       event.target.value = ''
-      setPhoto(null)
+      if (!submittedItemId) {
+        setPhoto(null)
+      }
       setPhotoError('Choose a JPG, PNG, or WebP image.')
       return
     }
 
     if (selectedPhoto.size > maxPhotoSize) {
       event.target.value = ''
-      setPhoto(null)
+      if (!submittedItemId) {
+        setPhoto(null)
+      }
       setPhotoError('The selected image must be 5MB or smaller.')
       return
     }
 
+    if (submittedItemId) {
+      void updateSubmittedPhoto('replace', selectedPhoto)
+      return
+    }
+
+    setSubmitStatus('')
+    setSubmissionComplete(false)
     setPhoto({
       file: selectedPhoto,
       url: URL.createObjectURL(selectedPhoto),
@@ -183,17 +276,31 @@ function ReportItemForm({ isFound = false }) {
   }
 
   const handleRemovePhoto = () => {
+    if (submittedItemId) {
+      void updateSubmittedPhoto('remove')
+      return
+    }
+
     if (photoInputRef.current) {
       photoInputRef.current.value = ''
     }
     setPhoto(null)
     setPhotoError('')
     setSubmitStatus('')
+    setSubmissionComplete(false)
     uploadButtonRef.current?.focus()
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
+    if (
+      submissionLock.current ||
+      isSubmitting ||
+      submissionComplete ||
+      submittedItemId
+    ) {
+      return
+    }
     setSubmitStatus('')
 
     const nextErrors = {}
@@ -213,10 +320,58 @@ function ReportItemForm({ isFound = false }) {
       return
     }
 
-    const itemType = isFound ? 'found item' : 'lost item'
+    if (auth.status !== 'authenticated') {
+      setSubmitStatusType('error')
+      setSubmitStatus('Sign in to submit an item report.')
+      return
+    }
+
+    const formData = new FormData()
+    formData.append('reportType', isFound ? 'found' : 'lost')
+    formData.append('title', values.title.trim())
+    formData.append('category', values.category)
+    formData.append('description', values.description.trim())
+    formData.append('keywords', values.keywords)
+    formData.append('location', values.location)
+    formData.append('occurrenceDate', values[dateField])
+    formData.append('timeRange', values[isFound ? 'timeFound' : 'timeLost'])
+    formData.append('color', values.color)
+    formData.append('brand', values.brand)
+    formData.append('condition', isFound ? values.condition : '')
+    formData.append('uniqueIdentifier', isFound ? '' : values.uniqueId)
+    formData.append('contactPreference', isFound ? 'platform' : values.contactPreference)
+    if (relatedLostReportId) {
+      formData.append('relatedLostReportId', relatedLostReportId)
+    }
+    if (photo) {
+      formData.append('photo', photo.file, photo.file.name)
+    }
+
+    submissionLock.current = true
+    setIsSubmitting(true)
+    setSubmitStatusType('status')
     setSubmitStatus(
-      `This page is not connected to a report submission service. Your ${itemType} report has not been sent.`,
+      photo
+        ? 'Submitting your report and uploading the photo...'
+        : 'Submitting your report...',
     )
+    try {
+      const result = await createItemReport(formData)
+      setSubmittedItemId(
+        typeof result?.item?.id === 'string' ? result.item.id : null,
+      )
+      setSubmissionComplete(true)
+      setSubmitStatusType('success')
+      setSubmitStatus(
+        getReportSubmissionMessage(result?.item?.moderationStatus),
+      )
+    } catch (error) {
+      setSubmitStatusType('error')
+      setSubmitStatus(error?.message || 'Your report could not be submitted. Please try again.')
+    } finally {
+      submissionLock.current = false
+      setIsSubmitting(false)
+    }
   }
 
   const fieldProps = (name, errorId) => ({
@@ -232,14 +387,35 @@ function ReportItemForm({ isFound = false }) {
 
   const renderCategoryOptions = () => (
     <>
-      <option value="">Select category</option>
-      {categories.map((category) => (
-        <option value={category} key={category}>
-          {category}
+      <option value="">
+        {isLoadingCategories ? 'Loading categories...' : 'Select category'}
+      </option>
+      {categories.map(({ id, name }) => (
+        <option value={name} key={id}>
+          {name}
         </option>
       ))}
     </>
   )
+
+  const renderCategoryLoadStatus = () => {
+    if (categoryLoadError) {
+      return (
+        <p className="report-field-help" role="alert">
+          Categories could not be loaded.{' '}
+          <button type="button" onClick={reloadCategories}>Try again</button>
+        </p>
+      )
+    }
+    if (isLoadingCategories) {
+      return <p className="report-field-help" role="status">Loading available categories...</p>
+    }
+    return categories.length === 0 ? (
+      <p className="report-field-help" role="alert">
+        No active categories are available right now.
+      </p>
+    ) : null
+  }
 
   const renderLocationOptions = () => (
     <>
@@ -284,6 +460,7 @@ function ReportItemForm({ isFound = false }) {
         aria-describedby="report-photo-help report-photo-error"
         aria-invalid={photoError ? 'true' : undefined}
         ref={photoInputRef}
+        disabled={isSubmitting || isPhotoActionPending}
         onChange={handlePhotoChange}
       />
       <button
@@ -291,6 +468,7 @@ function ReportItemForm({ isFound = false }) {
         type="button"
         aria-controls="report-photo-input"
         ref={uploadButtonRef}
+        disabled={isSubmitting || isPhotoActionPending}
         onClick={() => photoInputRef.current?.click()}
       >
         <span className="report-upload-icon">
@@ -330,6 +508,7 @@ function ReportItemForm({ isFound = false }) {
               <button
                 className="report-photo-change"
                 type="button"
+                disabled={isSubmitting || isPhotoActionPending}
                 onClick={() => photoInputRef.current?.click()}
               >
                 Change photo
@@ -337,6 +516,7 @@ function ReportItemForm({ isFound = false }) {
               <button
                 className="report-photo-remove"
                 type="button"
+                disabled={isSubmitting || isPhotoActionPending}
                 onClick={handleRemovePhoto}
               >
                 Remove
@@ -345,11 +525,40 @@ function ReportItemForm({ isFound = false }) {
           </div>
         </div>
       )}
+      {submittedItemId && (
+        <div className="report-photo-management">
+          <p className="report-field-help">
+            You can update or remove this photo while the report is pending review.
+          </p>
+          <p
+            className="report-submit-status"
+            role={photoActionStatusType === 'error' ? 'alert' : 'status'}
+            aria-live={photoActionStatusType === 'error' ? 'assertive' : 'polite'}
+            hidden={!photoActionStatus}
+          >
+            {photoActionStatus}
+          </p>
+        </div>
+      )}
     </div>
   )
 
   const renderSubmitButton = () => (
-    <button className="report-submit-button" type="submit">
+    <button
+      className="report-submit-button"
+      type="submit"
+      disabled={
+        isSubmitting ||
+        isPhotoActionPending ||
+        submissionComplete ||
+        Boolean(submittedItemId) ||
+        isLoadingCategories ||
+        Boolean(categoryLoadError) ||
+        categories.length === 0 ||
+        auth.status !== 'authenticated'
+      }
+      aria-busy={isSubmitting}
+    >
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 24 24"
@@ -363,7 +572,9 @@ function ReportItemForm({ isFound = false }) {
         <path d="m22 2-7 20-4-9-9-4Z" />
         <path d="M22 2 11 13" />
       </svg>
-      SUBMIT {isFound ? 'FOUND' : 'LOST'} ITEM REPORT
+      {isSubmitting
+        ? 'SUBMITTING REPORT...'
+        : `SUBMIT ${isFound ? 'FOUND' : 'LOST'} ITEM REPORT`}
     </button>
   )
 
@@ -429,11 +640,13 @@ function ReportItemForm({ isFound = false }) {
                     id="item-category"
                     name="category"
                     required
+                    disabled={isLoadingCategories || Boolean(categoryLoadError) || categories.length === 0}
                     {...fieldProps('category', 'item-category-error')}
                   >
                     {renderCategoryOptions()}
                   </select>
                   <FieldError id="item-category-error">{errors.category}</FieldError>
+                  {renderCategoryLoadStatus()}
                 </div>
 
                 <div className="report-field report-field-full">
@@ -580,11 +793,13 @@ function ReportItemForm({ isFound = false }) {
                         id="item-category"
                         name="category"
                         required
+                        disabled={isLoadingCategories || Boolean(categoryLoadError) || categories.length === 0}
                         {...fieldProps('category', 'item-category-error')}
                       >
                         {renderCategoryOptions()}
                       </select>
                       <FieldError id="item-category-error">{errors.category}</FieldError>
+                      {renderCategoryLoadStatus()}
                     </div>
 
                     <div className="report-field report-field-full">
@@ -728,7 +943,20 @@ function ReportItemForm({ isFound = false }) {
             )}
 
             {isFound && renderPhotoField()}
-            <p className="report-submit-status" role="status" aria-live="polite" hidden={!submitStatus}>
+            {auth.status !== 'authenticated' && auth.status !== 'loading' && (
+              <p className="report-submit-status" role="note">
+                Sign in to submit a report.{' '}
+                <Link to="/login" state={{ from: location }}>
+                  Log in
+                </Link>
+              </p>
+            )}
+            <p
+              className={`report-submit-status is-${submitStatusType}`}
+              role={submitStatusType === 'error' ? 'alert' : 'status'}
+              aria-live={submitStatusType === 'error' ? 'assertive' : 'polite'}
+              hidden={!submitStatus}
+            >
               {submitStatus}
             </p>
             {renderSubmitButton()}

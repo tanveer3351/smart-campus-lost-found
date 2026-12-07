@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { DashboardBrand } from '../dashboard/DashboardSidebar.jsx'
+import DashboardAccountCard from '../dashboard/DashboardAccountCard.jsx'
 
 const navigationItems = [
   {
@@ -11,6 +12,16 @@ const navigationItems = [
         <rect x="13" y="3" width="8" height="5" rx="1.5" />
         <rect x="13" y="10" width="8" height="11" rx="1.5" />
         <rect x="3" y="13" width="8" height="8" rx="1.5" />
+      </>
+    ),
+  },
+  {
+    label: 'Claims',
+    to: '/admin-claims',
+    icon: (
+      <>
+        <path d="M8 7h12M8 12h12M8 17h8" />
+        <path d="M4 7h.01M4 12h.01M4 17h.01" />
       </>
     ),
   },
@@ -138,15 +149,7 @@ function AdminDashboardSidebar({ isOpen, onNavigate }) {
             <path d="M18 13v5H5V6h5" />
           </svg>
         </Link>
-        <section className="dashboard-user-card" aria-label="Admin workspace">
-          <span className="dashboard-user-avatar" aria-hidden="true">
-            A
-          </span>
-          <span className="dashboard-user-details">
-            <strong>Admin Workspace</strong>
-            <small>Prototype mode</small>
-          </span>
-        </section>
+        <DashboardAccountCard onNavigate={onNavigate} />
       </div>
     </aside>
   )

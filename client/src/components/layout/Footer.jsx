@@ -8,20 +8,20 @@ function Footer() {
           <div className="links-boxes" id="system-details">
             <div className="system-logo">
               <div className="logo-text">
-                <h2>
-                  SIBA<span id="uni">UNI</span>
-                </h2>
+                <span className="logo-institution">
+                  SIBAU <span id="uni">UNI</span>
+                </span>
               </div>
               <p>
-                Smart Campus Lost &amp; Found is a frontend preview with sample
-                listings. Reports, account services, and AI matching are not
-                connected yet.
+                Browse approved reports and submit items for review. Sign-in is
+                available. Automated matching and real-time messaging are not
+                active.
               </p>
             </div>
           </div>
 
           <div className="links-boxes" id="quick-links">
-            <h4>Quick Links</h4>
+            <h3>Quick Links</h3>
             <ul>
               <li>
                 <Link to="/">
@@ -47,7 +47,7 @@ function Footer() {
           </div>
 
           <div className="links-boxes" id="resources">
-            <h4>Resources</h4>
+            <h3>Resources</h3>
             <ul>
               <li>
                 <Link to="/#claim-item-faq">
@@ -56,12 +56,12 @@ function Footer() {
               </li>
               <li>
                 <Link to="/#reporting-guidelines">
-                  <span /> How to Claim an Item Report Guidelines
+                  <span /> Reporting Guidelines
                 </Link>
               </li>
               <li>
                 <Link to="/#ai-matching-faq">
-                  <span /> AI Matching System
+                  <span /> Automated Matching Status
                 </Link>
               </li>
               <li>
@@ -73,7 +73,7 @@ function Footer() {
           </div>
 
           <div className="contact-info">
-            <h4>Lost &amp; Found Office</h4>
+            <h3>Lost &amp; Found Office</h3>
             <div className="contact-item">
               <div className="contact-icon">
                 <svg
@@ -140,7 +140,7 @@ function Footer() {
               </div>
               <div className="contact-details">
                 <h4>info@iba-suk.edu.pk</h4>
-                <p>We respond within 24 hours</p>
+                <p>Contact us by email for assistance</p>
               </div>
             </div>
             <div className="contact-item">
@@ -176,8 +176,6 @@ function Footer() {
             Administration University. All rights reserved.
           </p>
           <div className="legal-links">
-            <span>Privacy Policy unavailable</span>
-            <span>Terms of Use unavailable</span>
             <a
               href="https://www.iba-suk.edu.pk/"
               className="institution-link"

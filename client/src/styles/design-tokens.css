@@ -1,0 +1,373 @@
+:root {
+  --sc-font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+  --sc-brand-navy: #1c2a59;
+  --sc-brand-teal: #0e8e9b;
+  --sc-brand-teal-dark: #087c87;
+  --sc-brand-gold: #f0a500;
+
+  --sc-page-background: #f4f6fa;
+  --sc-surface: #fff;
+  --sc-surface-muted: #f7f9fc;
+  --sc-text-primary: #263552;
+  --sc-text-secondary: #526174;
+  --sc-text-muted: #64748b;
+  --sc-border: #dfe5ec;
+
+  --sc-status-success-text: #17684d;
+  --sc-status-success-background: #e5f5ee;
+  --sc-status-success-border: #b8e3cf;
+  --sc-status-pending-text: #795500;
+  --sc-status-pending-background: #fff4d6;
+  --sc-status-pending-border: #f0d99c;
+  --sc-status-danger-text: #9d3932;
+  --sc-status-danger-background: #fff0ef;
+  --sc-status-danger-border: #f0cbc7;
+  --sc-status-info-text: #075985;
+  --sc-status-info-background: #edf6fc;
+  --sc-status-info-border: #c9dfef;
+
+  --sc-space-1: 0.25rem;
+  --sc-space-2: 0.5rem;
+  --sc-space-3: 0.75rem;
+  --sc-space-4: 1rem;
+  --sc-space-6: 1.5rem;
+  --sc-space-8: 2rem;
+
+  --sc-font-metadata: 0.75rem;
+  --sc-font-label: 0.875rem;
+  --sc-font-body: 1rem;
+  --sc-heading-sm: 1.25rem;
+  --sc-heading-md: 1.5rem;
+  --sc-heading-lg: 2rem;
+
+  --sc-radius-sm: 0.5rem;
+  --sc-radius-md: 0.75rem;
+  --sc-radius-lg: 1rem;
+  --sc-radius-pill: 999px;
+  --sc-control-height: 2.75rem;
+
+  --sc-shadow-card: 0 2px 8px rgba(28, 42, 89, 0.06);
+  --sc-shadow-raised: 0 8px 22px rgba(28, 42, 89, 0.1);
+  --sc-focus-ring: 0 0 0 3px rgba(14, 142, 155, 0.28);
+
+  --golden: var(--sc-brand-gold);
+  --darkblue: var(--sc-brand-navy);
+  --white: var(--sc-surface);
+  --gray: #d0d0d0;
+  --text-xs: var(--sc-font-label);
+  --text-sm: var(--sc-font-body);
+  --text-base: var(--sc-font-body);
+  --text-lg: var(--sc-heading-sm);
+  --text-xl: var(--sc-heading-md);
+  --heading-sm: clamp(1.25rem, 2.2vw, 1.75rem);
+  --heading-md: clamp(1.5rem, 3vw, 2rem);
+  --heading-lg: clamp(2rem, 4.5vw, 3rem);
+}
+
+body {
+  color: var(--sc-text-primary);
+  font-family: var(--sc-font-family);
+  font-size: var(--sc-font-body);
+}
+
+body :is(button, input, select, textarea) {
+  font-family: var(--sc-font-family);
+}
+
+body :is(input, select, textarea) {
+  border-radius: var(--sc-radius-sm);
+  font-size: max(var(--sc-font-label), 1em);
+}
+
+body :is(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid var(--sc-brand-teal);
+  outline-offset: 3px;
+}
+
+body label {
+  font-size: max(var(--sc-font-label), 1em);
+}
+
+body.auth-body {
+  font-family: var(--sc-font-family);
+}
+
+body.auth-body .register-page .form-group label,
+body.auth-body .auth-field-group label {
+  color: #e2e8f0;
+  font-size: var(--sc-font-label);
+}
+
+body.auth-body .auth-resend-button {
+  font-size: var(--sc-font-label);
+}
+
+body.auth-body .auth-field-error {
+  font-size: var(--sc-font-metadata);
+}
+
+body.auth-body .Login-page {
+  border-radius: var(--sc-radius-lg);
+}
+
+.report-form-page .report-field > label {
+  color: var(--sc-text-secondary);
+  font-size: var(--sc-font-label);
+}
+
+.report-form-page:not(.report-found-page) .report-field > label {
+  color: var(--sc-text-secondary);
+  font-size: var(--sc-font-label);
+}
+
+.report-form-page .report-page-heading p {
+  color: var(--sc-text-secondary);
+  font-size: var(--sc-font-label);
+}
+
+.report-form-page .smart-mode-copy > p,
+.report-form-page .smart-mode-copy > .smart-mode-note,
+.report-form-page .report-section-heading h2,
+.report-form-page .report-upload-help {
+  font-size: var(--sc-font-metadata);
+}
+
+.report-form-page:not(.report-found-page) .smart-mode-copy > p,
+.report-form-page:not(.report-found-page) .report-upload-help {
+  font-size: var(--sc-font-label);
+}
+
+.report-form-page .report-field input,
+.report-form-page .report-field select,
+.report-form-page .report-field textarea {
+  min-height: var(--sc-control-height);
+  border-color: var(--sc-border);
+  border-radius: var(--sc-radius-sm);
+  color: var(--sc-text-primary);
+  font-family: var(--sc-font-family);
+  font-size: var(--sc-font-label);
+}
+
+.report-form-page .report-field input::placeholder,
+.report-form-page .report-field textarea::placeholder {
+  color: var(--sc-text-muted);
+}
+
+.report-form-page .report-field-help {
+  color: var(--sc-text-muted);
+  font-size: var(--sc-font-metadata);
+}
+
+.report-form-page .report-field-error {
+  color: var(--sc-status-danger-text);
+  font-size: var(--sc-font-metadata);
+}
+
+.report-form-page .report-submit-status {
+  font-size: var(--sc-font-label);
+}
+
+.report-form-page .report-form-card,
+.report-form-page .smart-mode-panel {
+  border-radius: var(--sc-radius-lg);
+}
+
+.report-form-page .report-submit-button,
+.report-form-page .smart-mode-toggle {
+  min-height: var(--sc-control-height);
+  border-radius: var(--sc-radius-sm);
+  font-size: var(--sc-font-label);
+}
+
+.admin-dashboard-main .admin-stat-label,
+.admin-dashboard-main .admin-section-kicker,
+.admin-dashboard-main .admin-summary-status,
+.admin-dashboard-main .admin-panel-count,
+.admin-dashboard-main .admin-coming-soon,
+.admin-dashboard-main .admin-safe-badge,
+.admin-dashboard-main .admin-category-active-count,
+.admin-dashboard-main .admin-stat-card small {
+  font-size: var(--sc-font-metadata);
+}
+
+.dashboard-role-badge,
+.dashboard-verified,
+.dashboard-summary-card span,
+.dashboard-user-details small,
+.dashboard-public-link,
+.messages-page .messages-status-badge,
+.messages-page .messages-section-label,
+.messages-page .messages-history-count,
+.messages-page .messages-history-empty p,
+.messages-page .messages-request-item p,
+.messages-page .messages-form-status,
+.potential-matches-page .potential-status-badge {
+  font-size: var(--sc-font-metadata);
+}
+
+.messages-page .messages-local-banner p,
+.messages-page .messages-field-label,
+.settings-main label {
+  font-size: var(--sc-font-label);
+}
+
+.messages-page .messages-request-intro {
+  font-size: var(--sc-font-body);
+}
+
+.messages-page .messages-history-heading h2,
+.messages-page .messages-history-empty h3,
+.messages-page .messages-request-item h3,
+.messages-page .messages-form-heading h2 {
+  font-size: var(--sc-heading-sm);
+}
+
+body .dashboard-main small,
+body.admin-dashboard-page .admin-dashboard-main small {
+  font-size: var(--sc-font-metadata);
+}
+
+.messages-page .messages-field-label,
+.settings-main label {
+  color: var(--sc-text-secondary);
+}
+
+.messages-page #messages-request-form input,
+.messages-page #messages-request-form textarea,
+.messages-page #messages-request-form button,
+.settings-main input,
+.settings-main select,
+.settings-main button,
+.claims-main input,
+.claims-main select,
+.claims-main textarea,
+.claims-main button {
+  font-family: var(--sc-font-family);
+  font-size: var(--sc-font-label);
+}
+
+.messages-page #messages-request-form input,
+.messages-page #messages-request-form textarea,
+.settings-main input,
+.settings-main select,
+.claims-main input,
+.claims-main select,
+.claims-main textarea {
+  border-radius: var(--sc-radius-sm);
+}
+
+.messages-page #messages-request-form input,
+.messages-page #messages-request-form button,
+.settings-main button,
+.claims-main button {
+  min-height: var(--sc-control-height);
+}
+
+.admin-dashboard-main .admin-workflow-toolbar label,
+.admin-dashboard-main .admin-workflow-form label,
+.admin-dashboard-main .admin-category-form-field label {
+  color: var(--sc-text-secondary);
+  font-size: var(--sc-font-label);
+}
+
+.admin-dashboard-main .admin-workflow-toolbar input,
+.admin-dashboard-main .admin-workflow-toolbar select,
+.admin-dashboard-main .admin-workflow-form input,
+.admin-dashboard-main .admin-workflow-form select,
+.admin-dashboard-main .admin-workflow-form textarea,
+.admin-dashboard-main .admin-category-form-field input {
+  min-height: var(--sc-control-height);
+  border-color: var(--sc-border);
+  border-radius: var(--sc-radius-sm);
+  color: var(--sc-text-primary);
+  font-family: var(--sc-font-family);
+  font-size: var(--sc-font-label);
+}
+
+.admin-dashboard-main .admin-workflow-button,
+.admin-dashboard-main .admin-workflow-form button,
+.admin-dashboard-main .admin-category-actions button,
+.admin-dashboard-main .admin-add-category-button {
+  min-height: var(--sc-control-height);
+  border-radius: var(--sc-radius-sm);
+  font-family: var(--sc-font-family);
+  font-size: var(--sc-font-label);
+}
+
+.claims-status-pill,
+.admin-workflow-badge,
+.admin-activity-action-flag,
+.admin-activity-status-flag {
+  border-radius: var(--sc-radius-pill);
+  font-size: var(--sc-font-metadata);
+}
+
+.claims-status-pill.is-pending,
+.claims-status-pill.is-under-review,
+.claims-status-pill.is-needs-information,
+.admin-workflow-badge.is-pending,
+.admin-workflow-badge.is-in-review,
+.admin-workflow-badge.is-under-review,
+.admin-workflow-badge.is-needs-information {
+  border-color: var(--sc-status-pending-border);
+  background: var(--sc-status-pending-background);
+  color: var(--sc-status-pending-text);
+}
+
+.claims-status-pill.is-approved,
+.admin-workflow-badge.is-approved {
+  border-color: var(--sc-status-success-border);
+  background: var(--sc-status-success-background);
+  color: var(--sc-status-success-text);
+}
+
+.claims-status-pill.is-rejected,
+.admin-workflow-badge.is-rejected,
+.admin-workflow-badge.is-flagged {
+  border-color: var(--sc-status-danger-border);
+  background: var(--sc-status-danger-background);
+  color: var(--sc-status-danger-text);
+}
+
+.claims-card,
+.admin-workflow-card,
+.item-claim-panel {
+  border-radius: var(--sc-radius-lg);
+  box-shadow: var(--sc-shadow-card);
+}
+
+.admin-dashboard-main .admin-panel-description,
+.admin-dashboard-main .admin-workflow-detail,
+.admin-dashboard-main .admin-workflow-card p,
+.claims-main .claim-review-note,
+.claims-main .claim-recovery-note {
+  font-size: var(--sc-font-body);
+}
+
+.settings-main .settings-profile-card,
+.messages-page .messages-conversations,
+.messages-page .messages-request-panel {
+  border-radius: var(--sc-radius-lg);
+  box-shadow: var(--sc-shadow-card);
+}
+
+.admin-dashboard-main :focus-visible,
+.settings-main :focus-visible,
+.messages-main :focus-visible,
+.claims-main :focus-visible {
+  outline: 3px solid var(--sc-brand-teal);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

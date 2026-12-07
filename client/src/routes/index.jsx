@@ -16,16 +16,25 @@ import LoginPage from '../pages/auth/LoginPage.jsx'
 import RegisterPage from '../pages/auth/RegisterPage.jsx'
 import MyClaimsPage from '../pages/user/MyClaimsPage.jsx'
 import { MyFoundItemsPage, MyLostItemsPage } from '../pages/user/MyReportedItemsPage.jsx'
-import ValuableItemsPage from '../pages/user/ValuableItemsPage.jsx'
+import MyReportDetailsPage from '../pages/user/MyReportDetailsPage.jsx'
 import PotentialMatchesPage from '../pages/user/PotentialMatchesPage.jsx'
 import MessagesPage from '../pages/user/MessagesPage.jsx'
 import SettingsPage from '../pages/user/SettingsPage.jsx'
 import AdminDashboardLayout from '../components/admin/AdminDashboardLayout.jsx'
 import AdminDashboardPage from '../pages/admin/AdminDashboardPage.jsx'
+import AdminClaimsPage from '../pages/admin/AdminClaimsPage.jsx'
 import AdminReportsPage from '../pages/admin/AdminReportsPage.jsx'
 import AdminFlaggedReportsPage from '../pages/admin/AdminFlaggedReportsPage.jsx'
 import AdminCategoriesPage from '../pages/admin/AdminCategoriesPage.jsx'
 import AdminActivityLogPage from '../pages/admin/AdminActivityLogPage.jsx'
+import EmailConfirmationPage from '../pages/auth/EmailConfirmationPage.jsx'
+import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage.jsx'
+import ResetPasswordPage from '../pages/auth/ResetPasswordPage.jsx'
+import {
+  RedirectAuthenticatedUser,
+  RequireAdministrator,
+  RequireAuthenticatedUser,
+} from './routeGuards.jsx'
 
 const publicPages = [
   { index: true, title: 'Home', element: <HomePage /> },
@@ -67,8 +76,15 @@ const standalonePages = [
   { path: 'register', title: 'Create Account', element: <RegisterPage /> },
 ]
 
+const recoveryPages = [
+  { path: 'email-confirmation', element: <EmailConfirmationPage /> },
+  { path: 'forgot-password', element: <ForgotPasswordPage /> },
+  { path: 'reset-password', element: <ResetPasswordPage /> },
+]
+
 const adminPages = [
   { path: 'admin-dashboard', element: <AdminDashboardPage /> },
+  { path: 'admin-claims', element: <AdminClaimsPage /> },
   { path: 'admin-reports', element: <AdminReportsPage /> },
   { path: 'admin-flagged-reports', element: <AdminFlaggedReportsPage /> },
   { path: 'admin-categories', element: <AdminCategoriesPage /> },
@@ -84,50 +100,78 @@ const dashboardPages = [
   { path: 'my-claims', title: 'My Claims', element: <MyClaimsPage /> },
   { path: 'my-lost-items', title: 'My Lost Items', element: <MyLostItemsPage /> },
   { path: 'my-found-items', title: 'My Found Items', element: <MyFoundItemsPage /> },
-  { path: 'valuable-items', title: 'Valuable Items', element: <ValuableItemsPage /> },
+  { path: 'my-reports/:itemId', title: 'My Report Details', element: <MyReportDetailsPage /> },
   { path: 'potential-matches', title: 'Potential Matches', element: <PotentialMatchesPage /> },
   { path: 'messages', title: 'Messages', element: <MessagesPage /> },
-  { path: 'settings', title: 'Profile Settings', element: <SettingsPage /> },
+  { path: 'settings', title: 'Profile', element: <SettingsPage /> },
 ]
 
 const router = createBrowserRouter([
   {
     path: '/',
     element: <PublicLayout />,
-    children: publicPages.map(({ index, path, title, element }) => ({
-      ...(index ? { index: true } : { path }),
+    children: [
+      ...publicPages
+        .filter(({ path }) => path !== 'report-item' && path !== 'report-found-item')
+        .map(({ index, path, title, element }) => ({
+          ...(index ? { index: true } : { path }),
+          element: element || <PlaceholderPage title={title} />,
+        })),
+      {
+        element: <RequireAuthenticatedUser />,
+        children: [
+          { path: 'report-item', element: <ReportLostItemPage /> },
+          { path: 'report-found-item', element: <ReportFoundItemPage /> },
+        ],
+      },
+    ],
+  },
+  {
+    element: <RequireAuthenticatedUser />,
+    children: [
+      {
+        element: <DashboardLayout />,
+        children: dashboardPages.map(({ path, title, element }) => ({
+          path,
+          element:
+            element ||
+            (
+              <main className="dashboard-main">
+                <PlaceholderPage title={title} />
+              </main>
+            ),
+        })),
+      },
+    ],
+  },
+  {
+    element: <RequireAdministrator />,
+    children: [
+      {
+        element: <AdminDashboardLayout />,
+        children: adminPages.map(({ path, title, element }) => ({
+          path,
+          element:
+            element ||
+            (
+              <main className="admin-dashboard-main">
+                <PlaceholderPage title={title} />
+              </main>
+            ),
+        })),
+      },
+    ],
+  },
+  {
+    element: <RedirectAuthenticatedUser />,
+    children: standalonePages.map(({ path, title, element }) => ({
+      path: `/${path}`,
       element: element || <PlaceholderPage title={title} />,
     })),
   },
-  {
-    element: <DashboardLayout />,
-    children: dashboardPages.map(({ path, title, element }) => ({
-      path,
-      element:
-        element ||
-        (
-          <main className="dashboard-main">
-            <PlaceholderPage title={title} />
-          </main>
-        ),
-    })),
-  },
-  {
-    element: <AdminDashboardLayout />,
-    children: adminPages.map(({ path, title, element }) => ({
-      path,
-      element:
-        element ||
-        (
-          <main className="admin-dashboard-main">
-            <PlaceholderPage title={title} />
-          </main>
-        ),
-    })),
-  },
-  ...standalonePages.map(({ path, title, element }) => ({
+  ...recoveryPages.map(({ path, element }) => ({
     path: `/${path}`,
-    element: element || <PlaceholderPage title={title} />,
+    element,
   })),
   {
     path: '*',

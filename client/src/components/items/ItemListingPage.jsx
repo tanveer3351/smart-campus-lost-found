@@ -1,7 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Reveal from '../common/Reveal.jsx'
 import ItemCard from './ItemCard.jsx'
+import ItemIconDefinitions from './ItemIconDefinitions.jsx'
+import { toItemViewModel } from './itemPresentation.js'
+import useCategories from '../../hooks/useCategories.js'
+import { listItems } from '../../services/api/itemsService.js'
 import '../../styles/item-pages.css'
 
 const ITEMS_PER_PAGE = 12
@@ -13,55 +17,6 @@ function normalizeSearchText(value) {
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
     .replace(/\s+/g, ' ')
-}
-
-function ItemIconDefinitions() {
-  return (
-    <svg
-      className="lost-items-icon-definitions"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <symbol id="lost-icon-location" viewBox="0 0 24 24">
-        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-        <circle cx="12" cy="10" r="2.5" />
-      </symbol>
-      <symbol id="lost-icon-calendar" viewBox="0 0 24 24">
-        <rect x="3" y="4" width="18" height="17" rx="2" />
-        <path d="M16 2v4M8 2v4M3 10h18" />
-      </symbol>
-      <symbol id="lost-icon-category" viewBox="0 0 24 24">
-        <path d="M20.59 13.41 13.4 20.6a2 2 0 0 1-2.82 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z" />
-        <path d="M7 7h.01" />
-      </symbol>
-      <symbol id="lost-icon-views" viewBox="0 0 24 24">
-        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
-        <circle cx="12" cy="12" r="3" />
-      </symbol>
-      <symbol id="lost-icon-arrow" viewBox="0 0 24 24">
-        <path d="M7 17 17 7M7 7h10v10" />
-      </symbol>
-      <symbol id="lost-icon-left" viewBox="0 0 24 24">
-        <path d="m15 18-6-6 6-6" />
-      </symbol>
-      <symbol id="lost-icon-right" viewBox="0 0 24 24">
-        <path d="m9 18 6-6-6-6" />
-      </symbol>
-      <symbol id="lost-icon-help" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="10" />
-        <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
-        <path d="M12 17h.01" />
-      </symbol>
-      <symbol id="lost-icon-browse" viewBox="0 0 24 24">
-        <path d="M5 12h14M12 5l7 7-7 7" />
-      </symbol>
-      <symbol id="found-icon-lock" viewBox="0 0 24 24">
-        <rect x="4" y="10" width="16" height="11" rx="2" />
-        <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
-      </symbol>
-    </svg>
-  )
 }
 
 function LostItemsHelp() {
@@ -82,9 +37,8 @@ function LostItemsHelp() {
         Found something that&apos;s yours?
       </h2>
       <p>
-        Browse the sample found-item listings. Claim submission and admin review
-        are not connected in this preview; contact the campus office directly
-        for help.
+        Browse approved found-item reports. Sign in on an item page to submit a
+        claim for review.
       </p>
       <Link to="/found-items">
         Browse Found Items
@@ -122,8 +76,8 @@ function FoundItemsHelp() {
         Lost something recently?
       </h2>
       <p>
-        Browse the sample lost-item listings. Automated matching is not
-        available in this frontend preview.
+        Browse approved lost-item reports. Automated matching is not available
+        yet.
       </p>
       <Link to="/lost-items">
         Browse Lost Items
@@ -143,7 +97,7 @@ function FoundItemsHelp() {
   )
 }
 
-function ItemListingPage({ items, kind, categories }) {
+function ItemListingPage({ kind }) {
   const isFound = kind === 'found'
   const title = isFound ? 'Found Items Directory' : 'Lost Items Directory'
   const pageRootRef = useRef(null)
@@ -153,51 +107,93 @@ function ItemListingPage({ items, kind, categories }) {
   const [category, setCategory] = useState('')
   const [location, setLocation] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
-  const filteredItems = useMemo(() => {
-    const keywordTerms = normalizeSearchText(keyword).split(' ').filter(Boolean)
-    const categoryValue = normalizeSearchText(category)
-    const locationTerms = normalizeSearchText(location).split(' ').filter(Boolean)
+  const [items, setItems] = useState([])
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: ITEMS_PER_PAGE,
+    total: 0,
+    totalPages: 0,
+  })
+  const [loadState, setLoadState] = useState(null)
+  const [reloadVersion, setReloadVersion] = useState(0)
+  const {
+    categories,
+    error: categoryLoadError,
+    isLoading: isLoadingCategories,
+    refetch: reloadCategories,
+  } = useCategories()
+  const requestKey = JSON.stringify([
+    kind,
+    currentPage,
+    keyword,
+    category,
+    location,
+    reloadVersion,
+  ])
+  const isLoading = loadState?.key !== requestKey
+  const loadError =
+    loadState?.key === requestKey ? loadState.error : ''
+  const pageCount = Math.max(1, pagination.totalPages)
 
-    return items.filter((item) => {
-      const itemLocation = normalizeSearchText(item.location)
-      const searchableText = normalizeSearchText(
-        [
-          item.title,
-          item.description,
-          itemLocation,
-          item.date,
-          item.category,
-          item.status,
-        ].join(' '),
-      )
-      const matchesKeyword = keywordTerms.every((term) => {
-        const alias = SEARCH_ALIASES.get(term)
-        return (
-          searchableText.includes(term) ||
-          Boolean(alias && searchableText.includes(alias))
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
+    const safeKeyword = normalizeSearchText(keyword)
+      .replace(/[^a-z0-9 -]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .split(' ')
+      .map((term) => SEARCH_ALIASES.get(term) ?? term)
+      .join(' ')
+    const safeLocation = location
+      .replace(/[^A-Za-z0-9\s,.'#/-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+
+    listItems(
+      {
+        type: kind,
+        page: currentPage,
+        limit: ITEMS_PER_PAGE,
+        keyword: safeKeyword || undefined,
+        category: category || undefined,
+        location: safeLocation || undefined,
+      },
+      { signal: controller.signal },
+    )
+      .then((result) => {
+        if (!active) {
+          return
+        }
+        setItems(
+          Array.isArray(result?.items)
+            ? result.items.map((item, index) => toItemViewModel(item, index))
+            : [],
         )
+        setPagination(result?.pagination ?? {
+          page: currentPage,
+          limit: ITEMS_PER_PAGE,
+          total: 0,
+          totalPages: 0,
+        })
+        setLoadState({ key: requestKey, error: '' })
       })
-      const matchesCategory =
-        !categoryValue || normalizeSearchText(item.category) === categoryValue
-      const matchesLocation = locationTerms.every((term) =>
-        itemLocation.includes(term),
-      )
+      .catch((error) => {
+        if (!active || error?.code === 'REQUEST_ABORTED') {
+          return
+        }
+        setItems([])
+        setLoadState({
+          key: requestKey,
+          error: error?.message || 'Item reports could not be loaded.',
+        })
+      })
 
-      return matchesKeyword && matchesCategory && matchesLocation
-    })
-  }, [category, items, keyword, location])
-  const pageCount = Math.max(
-    1,
-    Math.ceil(filteredItems.length / ITEMS_PER_PAGE),
-  )
-  const pageItems = useMemo(
-    () =>
-      filteredItems.slice(
-        (currentPage - 1) * ITEMS_PER_PAGE,
-        currentPage * ITEMS_PER_PAGE,
-      ),
-    [currentPage, filteredItems],
-  )
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [category, currentPage, kind, keyword, location, reloadVersion, requestKey])
 
   useEffect(() => {
     document.title = `${title} | Smart Campus Lost & Found`
@@ -313,8 +309,8 @@ function ItemListingPage({ items, kind, categories }) {
                 </h1>
                 <p className="lost-items-description">
                   {isFound
-                    ? 'Browse sample found-item listings. Claims are not processed in this frontend preview.'
-                    : 'Explore sample listings for items reported missing. Reports are not connected in this frontend preview.'}
+                    ? 'Browse approved reports of items waiting to be returned to their owners.'
+                    : 'Explore approved reports for items reported missing.'}
                 </p>
               </div>
               <Link
@@ -411,15 +407,22 @@ function ItemListingPage({ items, kind, categories }) {
                 name="category"
                 value={category}
                 onChange={updateFilter(setCategory)}
+                disabled={isLoadingCategories || Boolean(categoryLoadError)}
               >
                 <option value="">All Categories</option>
-                {categories.map((option) => (
-                  <option value={option} key={option}>
-                    {option}
+                {categories.map(({ id, name }) => (
+                  <option value={name} key={id}>
+                    {name}
                   </option>
                 ))}
               </select>
             </label>
+            {categoryLoadError && (
+              <p className="lost-items-category-error" role="alert">
+                Categories could not be loaded.{' '}
+                <button type="button" onClick={reloadCategories}>Try again</button>
+              </p>
+            )}
             <label className="lost-items-location-field">
               <span className="lost-items-visually-hidden">
                 Filter by location
@@ -447,30 +450,40 @@ function ItemListingPage({ items, kind, categories }) {
             </label>
           </Reveal>
 
-          <p className="lost-items-preview-note" role="note">
-            Sample listings are shown for preview only. Reports are not submitted
-            or synchronized in this frontend.
-          </p>
-
           <section
             className="lost-items-directory"
             aria-label={`${isFound ? 'Found' : 'Lost'} items`}
           >
             <ItemIconDefinitions />
             <div className="recent-lost-boxes lost-items-grid" ref={gridRef}>
-              {pageItems.map((item) => {
+              {items.map((item) => {
                 return (
                   <ItemCard item={item} kind={kind} key={item.id} />
                 )
               })}
             </div>
+            <p className="lost-items-empty-state" role="status" hidden={!isLoading}>
+              Loading approved {isFound ? 'found' : 'lost'} item reports...
+            </p>
+            {loadError && (
+              <div className="lost-items-load-error" role="alert">
+                <p>{loadError}</p>
+                <button
+                  type="button"
+                  onClick={() => setReloadVersion((version) => version + 1)}
+                >
+                  Try again
+                </button>
+              </div>
+            )}
             <Reveal
               as="p"
               className="lost-items-empty-state"
               role="status"
-              hidden={filteredItems.length > 0}
+              hidden={isLoading || Boolean(loadError) || items.length > 0}
             >
-              No {isFound ? 'found' : 'lost'} items match your filters.
+              No approved {isFound ? 'found' : 'lost'} item reports match your
+              filters.
             </Reveal>
 
             {pageCount > 1 && (
@@ -483,7 +496,7 @@ function ItemListingPage({ items, kind, categories }) {
                   className="lost-items-previous-page"
                   type="button"
                   aria-label="Previous page"
-                  disabled={currentPage === 1}
+                  disabled={isLoading || currentPage === 1}
                   onClick={() => navigatePage(currentPage - 1)}
                 >
                   <svg
@@ -505,7 +518,7 @@ function ItemListingPage({ items, kind, categories }) {
                   className="lost-items-next-page"
                   type="button"
                   aria-label="Next page"
-                  disabled={currentPage === pageCount}
+                  disabled={isLoading || currentPage === pageCount}
                   onClick={() => navigatePage(currentPage + 1)}
                 >
                   <svg

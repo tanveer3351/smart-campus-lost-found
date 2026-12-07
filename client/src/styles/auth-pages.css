@@ -13,8 +13,14 @@ body.auth-body > #root {
 
 .auth-body .password-toggle {
   position: absolute;
-  right: 15px;
-  width: auto;
+  right: 4px;
+  display: inline-flex;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
   margin: 0;
   padding: 0;
   border: 0;
@@ -25,6 +31,11 @@ body.auth-body > #root {
   font-weight: normal;
   line-height: 1;
   box-shadow: none;
+  touch-action: manipulation;
+}
+
+.auth-body .input-group-password input {
+  padding-right: 3.5rem;
 }
 
 .auth-body .password-toggle:hover {
@@ -37,8 +48,14 @@ body.auth-body > #root {
 }
 
 .auth-body .password-toggle:focus-visible {
-  outline: 2px solid #FFB703;
+  outline: 3px solid #FFB703;
   outline-offset: 3px;
+}
+
+.auth-body input:focus-visible,
+.auth-body select:focus-visible {
+  outline: 3px solid #FFB703;
+  outline-offset: 2px;
 }
 
 .auth-body .auth-form-status {
@@ -46,6 +63,55 @@ body.auth-body > #root {
   color: #e2e8f0;
   font-size: 14px;
   line-height: 1.45;
+}
+
+.auth-body .auth-form-error,
+.auth-body .auth-field-error {
+  color: #fecaca;
+}
+
+.auth-body .auth-form-success {
+  color: #bbf7d0;
+}
+
+.auth-body .auth-field-group {
+  margin-bottom: 14px;
+}
+
+.auth-body .auth-field-error {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.auth-body .auth-resend-group {
+  margin-top: 8px;
+}
+
+.auth-body .auth-resend-button {
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 183, 3, 0.55);
+  border-radius: 8px;
+  background: transparent;
+  color: #ffcf5c;
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.auth-body .auth-resend-button:hover:not(:disabled) {
+  background: rgba(255, 183, 3, 0.12);
+}
+
+.auth-body .auth-resend-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.auth-body .auth-resend-group .auth-form-status {
+  margin-top: 8px;
 }
 
 @media (max-width: 400px) {

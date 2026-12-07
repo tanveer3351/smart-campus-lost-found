@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
+import DashboardAccountCard from './DashboardAccountCard.jsx'
 
 const navigationItems = [
   {
@@ -42,11 +43,6 @@ const navigationItems = [
     ),
   },
   {
-    label: 'Valuable Items',
-    to: '/valuable-items',
-    icon: <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />,
-  },
-  {
     label: 'Potential Matches',
     to: '/potential-matches',
     icon: (
@@ -54,7 +50,7 @@ const navigationItems = [
     ),
   },
   {
-    label: 'Messages',
+    label: 'Support notes',
     to: '/messages',
     icon: (
       <>
@@ -64,15 +60,12 @@ const navigationItems = [
     ),
   },
   {
-    label: 'Settings',
+    label: 'Profile',
     to: '/settings',
     icon: (
       <>
-        <circle cx="12" cy="12" r="3" />
-        <path
-          d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1-.1 1.8Z"
-          transform="translate(-1 -1) scale(.96)"
-        />
+        <circle cx="12" cy="8" r="3.5" />
+        <path d="M5 20a7 7 0 0 1 14 0" />
       </>
     ),
   },
@@ -96,7 +89,7 @@ export function DashboardBrand({ className, onNavigate }) {
         </svg>
       </span>
       <span className="dashboard-brand-copy">
-        <strong>Smart Campus</strong>
+        <strong>SIBAU UNI</strong>
         <small>LOST &amp; FOUND</small>
       </span>
     </Link>
@@ -169,30 +162,7 @@ function DashboardSidebar({ isOpen, onNavigate }) {
           </svg>
         </Link>
 
-        <section className="dashboard-user-card" aria-label="Account status">
-          <span className="dashboard-user-avatar" aria-hidden="true">
-            P
-          </span>
-          <span className="dashboard-user-details">
-            <strong>Preview User</strong>
-            <small>Not signed in</small>
-          </span>
-          <button className="dashboard-sign-out" type="button" disabled>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M10 17l5-5-5-5M15 12H3" />
-              <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
-            </svg>
-            <span>Sign Out</span>
-          </button>
-        </section>
+        <DashboardAccountCard onNavigate={onNavigate} />
       </div>
     </aside>
   )

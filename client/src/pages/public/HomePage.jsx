@@ -1,19 +1,108 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Reveal from '../../components/common/Reveal.jsx'
+import ItemCard from '../../components/items/ItemCard.jsx'
+import ItemIconDefinitions from '../../components/items/ItemIconDefinitions.jsx'
+import { toItemViewModel } from '../../components/items/itemPresentation.js'
+import { listItems } from '../../services/api/itemsService.js'
+import { getActiveUserCount } from '../../services/api/publicStatsService.js'
+import { fetchRecentReport } from '../../utils/recentReports.js'
 import '../../styles/home-page.css'
 
 function HomePage() {
   const navigate = useNavigate()
   const workingBoxesRef = useRef(null)
+  const [activeUserCount, setActiveUserCount] = useState(null)
+  const [activeUserCountError, setActiveUserCountError] = useState(false)
+  const [recentReports, setRecentReports] = useState({
+    lost: { items: [], error: null },
+    found: { items: [], error: null },
+  })
+  const [recentReportsLoading, setRecentReportsLoading] = useState({
+    lost: true,
+    found: true,
+  })
+  const [recentReportsReload, setRecentReportsReload] = useState(0)
   const handleLostReport = () => navigate('/report-item')
+  const retryRecentReports = () => {
+    setRecentReportsLoading({ lost: true, found: true })
+    setRecentReports((current) => ({
+      lost: { ...current.lost, error: null },
+      found: { ...current.found, error: null },
+    }))
+    setRecentReportsReload((version) => version + 1)
+  }
 
   useEffect(() => {
     const previousTitle = document.title
     document.title = 'Smart Campus Lost & Found'
     return () => { document.title = previousTitle }
+  }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
+
+    for (const type of ['lost', 'found']) {
+      void fetchRecentReport(listItems, type, {
+        signal: controller.signal,
+      }).then((result) => {
+        if (active) {
+          setRecentReports((current) => ({ ...current, [type]: result }))
+          setRecentReportsLoading((current) => ({
+            ...current,
+            [type]: false,
+          }))
+        }
+      })
+    }
+
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [recentReportsReload])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
+    let pending = false
+    const refreshActiveUserCount = async () => {
+      if (pending || document.visibilityState === 'hidden') return
+      pending = true
+      try {
+        const result = await getActiveUserCount({ signal: controller.signal })
+        if (!Number.isSafeInteger(result?.count) || result.count < 0) {
+          throw new Error('The active user count response is invalid.')
+        }
+        if (active) {
+          setActiveUserCount(result.count)
+          setActiveUserCountError(false)
+        }
+      } catch {
+        if (active && !controller.signal.aborted) {
+          setActiveUserCount(null)
+          setActiveUserCountError(true)
+        }
+      } finally {
+        pending = false
+      }
+    }
+
+    void refreshActiveUserCount()
+    const interval = window.setInterval(refreshActiveUserCount, 30000)
+    window.addEventListener('focus', refreshActiveUserCount)
+    document.addEventListener('visibilitychange', refreshActiveUserCount)
+
+    return () => {
+      active = false
+      controller.abort()
+      window.clearInterval(interval)
+      window.removeEventListener('focus', refreshActiveUserCount)
+      document.removeEventListener('visibilitychange', refreshActiveUserCount)
+    }
   }, [])
 
   useEffect(() => {
@@ -83,6 +172,7 @@ function HomePage() {
 
   return (
       <div className="main home-page">
+        <ItemIconDefinitions />
         {"\r\n        "}
         <section className="hero-section">
           {"\r\n            "}
@@ -105,7 +195,7 @@ function HomePage() {
               <div id="para">
                 {"\r\n                        "}
                 <p>
-                  {"\r\n                            Browse sample lost and found listings and search them manually. Reports, account access, messaging, and automated matching are not connected in this frontend preview.\r\n                        "}
+                  {"\r\n                            Browse approved lost and found reports, search them manually, and submit reports for review. Sign in to claim found items; automated matching and real-time messaging are not available yet.\r\n                        "}
                 </p>
                 {"\r\n                    "}
               </div>
@@ -152,7 +242,7 @@ function HomePage() {
               {"\r\n                    "}
               <p>
                 {"\r\n                        "}
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00c96b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   {"\r\n                "}
                   <circle cx="12" cy="12" r="10">
 
@@ -168,7 +258,7 @@ function HomePage() {
               {"\r\n                    "}
               <p>
                 {"\r\n                        "}
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00c96b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   {"\r\n                "}
                   <circle cx="12" cy="12" r="10">
 
@@ -179,7 +269,7 @@ function HomePage() {
                   </path>
                   {"\r\n              "}
                 </svg>
-                {" Manual search of sample listings\r\n                    "}
+                {" Manual search of approved reports\r\n                    "}
               </p>
               {"\r\n                    "}
               <p>
@@ -195,7 +285,7 @@ function HomePage() {
                   </path>
                   {"\r\n              "}
                 </svg>
-                {" Account verification is not connected\r\n                    "}
+                {" Email verification protects your account\r\n                    "}
               </p>
               {"\r\n                "}
             </div>
@@ -222,17 +312,17 @@ function HomePage() {
                 {"\r\n            "}
               </svg>
               {"\r\n                    "}
-              <h1>Sample</h1>
+              <strong>Approved</strong>
               {"\r\n                    "}
               <p>
-                {"SAMPLE LISTINGS"}
+                {"PUBLIC REPORTS"}
               </p>
               {"\r\n                "}
             </div>
             {"\r\n                "}
             <div className="boxes" style={{ "--i": "2" }} id="box2">
               {"\r\n                    "}
-              <svg className="custom-icon" xmlns="http://w3.org" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="custom-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 {"\r\n              "}
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2">
 
@@ -252,50 +342,51 @@ function HomePage() {
                 {"\r\n            "}
               </svg>
               {"\r\n                    "}
-              <h1>Manual</h1>
+              <strong aria-live="polite">
+                {activeUserCountError
+                  ? 'Unavailable'
+                  : activeUserCount === null
+                    ? 'Loading…'
+                    : activeUserCount.toLocaleString()}
+              </strong>
               {"\r\n                    "}
               <p>
-                {"SEARCH AVAILABLE"}
+                {"ACTIVE USERS"}
               </p>
               {"\r\n                "}
             </div>
             {"\r\n                "}
             <div className="boxes" style={{ "--i": "3" }} id="box3">
               {"\r\n                    "}
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F0A500" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 {"\r\n              "}
-                <circle cx="12" cy="12" r="10">
-
-                </circle>
+                <circle cx="11" cy="11" r="7" />
                 {"\r\n              "}
-                <path d="m9 12 2 2 4-4">
-
-                </path>
+                <path d="m20 20-4-4" />
                 {"\r\n            "}
               </svg>
               {"\r\n\r\n                    "}
-              <h1>Not live</h1>
+              <strong>Manual</strong>
               {"\r\n                            "}
               <p>
-                {"AI MATCHING"}
+                {"ITEM SEARCH"}
               </p>
               {"\r\n                "}
             </div>
             {"\r\n                "}
             <div className="boxes" style={{ "--i": "4" }} id="box4">
               {"\r\n                    "}
-              <svg className="custom-icon shield-icon" xmlns="http://w3.org" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="custom-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 {"\r\n              "}
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z">
-
-                </path>
+                <path d="m12 3 1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6L12 3Z" />
+                <path d="m19 14 .7 2.3L22 17l-2.3.7L19 20l-.7-2.3L16 17l2.3-.7L19 14Z" />
                 {"\r\n            "}
               </svg>
               {"\r\n                    "}
-              <h1>Not connected</h1>
+              <strong>Not active</strong>
               {"\r\n                    "}
               <p>
-                {"ACCOUNT SERVICES"}
+                {"AUTOMATED MATCHING"}
               </p>
               {"\r\n                "}
             </div>
@@ -314,15 +405,15 @@ function HomePage() {
                 {"GETTING STARTED"}
               </p>
               {"\r\n                    "}
-              <h1 id="howitwoks">
+              <h2 id="howitwoks">
                 {"How Does It "}
                 <span id="work">
                   {"Work?"}
                 </span>
-              </h1>
+              </h2>
               {"\r\n                    "}
               <p id="steps-text">
-                {"\r\n                        Explore the frontend preview and see what is available today\r\n                    "}
+                {"\r\n                        Search approved reports and submit an item for review\r\n                    "}
               </p>
               {"\r\n                "}
             </Reveal>
@@ -331,9 +422,9 @@ function HomePage() {
               {"\r\n                    "}
               <div className="working-boxes" id="box1">
                 {"\r\n                        "}
-                <h1>
+                <span className="working-step-number" aria-hidden="true">
                   {"01"}
-                </h1>
+                </span>
                 {"\r\n                        "}
                 <svg xmlns="http://w3.org" viewBox="0 0 48 48" width="48" height="48" fill="none">
                   {"\r\n                "}
@@ -370,16 +461,16 @@ function HomePage() {
                 </h3>
                 {"\r\n                        "}
                 <p>
-                  {"\r\n                            Complete the form preview with item details. Reports are not saved or sent.\r\n                        "}
+                  {"\r\n                            Submit a lost or found item report with its details and photo for review.\r\n                        "}
                 </p>
                 {"\r\n                    "}
               </div>
               {"\r\n                    "}
               <div className="working-boxes" id="box2">
                 {"\r\n                        "}
-                <h1>
+                <span className="working-step-number" aria-hidden="true">
                   {"02"}
-                </h1>
+                </span>
                 {"\r\n                        "}
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
                   {"\r\n                "}
@@ -440,16 +531,16 @@ function HomePage() {
                 </h3>
                 {"\r\n                        "}
                 <p>
-                  {"\r\n                            Search the sample lost and found listings by keyword, category, or location.\r\n                        "}
+                  {"\r\n                            Search approved lost and found reports by keyword, category, or location.\r\n                        "}
                 </p>
                 {"\r\n                    "}
               </div>
               {"\r\n                    "}
               <div className="working-boxes" id="box3">
                 {"\r\n                        "}
-                <h1>
+                <span className="working-step-number" aria-hidden="true">
                   {"03"}
-                </h1>
+                </span>
                 {"\r\n                        "}
                 <svg xmlns="http://w3.org" viewBox="0 0 48 48" width="48" height="48" fill="none">
                   {"\r\n                "}
@@ -474,16 +565,16 @@ function HomePage() {
                 </h3>
                 {"\r\n                        "}
                 <p>
-                  {"\r\n                            Claim submission and ownership review are not available in this frontend preview.\r\n                        "}
+                  {"\r\n                            Sign in to submit a claim with identifying details. An administrator reviews each claim.\r\n                        "}
                 </p>
                 {"\r\n                    "}
               </div>
               {"\r\n                    "}
               <div className="working-boxes" id="box4">
                 {"\r\n                        "}
-                <h1>
+                <span className="working-step-number" aria-hidden="true">
                   {"04"}
-                </h1>
+                </span>
                 {"\r\n                        "}
                 <svg xmlns="http://w3.org" viewBox="0 0 48 48" width="48" height="48" fill="none">
                   {"\r\n                "}
@@ -533,13 +624,13 @@ function HomePage() {
                 {"PLATFORM FEATURES"}
               </p>
               {"\r\n                    "}
-              <h1 id="whychoose">
+              <h2 id="whychoose">
                 {"\r\n                        Why Choose "}
                 <span id="smartcampus">
                   {"Smart Campus?"}
                 </span>
                 {"\r\n                    "}
-              </h1>
+              </h2>
               {"\r\n                "}
             </Reveal>
             {"\r\n\r\n                "}
@@ -606,7 +697,7 @@ function HomePage() {
                 </h3>
                 {"\r\n                        "}
                 <p>
-                  {"\r\n                            Search the sample listings using their descriptions, categories, and locations.\r\n                        "}
+                  {"\r\n                            Search approved reports using their descriptions, categories, and locations.\r\n                        "}
                 </p>
                 {"\r\n                    "}
               </Reveal>
@@ -632,11 +723,11 @@ function HomePage() {
                 </svg>
                 {"\r\n\r\n                        "}
                 <h3>
-                  {"Account Security (Planned)"}
+                  {"Account Security"}
                 </h3>
                 {"\r\n                        "}
                 <p>
-                  {"\r\n                            Authentication and account protection are not implemented in this frontend preview.\r\n                        "}
+                  {"\r\n                            Sign in and verify your email before submitting a report.\r\n                        "}
                 </p>
                 {"\r\n                    "}
               </Reveal>
@@ -668,7 +759,7 @@ function HomePage() {
                 </h3>
                 {"\r\n                        "}
                 <p>
-                  {"\r\n                            Notifications are not connected. This preview does not send claim or match alerts.\r\n                        "}
+                  {"\r\n                            Claim and match notifications are not available yet.\r\n                        "}
                 </p>
                 {"\r\n                    "}
               </Reveal>
@@ -712,11 +803,11 @@ function HomePage() {
                 </svg>
                 {"\r\n                        "}
                 <h3>
-                  {"Admin Tools Preview"}
+                  {"Administrator Tools"}
                 </h3>
                 {"\r\n                        "}
                 <p>
-                  {"\r\n                            Admin pages currently show demo data and do not process reports or claims.\r\n                        "}
+                  {"\r\n                            Protected administrator tools support report moderation and claim review.\r\n                        "}
                 </p>
                 {"\r\n                    "}
               </Reveal>
@@ -740,7 +831,7 @@ function HomePage() {
               <div className="head-text">
                 {"\r\n                        "}
                 <h2>
-                  {"Sample Lost Items"}
+                  {"Recent Lost Reports"}
                 </h2>
                 {"\r\n\r\n                        "}
                 <Link className="view-all" aria-label="View all lost items" to="/lost-items">
@@ -767,7 +858,7 @@ function HomePage() {
               {"\r\n                "}
             </Reveal>
             {"\r\n\r\n                "}
-            <div className="recent-lost-boxes">
+            <div className="recent-lost-boxes" hidden>
               {"\r\n                    "}
               <Reveal className="lost-boxes" id="box1" to="/lost-item-details?item=hp-laptop-charger" as={Link} revealType="cards" revealGroup="lost" revealIndex={0} revealCount={3}>
                 {"\r\n                        "}
@@ -779,7 +870,7 @@ function HomePage() {
                       {"Lost"}
                     </div>
                     {"\r\n                                "}
-                    <div className="status-flag">
+                    <div className="status-flag resolved-flag">
                       {"Resolved"}
                     </div>
                     {"\r\n                            "}
@@ -1346,6 +1437,38 @@ function HomePage() {
               </Reveal>
               {"\r\n                "}
             </div>
+            <div className="recent-lost-boxes recent-report-cards">
+              {recentReports.lost.items.map((item, index) => (
+                <ItemCard
+                  item={toItemViewModel(item, index)}
+                  kind="lost"
+                  key={item.id}
+                />
+              ))}
+            </div>
+            {recentReportsLoading.lost && (
+              <p className="home-reports-status" role="status">
+                Loading recent lost reports...
+              </p>
+            )}
+            {recentReports.lost.error && (
+              <div className="home-reports-status" role="alert">
+                <p>{recentReports.lost.error}</p>
+                <button
+                  type="button"
+                  onClick={retryRecentReports}
+                >
+                  Try again
+                </button>
+              </div>
+            )}
+            {!recentReportsLoading.lost &&
+              !recentReports.lost.error &&
+              recentReports.lost.items.length === 0 && (
+                <p className="home-reports-status" role="status">
+                  No approved lost reports yet.
+                </p>
+              )}
             {"\r\n            "}
           </div>
           {"\r\n        "}
@@ -1364,7 +1487,7 @@ function HomePage() {
               <div className="head-text">
                 {"\r\n                        "}
                 <h2>
-                  {"Sample Found Items"}
+                  {"Recent Found Reports"}
                 </h2>
                 {"\r\n\r\n                        "}
                 <Link className="view-all" aria-label="View all found items" to="/found-items">
@@ -1391,7 +1514,7 @@ function HomePage() {
               {"\r\n                "}
             </Reveal>
             {"\r\n\r\n                "}
-            <div className="recent-found-boxes">
+            <div className="recent-found-boxes" hidden>
               {"\r\n                    "}
               <Reveal className="found-boxes" id="box1" to="/found-item-details?item=wireless-gaming-mouse" as={Link} revealType="cards" revealGroup="found" revealIndex={0} revealCount={3}>
                 {"\r\n                        "}
@@ -2018,6 +2141,38 @@ function HomePage() {
               </Reveal>
               {"\r\n                "}
             </div>
+            <div className="recent-found-boxes recent-report-cards">
+              {recentReports.found.items.map((item, index) => (
+                <ItemCard
+                  item={toItemViewModel(item, index)}
+                  kind="found"
+                  key={item.id}
+                />
+              ))}
+            </div>
+            {recentReportsLoading.found && (
+              <p className="home-reports-status" role="status">
+                Loading recent found reports...
+              </p>
+            )}
+            {recentReports.found.error && (
+              <div className="home-reports-status" role="alert">
+                <p>{recentReports.found.error}</p>
+                <button
+                  type="button"
+                  onClick={retryRecentReports}
+                >
+                  Try again
+                </button>
+              </div>
+            )}
+            {!recentReportsLoading.found &&
+              !recentReports.found.error &&
+              recentReports.found.items.length === 0 && (
+                <p className="home-reports-status" role="status">
+                  No approved found reports yet.
+                </p>
+              )}
             {"\r\n            "}
           </div>
           {"\r\n        "}
@@ -2034,13 +2189,13 @@ function HomePage() {
                 {"HELP CENTER"}
               </p>
               {"\r\n                "}
-              <h1 id="FAQ-title">
+              <h2 id="FAQ-title">
                 {"\r\n                    Frequently Asked "}
                 <span id="questions">
                   {"Questions"}
                 </span>
                 {"\r\n                "}
-              </h1>
+              </h2>
               {"\r\n            "}
             </Reveal>
             {"\r\n            "}
@@ -2066,9 +2221,9 @@ function HomePage() {
                     {"\r\n                "}
                   </svg>
                   {"\r\n                        "}
-                  <h4>
+                  <h3>
                     {"How do I report a lost item?"}
-                  </h4>
+                  </h3>
                   {"\r\n                    "}
                 </div>
                 {"\r\n                    "}
@@ -2079,7 +2234,7 @@ function HomePage() {
                     <b>
                       {"Report Lost Item"}
                     </b>
-                    {" in the navbar to open the form preview. You can enter details and preview a photo, but the report is not saved or sent.\r\n                        "}
+                    {" to open the report form. Submitted reports are reviewed before appearing in public listings.\r\n                        "}
                   </p>
                   {"\r\n                    "}
                 </div>
@@ -2106,16 +2261,16 @@ function HomePage() {
                     {"\r\n                "}
                   </svg>
                   {"\r\n                        "}
-                  <h4>
+                  <h3>
                     {"How does AI matching work?"}
-                  </h4>
+                  </h3>
                   {"\r\n                    "}
                 </div>
                 {"\r\n                    "}
                 <div className="box-text">
                   {"\r\n                        "}
                   <p>
-                    {"\r\n                            Automated matching is planned but is not implemented. You can manually search the sample listings; no notifications are sent.\r\n                        "}
+                    {"\r\n                            Automated matching is not available yet. You can manually search approved reports; match notifications are not sent.\r\n                        "}
                   </p>
                   {"\r\n                    "}
                 </div>
@@ -2142,16 +2297,16 @@ function HomePage() {
                     {"\r\n                "}
                   </svg>
                   {"\r\n                        "}
-                  <h4>
+                  <h3>
                     {"How do I claim a found item?"}
-                  </h4>
+                  </h3>
                   {"\r\n                    "}
                 </div>
                 {"\r\n                    "}
                 <div className="box-text">
                   {"\r\n                        "}
                   <p>
-                    {"\r\n                            Claim submission is not connected in this preview. Contact the campus Lost & Found office directly for assistance.\r\n                        "}
+                    {"\r\n                            Open an approved found-item report, sign in, and submit details that help verify ownership. Administrators review claims.\r\n                        "}
                   </p>
                   {"\r\n                    "}
                 </div>
@@ -2178,16 +2333,16 @@ function HomePage() {
                     {"\r\n                "}
                   </svg>
                   {"\r\n                        "}
-                  <h4>
+                  <h3>
                     {"Is my data secure?"}
-                  </h4>
+                  </h3>
                   {"\r\n                    "}
                 </div>
                 {"\r\n                    "}
                 <div className="box-text">
                   {"\r\n                        "}
                   <p>
-                    {"\r\n                            Authentication, database storage, and account security are not connected in this frontend preview. Do not enter sensitive personal information.\r\n                        "}
+                    {"\r\n                            Account authentication protects report submission. Private identifying clues are not shown in public item listings.\r\n                        "}
                   </p>
                   {"\r\n                    "}
                 </div>
@@ -2214,16 +2369,16 @@ function HomePage() {
                     {"\r\n                "}
                   </svg>
                   {"\r\n                        "}
-                  <h4>
+                  <h3>
                     {"Where do I pick up my item?"}
-                  </h4>
+                  </h3>
                   {"\r\n                    "}
                 </div>
                 {"\r\n                    "}
                 <div className="box-text">
                   {"\r\n                        "}
                   <p>
-                    {"\r\n                            Claims are not processed in this preview. For help with an item, contact the Lost & Found Office at the Knowledge center, 1st Floor, SIBAU Main Campus during working hours (Mon-Fri 9:00 AM - 5:00 PM).\r\n                        "}
+                    {"\r\n                            After a claim is approved, contact the Lost & Found Office to arrange pickup at the Knowledge center, 1st Floor, SIBAU Main Campus during working hours (Mon-Fri 9:00 AM - 5:00 PM).\r\n                        "}
                   </p>
                   {"\r\n                    "}
                 </div>
@@ -2250,16 +2405,16 @@ function HomePage() {
                     {"\r\n                "}
                   </svg>
                   {"\r\n                        "}
-                  <h4>
+                  <h3>
                     {"Can I message the finder?"}
-                  </h4>
+                  </h3>
                   {"\r\n                    "}
                 </div>
                 {"\r\n                    "}
                 <div className="box-text">
                   {"\r\n                        "}
                   <p>
-                    {"\r\n                            Real-time messaging is not available. The Messages page can save a support request in this browser, but it does not reach an administrator or finder.\r\n                        "}
+                    {"\r\n                            Real-time messaging is not available. Support Notes can save a personal note in this browser, but it does not reach an administrator or finder.\r\n                        "}
                   </p>
                   {"\r\n                    "}
                 </div>
@@ -2297,14 +2452,14 @@ function HomePage() {
                 {"\r\n            "}
               </svg>
               {"\r\n\r\n                "}
-              <h1>
+              <h2>
                 {"Don't see your item?"}
-              </h1>
+              </h2>
               {"\r\n                "}
               <div className="dont-see-description">
                 {"\r\n                    "}
                 <p>
-                  {"\r\n                        The listings are sample data and report forms do not submit. You can browse and search the available examples while backend services are being prepared.\r\n                    "}
+                  {"\r\n                        Browse approved reports, submit lost or found items for review, or sign in to claim a found item. Automated matching and real-time messaging are not available yet.\r\n                    "}
                 </p>
                 {"\r\n                "}
               </div>

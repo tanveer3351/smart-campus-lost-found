@@ -94,7 +94,6 @@ Smart-Campus-Lost-and-Found/
 ├── my-claims.html
 ├── my-lost-items.html
 ├── my-found-items.html
-├── valuable-items.html
 ├── potential-matches.html
 ├── messages.html
 ├── settings.html
@@ -113,18 +112,14 @@ Smart-Campus-Lost-and-Found/
 │   ├── lost-item-details.js
 │   ├── found-item-details.js
 │   ├── script.js
-│   ├── valuable-items.js
 │   ├── potential-matches.js
 │   ├── messages.js
-│   ├── settings.js
-│   └── qrcode-generator.js
+│   └── settings.js
 │
 ├── images/
 │
 └── README.md
 ```
-
-The Valuable Items dashboard page generates QR labels locally and saves item details and photo thumbnails in the current browser. It is not connected to an account backend or shared across devices.
 
 The Potential Matches page currently displays an empty state and filter feedback; AI match data is not connected yet.
 
