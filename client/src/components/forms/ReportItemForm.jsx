@@ -1,23 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import useAuth from '../../hooks/useAuth.js'
+import useCategories from '../../hooks/useCategories.js'
 import {
   createItemReport,
   removeItemPhoto,
   replaceItemPhoto,
 } from '../../services/api/itemsService.js'
-
-const categories = [
-  'Electronics',
-  'Books',
-  'Clothing',
-  'Keys',
-  'ID Card',
-  'Bag',
-  'Jewelry',
-  'Sports',
-  'Other',
-]
+import { getRelatedLostReportId } from '../../utils/reportLinking.js'
+import { getReportSubmissionMessage } from '../../utils/reportSubmissionMessage.js'
+import '../../styles/report-form-sizing.css'
 
 const locations = [
   'AB-V R-106',
@@ -86,6 +78,10 @@ function FieldError({ id, children }) {
 
 function ReportItemForm({ isFound = false }) {
   const location = useLocation()
+  const navigate = useNavigate()
+  const relatedLostReportId = isFound
+    ? getRelatedLostReportId(location.state)
+    : null
   const dateField = isFound ? 'dateFound' : 'dateLost'
   const dateId = isFound ? 'date-found' : 'date-lost'
   const dateLabel = isFound ? 'DATE FOUND' : 'DATE LOST'
@@ -137,6 +133,12 @@ function ReportItemForm({ isFound = false }) {
   const submissionLock = useRef(false)
   const photoActionLock = useRef(false)
   const auth = useAuth()
+  const {
+    categories,
+    error: categoryLoadError,
+    isLoading: isLoadingCategories,
+    refetch: reloadCategories,
+  } = useCategories()
 
   useEffect(() => {
     const previousTitle = document.title
@@ -145,6 +147,20 @@ function ReportItemForm({ isFound = false }) {
       document.title = previousTitle
     }
   }, [isFound])
+
+  useEffect(() => {
+    if (submitStatusType !== 'success' || !submissionComplete) {
+      return undefined
+    }
+
+    const redirectTimeout = window.setTimeout(() => {
+      navigate(isFound ? '/my-found-items' : '/my-lost-items', {
+        replace: true,
+      })
+    }, 2000)
+
+    return () => window.clearTimeout(redirectTimeout)
+  }, [isFound, navigate, submissionComplete, submitStatusType])
 
   useEffect(() => {
     if (!photo) {
@@ -324,6 +340,9 @@ function ReportItemForm({ isFound = false }) {
     formData.append('condition', isFound ? values.condition : '')
     formData.append('uniqueIdentifier', isFound ? '' : values.uniqueId)
     formData.append('contactPreference', isFound ? 'platform' : values.contactPreference)
+    if (relatedLostReportId) {
+      formData.append('relatedLostReportId', relatedLostReportId)
+    }
     if (photo) {
       formData.append('photo', photo.file, photo.file.name)
     }
@@ -342,8 +361,9 @@ function ReportItemForm({ isFound = false }) {
         typeof result?.item?.id === 'string' ? result.item.id : null,
       )
       setSubmissionComplete(true)
+      setSubmitStatusType('success')
       setSubmitStatus(
-        'Your report has been submitted for review. It will appear publicly after approval.',
+        getReportSubmissionMessage(result?.item?.moderationStatus),
       )
     } catch (error) {
       setSubmitStatusType('error')
@@ -367,14 +387,35 @@ function ReportItemForm({ isFound = false }) {
 
   const renderCategoryOptions = () => (
     <>
-      <option value="">Select category</option>
-      {categories.map((category) => (
-        <option value={category} key={category}>
-          {category}
+      <option value="">
+        {isLoadingCategories ? 'Loading categories...' : 'Select category'}
+      </option>
+      {categories.map(({ id, name }) => (
+        <option value={name} key={id}>
+          {name}
         </option>
       ))}
     </>
   )
+
+  const renderCategoryLoadStatus = () => {
+    if (categoryLoadError) {
+      return (
+        <p className="report-field-help" role="alert">
+          Categories could not be loaded.{' '}
+          <button type="button" onClick={reloadCategories}>Try again</button>
+        </p>
+      )
+    }
+    if (isLoadingCategories) {
+      return <p className="report-field-help" role="status">Loading available categories...</p>
+    }
+    return categories.length === 0 ? (
+      <p className="report-field-help" role="alert">
+        No active categories are available right now.
+      </p>
+    ) : null
+  }
 
   const renderLocationOptions = () => (
     <>
@@ -511,6 +552,9 @@ function ReportItemForm({ isFound = false }) {
         isPhotoActionPending ||
         submissionComplete ||
         Boolean(submittedItemId) ||
+        isLoadingCategories ||
+        Boolean(categoryLoadError) ||
+        categories.length === 0 ||
         auth.status !== 'authenticated'
       }
       aria-busy={isSubmitting}
@@ -596,11 +640,13 @@ function ReportItemForm({ isFound = false }) {
                     id="item-category"
                     name="category"
                     required
+                    disabled={isLoadingCategories || Boolean(categoryLoadError) || categories.length === 0}
                     {...fieldProps('category', 'item-category-error')}
                   >
                     {renderCategoryOptions()}
                   </select>
                   <FieldError id="item-category-error">{errors.category}</FieldError>
+                  {renderCategoryLoadStatus()}
                 </div>
 
                 <div className="report-field report-field-full">
@@ -747,11 +793,13 @@ function ReportItemForm({ isFound = false }) {
                         id="item-category"
                         name="category"
                         required
+                        disabled={isLoadingCategories || Boolean(categoryLoadError) || categories.length === 0}
                         {...fieldProps('category', 'item-category-error')}
                       >
                         {renderCategoryOptions()}
                       </select>
                       <FieldError id="item-category-error">{errors.category}</FieldError>
+                      {renderCategoryLoadStatus()}
                     </div>
 
                     <div className="report-field report-field-full">
@@ -904,7 +952,7 @@ function ReportItemForm({ isFound = false }) {
               </p>
             )}
             <p
-              className="report-submit-status"
+              className={`report-submit-status is-${submitStatusType}`}
               role={submitStatusType === 'error' ? 'alert' : 'status'}
               aria-live={submitStatusType === 'error' ? 'assertive' : 'polite'}
               hidden={!submitStatus}

@@ -4,6 +4,7 @@ import {
   getAdminRouteDecision,
   getAuthenticationRouteDecision,
   getSafeReturnTo,
+  getSafeReturnState,
   USER_DASHBOARD_PATH,
 } from './routeGuardUtils.js'
 
@@ -102,9 +103,11 @@ export function RedirectAuthenticatedUser() {
     )
   }
   if (auth.authenticated) {
+    const returnTo = location.state?.from
     return (
       <Navigate
-        to={getSafeReturnTo(location.state?.from, '/')}
+        to={getSafeReturnTo(returnTo, '/')}
+        state={getSafeReturnState(returnTo)}
         replace
       />
     )

@@ -15,6 +15,7 @@ test('maps public item data into the listing and detail presentation', () => {
       occurrenceDate: '2026-12-05',
       timeRange: 'Morning',
       status: 'pending',
+      views: 14,
       photoUrl: 'https://storage.example.test/signed-photo',
     },
     1,
@@ -23,10 +24,11 @@ test('maps public item data into the listing and detail presentation', () => {
   assert.equal(item.imageClass, 'img-2 item-api-image')
   assert.equal(item.status, 'Pending')
   assert.equal(item.statusClass, 'is-pending')
+  assert.equal(item.cardStatusClass, 'pending-flag')
   assert.deepEqual(item.keywords, ['blue', 'keys'])
   assert.equal(item.category, 'Keys')
   assert.equal(item.photoUrl, 'https://storage.example.test/signed-photo')
-  assert.equal(item.views, 0)
+  assert.equal(item.views, 14)
 })
 
 test('does not present hidden found-item clues in listing or detail data', () => {
@@ -44,6 +46,7 @@ test('does not present hidden found-item clues in listing or detail data', () =>
 
   assert.equal(item.description, 'Description hidden for security')
   assert.match(item.detailDescription, /withheld identifying details/)
+  assert.equal(item.cardStatusClass, 'unclaimed-flag')
   assert.equal(item.photoUrl, null)
 })
 

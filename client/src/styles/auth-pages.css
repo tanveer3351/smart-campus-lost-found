@@ -13,8 +13,14 @@ body.auth-body > #root {
 
 .auth-body .password-toggle {
   position: absolute;
-  right: 15px;
-  width: auto;
+  right: 4px;
+  display: inline-flex;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
   margin: 0;
   padding: 0;
   border: 0;
@@ -25,6 +31,11 @@ body.auth-body > #root {
   font-weight: normal;
   line-height: 1;
   box-shadow: none;
+  touch-action: manipulation;
+}
+
+.auth-body .input-group-password input {
+  padding-right: 3.5rem;
 }
 
 .auth-body .password-toggle:hover {
@@ -37,8 +48,14 @@ body.auth-body > #root {
 }
 
 .auth-body .password-toggle:focus-visible {
-  outline: 2px solid #FFB703;
+  outline: 3px solid #FFB703;
   outline-offset: 3px;
+}
+
+.auth-body input:focus-visible,
+.auth-body select:focus-visible {
+  outline: 3px solid #FFB703;
+  outline-offset: 2px;
 }
 
 .auth-body .auth-form-status {

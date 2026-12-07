@@ -45,7 +45,7 @@ export function getPublicNavigationItems(role) {
 export function getPublicHeaderControls({ authenticated, role }) {
   const isAuthenticated = authenticated === true
   return {
-    showReportAction: isAuthenticated,
+    showReportAction: true,
     showNotifications: isAuthenticated,
     showAccountMenu: isAuthenticated,
     dashboardPath: isAuthenticated ? getDashboardPathForRole(role) : null,

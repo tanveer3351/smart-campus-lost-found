@@ -1,16 +1,52 @@
-html:has(.about-page) {
-  scrollbar-width: none;
-}
-
-html:has(.about-page)::-webkit-scrollbar {
-  display: none;
-}
-
 .navbar > .logo:link,
 .navbar > .logo:visited,
 .navbar > .logo:hover,
 .navbar > .logo:focus {
   text-decoration: none;
+}
+
+.navbar > .logo {
+  min-height: 44px;
+}
+
+.navbar .navlinks ul li a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 0.75rem;
+}
+
+.navbar .menu-toggle {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: var(--sc-radius-sm);
+  touch-action: manipulation;
+}
+
+.navbar .navbright .btns {
+  min-height: 44px;
+}
+
+.navbar #report-icon {
+  min-height: 44px;
+}
+
+.auth-body .Login-page a,
+.auth-body .back-home a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+
+.legal-links .institution-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
 }
 
 .notifications-button {
@@ -45,7 +81,7 @@ html:has(.about-page)::-webkit-scrollbar {
 .account-trigger {
   display: inline-flex;
   min-width: 3.25rem;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
@@ -63,11 +99,15 @@ html:has(.about-page)::-webkit-scrollbar {
 }
 
 .account-trigger:focus-visible,
-.notifications-button:focus-visible,
+.notifications-button:focus-visible {
+  outline: 3px solid #f0a500;
+  outline-offset: 3px;
+}
+
 .account-dropdown a:focus-visible,
 .account-sign-out:focus-visible {
-  outline: 2px solid #f0a500;
-  outline-offset: 3px;
+  outline: 3px solid var(--sc-brand-teal-dark);
+  outline-offset: 2px;
 }
 
 .account-avatar {
@@ -178,6 +218,42 @@ html:has(.about-page)::-webkit-scrollbar {
   font-weight: 400;
 }
 
+.account-dashboard-error {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.65rem 1rem;
+  color: #64748b;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.account-dashboard-error span {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.account-dashboard-error small {
+  color: #8893a3;
+  font-size: 0.68rem;
+  font-weight: 400;
+}
+
+.account-profile-retry {
+  width: max-content;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid #dfe5ec;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #1c2a59;
+  cursor: pointer;
+  font: inherit;
+}
+
+.account-profile-retry:hover {
+  border-color: #0e8e9b;
+  color: #087c87;
+}
+
 .account-sign-out {
   display: flex;
   width: 100%;
@@ -277,8 +353,7 @@ html:has(.about-page)::-webkit-scrollbar {
   line-height: 1.5;
 }
 
-.my-lost-items-filters :disabled,
-.potential-filter-bar :disabled {
+.my-lost-items-filters :disabled {
   cursor: not-allowed;
   opacity: 0.55;
 }
@@ -330,7 +405,7 @@ html:has(.about-page)::-webkit-scrollbar {
 .claims-clear-button:focus-visible,
 .claims-item-link:focus-visible,
 .my-lost-items-clear-button:focus-visible {
-  outline: 2px solid rgba(14, 142, 155, 0.55);
+  outline: 3px solid var(--sc-brand-teal-dark);
   outline-offset: 2px;
 }
 
@@ -447,7 +522,7 @@ html:has(.about-page)::-webkit-scrollbar {
 
 .claims-item-link {
   display: inline-flex;
-  min-height: 38px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   padding: 0 13px;
@@ -471,7 +546,7 @@ html:has(.about-page)::-webkit-scrollbar {
 
 .claims-clear-button,
 .my-lost-items-clear-button {
-  min-height: 38px;
+  min-height: 44px;
   margin-top: 14px;
   padding: 0 13px;
   border: 1px solid #dfe5ec;
@@ -509,7 +584,7 @@ html:has(.about-page)::-webkit-scrollbar {
 }
 
 .dashboard-sign-out:focus-visible {
-  outline: 2px solid rgba(14, 142, 155, 0.55);
+  outline: 3px solid var(--sc-brand-teal-dark);
   outline-offset: 3px;
 }
 
@@ -537,7 +612,8 @@ html:has(.about-page)::-webkit-scrollbar {
 
 .settings-field select:focus-visible {
   border-color: #e8a000;
-  outline: 2px solid rgba(232, 160, 0, 0.2);
+  outline: 3px solid var(--sc-brand-teal-dark);
+  outline-offset: 2px;
 }
 
 .settings-field small[role="alert"] {
@@ -569,6 +645,10 @@ body.my-lost-items-page .my-reported-items-grid .lost-boxes {
 
 body.my-lost-items-page .my-lost-items-clear-button {
   margin-top: 1rem;
+}
+
+.messages-page .messages-layout {
+  align-items: start;
 }
 
 @media (max-width: 600px) {
@@ -626,4 +706,48 @@ body.my-lost-items-page .my-lost-items-clear-button {
   .migration-placeholder {
     padding-top: 7rem;
   }
+}
+
+.report-field-help,
+.lost-items-category-error,
+.my-report-category-error {
+  color: #64748b;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.lost-items-category-error,
+.my-report-category-error {
+  color: #9d3932;
+}
+
+.lost-items-category-error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.my-report-category-error {
+  margin: 0;
+}
+
+.report-field-help button,
+.lost-items-category-error button,
+.my-report-category-error button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #0e7180;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.report-field-help button:focus-visible,
+.lost-items-category-error button:focus-visible,
+.my-report-category-error button:focus-visible {
+  border-radius: 0.15rem;
+  outline: 3px solid var(--sc-brand-teal-dark);
+  outline-offset: 2px;
 }

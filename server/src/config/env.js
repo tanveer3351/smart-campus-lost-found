@@ -5,6 +5,8 @@ const supabaseUrlValue = process.env.SUPABASE_URL?.trim()
 const supabaseKeyValue =
   process.env.SUPABASE_PUBLISHABLE_KEY?.trim() ||
   process.env.SUPABASE_ANON_KEY?.trim()
+const supabaseServiceRoleKeyValue =
+  process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
 const configurationErrors = []
 
 if (!portValue || !/^\d+$/.test(portValue)) {
@@ -70,6 +72,16 @@ if (!supabaseKeyValue || /\s/.test(supabaseKeyValue)) {
   )
 }
 
+if (
+  !supabaseServiceRoleKeyValue ||
+  /\s/.test(supabaseServiceRoleKeyValue) ||
+  supabaseServiceRoleKeyValue === supabaseKeyValue
+) {
+  configurationErrors.push(
+    'SUPABASE_SERVICE_ROLE_KEY must be configured as a server-only key.',
+  )
+}
+
 if (!['development', 'test', 'production'].includes(nodeEnvValue)) {
   configurationErrors.push('NODE_ENV must be development, test, or production.')
 }
@@ -88,6 +100,7 @@ const env = Object.freeze({
   nodeEnv: nodeEnvValue,
   supabaseUrl,
   supabasePublicKey: supabaseKeyValue,
+  supabaseServiceRoleKey: supabaseServiceRoleKeyValue,
 })
 
 export default env

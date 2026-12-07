@@ -2,7 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import useAuth from '../../hooks/useAuth.js'
 import { submitClaim } from '../../services/api/claimsService.js'
-import { getItem } from '../../services/api/itemsService.js'
+import {
+  createItemViewVisitId,
+  getItem,
+  recordItemView,
+} from '../../services/api/itemsService.js'
 import { toItemViewModel } from './itemPresentation.js'
 import '../../styles/item-pages.css'
 import '../../styles/claims-admin.css'
@@ -84,10 +88,12 @@ function ItemDetailsPage({ kind }) {
   const pageName = isFound ? 'Found' : 'Lost'
   const auth = useAuth()
   const location = useLocation()
+  const [viewVisitId] = useState(createItemViewVisitId)
   const [searchParams] = useSearchParams()
   const itemId = searchParams.get('item')
   const [resource, setResource] = useState(null)
   const [reloadVersion, setReloadVersion] = useState(0)
+  const [viewTrackingErrorKey, setViewTrackingErrorKey] = useState('')
   const [claimDetails, setClaimDetails] = useState('')
   const [claimPending, setClaimPending] = useState(false)
   const [claimSubmitted, setClaimSubmitted] = useState(false)
@@ -96,6 +102,7 @@ function ItemDetailsPage({ kind }) {
   const [claimNotice, setClaimNotice] = useState('')
   const claimLock = useRef(false)
   const requestKey = JSON.stringify([itemId, kind, reloadVersion])
+  const viewVisitKey = `${viewVisitId}:${kind}:${itemId}:${location.key}`
   const isLoading = Boolean(itemId) && resource?.key !== requestKey
   const item = resource?.key === requestKey ? resource.item : null
   const loadError =
@@ -162,6 +169,28 @@ function ItemDetailsPage({ kind }) {
             ? toItemViewModel(result.item)
             : null
         setResource({ key: requestKey, item: nextItem, error: '' })
+        if (nextItem) {
+          recordItemView(itemId, viewVisitKey)
+            .then((viewResult) => {
+              const views = viewResult?.item?.views
+              if (!active || !Number.isSafeInteger(views)) {
+                return
+              }
+              setViewTrackingErrorKey((current) =>
+                current === viewVisitKey ? '' : current,
+              )
+              setResource((current) =>
+                current?.key === requestKey && current.item
+                  ? { ...current, item: { ...current.item, views } }
+                  : current,
+              )
+            })
+            .catch(() => {
+              if (active) {
+                setViewTrackingErrorKey(viewVisitKey)
+              }
+            })
+        }
       })
       .catch((error) => {
         if (!active || error?.code === 'REQUEST_ABORTED') {
@@ -181,7 +210,7 @@ function ItemDetailsPage({ kind }) {
       active = false
       controller.abort()
     }
-  }, [itemId, kind, reloadVersion, requestKey])
+  }, [itemId, kind, location.key, reloadVersion, requestKey, viewVisitKey])
 
   useEffect(() => {
     document.title = item
@@ -303,6 +332,11 @@ function ItemDetailsPage({ kind }) {
                   {item.views}
                 </span>{' '}
                 views
+                {viewTrackingErrorKey === viewVisitKey && (
+                  <span className="item-view-tracking-error" role="status">
+                    Count update unavailable
+                  </span>
+                )}
               </p>
             </div>
           </div>
@@ -449,7 +483,11 @@ function ItemDetailsPage({ kind }) {
                   )}
                 </span>
                 {!isFound && (
-                  <Link className="lost-item-found-button" to="/report-found-item">
+                  <Link
+                    className="lost-item-found-button"
+                    to="/report-found-item"
+                    state={{ relatedLostReportId: item.id }}
+                  >
                     <svg
                       viewBox="0 0 24 24"
                       fill="none"
@@ -468,30 +506,82 @@ function ItemDetailsPage({ kind }) {
 
                 {canSubmitClaim && (
                   <section
-                    className="item-claim-panel found-item-hover-card"
+                    className={`item-claim-panel found-item-hover-card${
+                      !auth.loading && !auth.authenticated && !isClaimSubmitted
+                        ? ' item-claim-panel--guest'
+                        : ''
+                    }`}
                     aria-labelledby="item-claim-title"
                   >
-                    <h2 id="item-claim-title">Is this your item?</h2>
+                    <div className="item-claim-heading">
+                      {!auth.loading && !auth.authenticated && !isClaimSubmitted && (
+                        <span className="item-claim-verification-icon" aria-hidden="true">
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M12 3 4.5 6v5.5c0 4.8 3.2 7.8 7.5 9.5 4.3-1.7 7.5-4.7 7.5-9.5V6L12 3Z" />
+                            <path d="m8.5 12 2.2 2.2 4.8-4.8" />
+                          </svg>
+                        </span>
+                      )}
+                      <h2 id="item-claim-title">Is this your item?</h2>
+                    </div>
                     {isClaimSubmitted ? (
-                      <>
-                        <p className="item-claim-success" role="status">
-                          {claimNotice} You can follow its progress in My Claims.
-                        </p>
-                        <Link className="item-claim-link" to="/my-claims">
-                          View My Claims
-                        </Link>
-                      </>
+                      <div className="item-claim-success-card" role="status">
+                        <span className="item-claim-success-icon" aria-hidden="true">
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="m5 12 4 4L19 6" />
+                          </svg>
+                        </span>
+                        <div className="item-claim-success-content">
+                          <h3>Claim submitted</h3>
+                          <p className="item-claim-success">
+                            {claimNotice} You can follow its progress in My Claims.
+                          </p>
+                          <Link
+                            className="item-claim-success-link"
+                            to="/my-claims"
+                          >
+                            View My Claims
+                          </Link>
+                        </div>
+                      </div>
                     ) : auth.loading ? (
                       <p role="status">Checking your sign-in status...</p>
                     ) : !auth.authenticated ? (
                       <>
                         <p>Sign in to submit a claim. A reviewer may ask for details to verify ownership.</p>
                         <Link
-                          className="item-claim-link"
+                          className="item-claim-link item-claim-link--primary"
                           to="/login"
                           state={{ from: location }}
                         >
                           Sign in to claim
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M5 12h14M13 6l6 6-6 6" />
+                          </svg>
                         </Link>
                       </>
                     ) : (

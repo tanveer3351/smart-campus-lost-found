@@ -1,0 +1,120 @@
+.settings-main .settings-profile-card {
+  justify-content: space-between;
+}
+
+.settings-main .settings-profile-identity {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 20px;
+}
+
+.settings-main .settings-profile-details {
+  flex: 1;
+}
+
+.settings-main .settings-edit-button,
+.settings-main .settings-cancel-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 1rem;
+  border: 1px solid #dfe5ec;
+  border-radius: 0.65rem;
+  background: #fff;
+  color: #1c2a59;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 750;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    transform 150ms ease;
+}
+
+.settings-main .settings-edit-button:hover,
+.settings-main .settings-cancel-button:hover {
+  transform: translateY(-1px);
+  border-color: #9dcbd0;
+  background: #f3fafb;
+}
+
+.settings-main .settings-edit-button:focus-visible,
+.settings-main .settings-cancel-button:focus-visible {
+  outline: 3px solid var(--sc-brand-teal-dark);
+  outline-offset: 2px;
+}
+
+.settings-main .settings-edit-button:disabled,
+.settings-main .settings-cancel-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.settings-main .settings-edit-button svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.settings-main .settings-fieldset:disabled .settings-field input:disabled,
+.settings-main .settings-fieldset:disabled .settings-field select:disabled {
+  border-color: #e2e8ef;
+  background: #f7f9fc;
+  color: #41516a;
+  cursor: default;
+  opacity: 1;
+}
+
+.settings-main .settings-save-row {
+  justify-content: flex-end;
+  margin-top: 0;
+}
+
+.settings-main .settings-cancel-button {
+  min-width: 7rem;
+}
+
+.settings-main .settings-save-button {
+  min-width: 10rem;
+}
+
+.settings-main > .settings-content > .settings-form-status {
+  width: 100%;
+  margin: 0 0 1rem;
+}
+
+@media (max-width: 600px) {
+  .settings-main .settings-profile-card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .settings-main .settings-profile-identity {
+    gap: 0.85rem;
+  }
+
+  .settings-main .settings-edit-button {
+    margin-left: auto;
+  }
+
+  .settings-main .settings-save-row {
+    flex-wrap: wrap;
+  }
+
+  .settings-main .settings-cancel-button,
+  .settings-main .settings-save-button {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-main .settings-edit-button,
+  .settings-main .settings-cancel-button {
+    transition: none;
+  }
+}

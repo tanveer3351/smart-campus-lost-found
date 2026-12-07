@@ -34,6 +34,7 @@ const allowedReportFields = new Set([
   'condition',
   'uniqueIdentifier',
   'contactPreference',
+  'relatedLostReportId',
 ])
 
 const itemTypes = new Set(['lost', 'found'])
@@ -237,6 +238,12 @@ export function parseItemReportBody(body) {
   const color = readOptionalText(body, 'color', 80)
   const brand = readOptionalText(body, 'brand', 80)
   const uniqueIdentifier = readOptionalText(body, 'uniqueIdentifier', 120)
+  const relatedLostReportId = readOptionalText(
+    body,
+    'relatedLostReportId',
+    36,
+    uuidPattern,
+  )
   const keywords = readKeywords(body.keywords)
   const supplied = [
     title,
@@ -248,6 +255,7 @@ export function parseItemReportBody(body) {
     color,
     brand,
     uniqueIdentifier,
+    relatedLostReportId,
     keywords,
   ]
   const error = supplied.find((result) => result.error)?.error
@@ -259,6 +267,9 @@ export function parseItemReportBody(body) {
   }
   if (category.value && !categoryNamePattern.test(category.value)) {
     return { error: 'category contains unsupported characters.' }
+  }
+  if (relatedLostReportId.value && reportType !== 'found') {
+    return { error: 'relatedLostReportId is only supported for found reports.' }
   }
 
   let condition = null
@@ -298,6 +309,7 @@ export function parseItemReportBody(body) {
       condition,
       uniqueIdentifier: uniqueIdentifier.value,
       contactPreference,
+      relatedLostReportId: relatedLostReportId.value,
     },
   }
 }

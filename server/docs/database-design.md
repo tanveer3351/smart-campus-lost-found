@@ -4,7 +4,7 @@
 
 Supabase Auth owns credentials and authenticated identities. The `public` schema stores application records, and Supabase Storage keeps uploaded images in a private bucket. The Express 5 backend remains independent; this milestone does not connect it or the React application to Supabase.
 
-The UI currently uses sample records. Its registration form, report forms, valuable-item registry, admin pages, and status labels inform the fields below. The Messages page is only a local support-request prototype, and Potential Matches has no matching data or service. The database includes conversation/message records because those are explicit application entities, but it does not add match tables or matching infrastructure.
+The UI currently uses sample records. Its registration form, report forms, admin pages, and status labels inform the fields below. The Messages page is only a local support-request prototype, and Potential Matches has no matching data or service. The database includes conversation/message records because those are explicit application entities, but it does not add match tables or matching infrastructure.
 
 ## Tables and relationships
 
@@ -19,7 +19,6 @@ The UI currently uses sample records. Its registration form, report forms, valua
 | `messages` | Immutable message records in a conversation. |
 | `notifications` | User-specific notification data and read timestamp. Creation is reserved for trusted server-side code. |
 | `admin_activity_logs` | Append-only administrative action records. `target_type`/`target_id` are polymorphic so history survives target removal. |
-| `valuable_items` | Separate, private personal valuable-item register (including QR reference, optional identifier, and photo). It is not a lost/found report. |
 
 ```mermaid
 erDiagram
@@ -33,8 +32,6 @@ erDiagram
   CONVERSATIONS ||--o{ MESSAGES : contains
   PROFILES ||--o{ NOTIFICATIONS : receives
   PROFILES ||--o{ ADMIN_ACTIVITY_LOGS : acts
-  PROFILES ||--o{ VALUABLE_ITEMS : registers
-  CATEGORIES ||--o{ VALUABLE_ITEMS : classifies
 ```
 
 ### Important constraints and indexes
@@ -48,7 +45,7 @@ erDiagram
 - Categories have unique slugs and case-insensitive unique names. Foreign keys preserve used categories (deactivate rather than delete).
 - `items` and `claims` validate required text and lengths. Found-item condition choices match the report form; contact preference matches its platform/email/phone options.
 - Relevant indexes cover owner history, public item browsing, category/type filters, location, claim ownership/status, conversation message chronology, unread notifications, and admin log chronology.
-- Updated timestamps are database-maintained for mutable profile, category, item, private-item-detail, claim, and valuable-item rows.
+- Updated timestamps are database-maintained for mutable profile, category, item, private-item-detail, and claim rows.
 
 ## Profiles, roles, and permissions
 
@@ -62,17 +59,16 @@ Credentials and Auth secrets remain in Supabase Auth and are not copied into pro
 
 ## RLS summary
 
-RLS is enabled on all ten application tables. The `SECURITY DEFINER` helpers (`is_admin`, `is_item_owner`, `can_claim_item`, `is_claim_participant`, and `can_send_message`) use a fixed empty search path and are executable only by `authenticated`. They return narrow booleans rather than exposing protected rows and avoid recursive policies when a rule needs to check an item owner or conversation participant.
+RLS is enabled on all nine application tables. The `SECURITY DEFINER` helpers (`is_admin`, `is_item_owner`, `can_claim_item`, `is_claim_participant`, and `can_send_message`) use a fixed empty search path and are executable only by `authenticated`. They return narrow booleans rather than exposing protected rows and avoid recursive policies when a rule needs to check an item owner or conversation participant.
 
 - Profiles: read and update permitted profile fields for self; administrators can read profiles. Role changes are not available through authenticated table grants.
 - Categories: anyone can read active categories; only admins can view inactive categories and insert/update categories.
-- Items: anon/authenticated users can read approved listings; owners can read their own pending/hidden reports; admins can read all. Insert identity and review fields are set by the database. A trigger blocks owner changes, non-admin lifecycle/moderation changes, and cross-owner photo paths. Owners can update their own reports and delete only their own pending-moderation reports; admins can moderate.
+- Items: anon/authenticated users can read approved listings; owners can read their own pending/hidden reports; admins can read all. Insert identity and review fields are set by the database. A trigger blocks owner changes, non-admin lifecycle/moderation changes, and cross-owner photo paths. Owners can update their own reports and delete only their own pending-moderation reports; admins can moderate. Report creation verifies the profile role server-side and inserts pending; a narrow RPC approves only a pending report owned by that administrator and writes the approval audit record atomically.
 - Private item details: only an item's owner or an administrator can read or edit its identifier/contact preference.
 - Claims: claimant, related found-item owner, and admin can read; authenticated users can submit only for another user's approved found item. Only the item owner/admin can update claim review state; claimants can delete only their own pending claim.
 - Conversations/messages: conversation access is derived from the corresponding claim and item owner. Only those two users may create/read a conversation or read/send its messages. Rejected claims cannot start conversations or receive new messages. Message update/delete is not granted.
 - Notifications: users can read their own and update only the read timestamp. No client role can insert notifications.
 - Admin logs: administrators can read and append records attributed to themselves. There are no update/delete grants or policies; ordinary users cannot read/write them.
-- Valuable items: only the owner can read, insert, update, or delete their records; the identifier and photos are not publicly readable.
 - No service-role key, RLS bypass, or production project connection is included.
 
 The helper and trigger functions use schema-qualified objects and fixed search paths. `auth.uid()` is the source of user identity. Authenticated-table grants are explicitly revoked and re-granted by column/operation where practical; RLS further limits rows. In particular, item SELECT grants omit `owner_id`, while the RLS policies still enforce ownership.
@@ -80,10 +76,10 @@ The helper and trigger functions use schema-qualified objects and fixed search p
 ## Storage strategy
 
 - Bucket: `item-photos`, private, 5 MiB maximum per object.
-- Allowed formats: JPEG, PNG, and WebP, matching both report and valuable-item upload forms.
-- Path layout: `<auth-user-uuid>/reports/<item-uuid>/<filename>` or `<auth-user-uuid>/valuable/<valuable-item-uuid>/<filename>`.
-- Upload requires an existing owned item/valuable-item record and an ownership-matching path. The database validates photo-path ownership on both insert and update; the corresponding record stores the exact object path.
-- Report photos may be read publicly only when the linked report is approved; the owner and an admin can read report photos before approval. Valuable-item photos are owner-only. Deletes and replacements are limited to the path owner.
+- Allowed formats: JPEG, PNG, and WebP, matching the report upload form.
+- Path layout: `<auth-user-uuid>/reports/<item-uuid>/<filename>`.
+- Upload requires an existing owned report and an ownership-matching path. The corresponding item record stores the exact object path.
+- Report photos may be read publicly only when the linked report is approved; the owner and an admin can read report photos before approval. Deletes and replacements are limited to the path owner.
 - The bucket limit and MIME allowlist are configured in the migration. Enforce them again in the Storage dashboard if the bucket already exists; client-side checks are not a security boundary. Do not store data URLs or credentials in the database.
 
 ## Applying and operating migrations
@@ -110,15 +106,14 @@ Manual setup after creating a project:
    ```
 
 4. Confirm no client-facing process has a service-role key. Later backend work should forward authenticated user context or use narrow, audited server-side operations; never put service-role credentials in React.
-5. Before enabling uploads, make item/valuable-item rows first, then upload into the owner-scoped path and set the record's matching `image_path`/`photo_path`. The UI is not wired to this flow yet.
+5. Report photo uploads use the existing item-photo lifecycle and owner-scoped `reports` paths.
 
 ## Assumptions and limitations
 
-- The current source provides nine categories, report fields, condition/contact-preference choices, claim labels, moderation examples, and a 5 MiB image limit. The seeded categories reflect those options; admin changes do not dynamically edit frontend constants yet.
-- Valuable registrations have different ownership/lifecycle from lost/found reports, so `valuable_items` is separate rather than an `is_valuable` flag on `items`.
+- The database seeds nine category options. The React client loads active categories for report forms and filters; administrator category create, rename, deactivate, and reactivate actions use audited database RPCs. Deactivation preserves existing reports, and categories are not hard-deleted.
 - The current Messages page saves local support requests only. Conversations/messages model the explicitly requested future claim communication but do not implement support requests or real-time delivery.
 - Potential matching is not implemented and no match table/function is introduced.
-- Activity-log target IDs are polymorphic and intentionally not foreign keys so audit history survives target deletion. Administrative rows are append-only for API roles, but a future moderation workflow should write the state change and log atomically (for example through a narrowly scoped database function).
+- Activity-log target IDs are polymorphic and intentionally not foreign keys so audit history survives target deletion. Administrative rows are append-only for API roles. Report approval records the authenticated administrator and timestamp in the same transaction as the moderation-state change; the existing moderation RPC still prevents administrators from reviewing their own reports.
 - Profile phone and campus ID are private by RLS; student ID is unique but not independently verified. Public reports disclose their location, description, category, and approved photo, so users should not include secret identifying details in public report text.
 - Conversation/message access is limited to the claimant and found-item owner; administrators do not receive blanket access to private message bodies.
 - The Supabase CLI and local Supabase environment are unavailable. The initial database-foundation migration was previously applied to an ephemeral PGlite PostgreSQL engine with minimal mock `auth` and `storage` schemas; smoke checks covered profile self-promotion and the listed RLS/Storage boundaries. This is not a Supabase stack and does not verify managed Auth triggers, Storage API behavior, or deployment compatibility. The profile-sync migration has only static migration-contract tests and has not been executed against PostgreSQL or Supabase. Neither migration nor RLS has been tested against a running Supabase environment.

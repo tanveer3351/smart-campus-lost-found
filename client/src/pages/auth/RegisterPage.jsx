@@ -3,12 +3,14 @@ import AuthLayout from '../../components/layout/AuthLayout.jsx'
 import PasswordInput from '../../components/forms/PasswordInput.jsx'
 import ResendVerificationButton from '../../components/forms/ResendVerificationButton.jsx'
 import useAuth from '../../hooks/useAuth.js'
+import { UNIVERSITY_FACULTIES } from '../../data/universityFaculties.js'
 import {
   MIN_PASSWORD_LENGTH,
   validateRegistrationDetails,
 } from '../../utils/authValidation.js'
 
 function RegisterPage() {
+  const [facultySelection, setFacultySelection] = useState('')
   const [notice, setNotice] = useState('')
   const [noticeType, setNoticeType] = useState('info')
   const [fieldErrors, setFieldErrors] = useState({})
@@ -26,15 +28,20 @@ function RegisterPage() {
     setResendEmail('')
 
     const formData = new FormData(event.currentTarget)
+    const selectedFaculty = String(formData.get('faculty') ?? '').trim()
+    const otherFaculty = String(formData.get('other_faculty') ?? '').trim()
     const details = {
       fullName: String(formData.get('name') ?? '').trim(),
       studentId: String(formData.get('student_id') ?? '').trim(),
       email: String(formData.get('email') ?? '').trim(),
-      faculty: String(formData.get('faculty') ?? '').trim(),
+      faculty: selectedFaculty === 'other' ? otherFaculty : selectedFaculty,
       phone: String(formData.get('phone') ?? '').trim(),
       password: String(formData.get('password') ?? ''),
     }
     const errors = validateRegistrationDetails(details)
+    if (selectedFaculty === 'other' && !otherFaculty) {
+      errors.faculty = 'Enter your department or faculty.'
+    }
     setFieldErrors(errors)
     if (Object.keys(errors).length > 0) {
       return
@@ -68,10 +75,11 @@ function RegisterPage() {
 
   const handleChange = (event) => {
     const field = event.target.name
-    if (field && fieldErrors[field]) {
+    const errorField = field === 'other_faculty' ? 'faculty' : field
+    if (errorField && fieldErrors[errorField]) {
       setFieldErrors((current) => {
         const next = { ...current }
-        delete next[field]
+        delete next[errorField]
         return next
       })
     }
@@ -94,7 +102,7 @@ function RegisterPage() {
     <AuthLayout
       title="Create Account | Smart Campus Lost & Found"
       heading="Create Account"
-      subtitle="Join the Smart University Lost & Found System"
+      subtitle="Join SIBAU UNI Lost & Found"
       formClassName="register-page"
       switchPrompt="Already have an account?"
       switchLabel="Sign In"
@@ -111,7 +119,7 @@ function RegisterPage() {
               id="register-name"
               name="name"
               type="text"
-              placeholder="John Doe"
+              placeholder="Your full name"
               autoComplete="name"
               maxLength={120}
               aria-invalid={Boolean(fieldErrors.name)}
@@ -133,7 +141,6 @@ function RegisterPage() {
                 id="register-student-id"
                 name="student_id"
                 type="text"
-                placeholder="IT23844292"
                 maxLength={40}
                 aria-invalid={Boolean(fieldErrors.student_id)}
                 aria-describedby={
@@ -155,7 +162,7 @@ function RegisterPage() {
                 id="register-email"
                 name="email"
                 type="email"
-                placeholder="you@uni.edu"
+                placeholder="you@example.com"
                 autoComplete="email"
                 aria-invalid={Boolean(fieldErrors.email)}
                 aria-describedby={fieldErrors.email ? 'register-email-error' : undefined}
@@ -175,7 +182,8 @@ function RegisterPage() {
             <select
               id="register-faculty"
               name="faculty"
-              defaultValue=""
+              value={facultySelection}
+              onChange={(event) => setFacultySelection(event.target.value)}
               aria-invalid={Boolean(fieldErrors.faculty)}
               aria-describedby={
                 fieldErrors.faculty ? 'register-faculty-error' : undefined
@@ -183,19 +191,39 @@ function RegisterPage() {
               required
             >
               <option value="" disabled hidden>Select your faculty</option>
-              <option value="cs">Computer Science</option>
-              <option value="ba">Business Administration</option>
-              <option value="cse">Computer System Engineering</option>
-              <option value="math">Mathematics</option>
-              <option value="edu">Education</option>
-              <option value="media">Media and Communication</option>
-              <option value="ee">Electrical Engineering</option>
-              <option value="pe">Physical Education</option>
+              {UNIVERSITY_FACULTIES.map(([value, label]) => (
+                <option value={value} key={value}>{label}</option>
+              ))}
+              <option value="other">Other</option>
             </select>
             <i className="fa-solid fa-chevron-down dropdown-arrow" aria-hidden="true" />
           </div>
-          {renderFieldError('faculty')}
+          {facultySelection !== 'other' && renderFieldError('faculty')}
         </div>
+
+        {facultySelection === 'other' && (
+          <div className="form-group">
+            <label htmlFor="register-other-faculty">
+              DEPARTMENT / FACULTY NAME <span className="required">*</span>
+            </label>
+            <div className="input-group">
+              <i className="fa-solid fa-book-open icon" aria-hidden="true" />
+              <input
+                id="register-other-faculty"
+                name="other_faculty"
+                type="text"
+                placeholder="Enter your department or faculty"
+                maxLength={100}
+                aria-invalid={Boolean(fieldErrors.faculty)}
+                aria-describedby={
+                  fieldErrors.faculty ? 'register-faculty-error' : undefined
+                }
+                required
+              />
+            </div>
+            {renderFieldError('faculty')}
+          </div>
+        )}
 
         <div className="form-group">
           <label htmlFor="register-phone">PHONE NUMBER (OPTIONAL)</label>
@@ -205,7 +233,7 @@ function RegisterPage() {
               id="register-phone"
               name="phone"
               type="tel"
-              placeholder="0712345678"
+              placeholder="03012345678"
               autoComplete="tel"
               maxLength={40}
               aria-invalid={Boolean(fieldErrors.phone)}

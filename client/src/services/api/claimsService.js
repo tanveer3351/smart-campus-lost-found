@@ -6,6 +6,9 @@ function authenticatedOptions(signal) {
 
 export function createClaimsApiService(client = apiClient) {
   return {
+    getMyClaimSummary({ signal } = {}) {
+      return client.get('claims/mine/summary', authenticatedOptions(signal))
+    },
     listMyClaims(query, { signal } = {}) {
       return client.get('claims/mine', {
         ...authenticatedOptions(signal),
@@ -31,6 +34,7 @@ export function createClaimsApiService(client = apiClient) {
 }
 
 export const {
+  getMyClaimSummary,
   listMyClaims,
   respondToClaim,
   submitClaim,

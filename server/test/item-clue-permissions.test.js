@@ -12,6 +12,19 @@ const managementMigrationUrl = new URL(
   import.meta.url,
 )
 const managementMigration = await readFile(managementMigrationUrl, 'utf8')
+const identityMigrationUrl = new URL(
+  '../../supabase/migrations/20261207150000_private_report_view_identity.sql',
+  import.meta.url,
+)
+const identityMigration = await readFile(identityMigrationUrl, 'utf8')
+const identityExecuteGrantMigrationUrl = new URL(
+  '../../supabase/migrations/20261207160000_grant_report_view_identity_execute.sql',
+  import.meta.url,
+)
+const identityExecuteGrantMigration = await readFile(
+  identityExecuteGrantMigrationUrl,
+  'utf8',
+)
 
 function extractPublicProjection(sql) {
   const match = sql.match(
@@ -235,4 +248,97 @@ test('owner report view ownership transfer uses temporary privileges within the 
   assert.ok(transfer < membershipRevoke)
   assert.ok(schemaRevoke < managementMigration.toLowerCase().indexOf('commit;'))
   assert.ok(membershipRevoke < managementMigration.toLowerCase().indexOf('commit;'))
+})
+
+test('reader identity helper is private, stable, security-definer, and narrowly granted', () => {
+  assert.match(identityMigration.trimStart(), /^begin;/i)
+  assert.match(identityMigration.trimEnd(), /commit;$/i)
+  assert.match(
+    identityMigration,
+    /create schema private authorization postgres/i,
+  )
+  assert.match(
+    identityMigration,
+    /create function private\.current_user_id\(\)\s+returns uuid\s+language sql\s+stable\s+security definer\s+set search_path = ''\s+as \$function\$\s+select auth\.uid\(\);\s+\$function\$/i,
+  )
+  assert.match(
+    identityMigration,
+    /revoke all on schema private from public,\s*anon,\s*authenticated,\s*service_role[\s\S]*?grant usage on schema private to lost_found_items_reader/i,
+  )
+  assert.doesNotMatch(
+    identityMigration,
+    /grant usage on schema auth\b/i,
+  )
+  assert.match(
+    identityMigration,
+    /revoke all on function private\.current_user_id\(\)\s+from public,\s*anon,\s*authenticated,\s*service_role[\s\S]*?grant execute on function private\.current_user_id\(\)\s+to lost_found_items_reader/i,
+  )
+  assert.doesNotMatch(
+    identityMigration,
+    /create or replace function public\.is_admin/i,
+  )
+})
+
+test('reader-owned view and RLS identity expressions use the private helper', () => {
+  const ownedProjection = identityMigration.match(
+    /create or replace view public\.owned_item_reports[\s\S]*?\ncreate or replace view public\.public_item_reports/i,
+  )?.[0]
+  const publicProjection = identityMigration.match(
+    /create or replace view public\.public_item_reports[\s\S]*?\nrevoke all on table public\.public_item_reports/i,
+  )?.[0]
+  assert.ok(ownedProjection, 'owned report view replacement should be defined')
+  assert.ok(publicProjection, 'public report view replacement should be defined')
+
+  for (const projection of [ownedProjection, publicProjection]) {
+    assert.match(projection, /with \(security_barrier = true\)/i)
+    assert.match(projection, /private\.current_user_id\(\)/i)
+    assert.doesNotMatch(projection, /auth\.uid\(\)/i)
+  }
+  assert.match(
+    identityMigration,
+    /alter policy items_public_projection_read on public\.items\s+using\s*\([\s\S]*?owner_id = \(select private\.current_user_id\(\)\)[\s\S]*?or \(select public\.is_admin\(\)\)/i,
+  )
+  assert.doesNotMatch(
+    identityMigration,
+    /\b(drop|create)\s+policy\b|\b(grant|revoke)\s+select(?:\s*\([^)]*\))?\s+on table public\.(?:items|categories)\b/i,
+  )
+})
+
+test('report-view grants are least-privilege and temporary owner role access is restored', () => {
+  assert.match(
+    identityMigration,
+    /revoke all on table public\.owned_item_reports\s+from public,\s*anon,\s*authenticated;\s*grant select on table public\.owned_item_reports to authenticated/i,
+  )
+  assert.match(
+    identityMigration,
+    /revoke all on table public\.public_item_reports\s+from public,\s*anon,\s*authenticated;\s*grant select on table public\.public_item_reports to anon,\s*authenticated/i,
+  )
+  assert.match(
+    identityMigration,
+    /grant lost_found_items_reader to postgres\s+with admin false,\s*inherit false,\s*set true/i,
+  )
+  assert.match(identityMigration, /set role lost_found_items_reader/i)
+  assert.match(identityMigration, /reset role/i)
+  assert.match(
+    identityMigration,
+    /revoke create on schema public from lost_found_items_reader[\s\S]*?revoke lost_found_items_reader from postgres\s+granted by postgres/i,
+  )
+  assert.match(identityMigration, /if current_user <> 'postgres'/i)
+  assert.match(identityMigration, /pg_has_role\('postgres', 'lost_found_items_reader', 'SET'\)/i)
+  assert.match(identityMigration, /m\.grantor = 'postgres'::regrole/i)
+  assert.match(identityMigration, /m\.grantor = 'supabase_admin'::regrole/i)
+  assert.match(identityMigration, /select count\(\*\)[\s\S]*?\) <> 2/i)
+  assert.match(identityMigration, /select count\(\*\)[\s\S]*?\) <> 1/i)
+  assert.doesNotMatch(
+    identityMigration,
+    /alter view public\.(?:owned_item_reports|public_item_reports) owner|grant\s+.*\s+to\s+(?:anon|authenticated)\s+with grant option/i,
+  )
+})
+
+test('report identity execute grant migration changes only the requested function permission', () => {
+  assert.equal(
+    identityExecuteGrantMigration.trim().replace(/\r\n/g, '\n'),
+    `GRANT EXECUTE ON FUNCTION private.current_user_id()
+TO anon, authenticated;`,
+  )
 })

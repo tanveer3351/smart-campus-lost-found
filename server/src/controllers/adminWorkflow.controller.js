@@ -11,7 +11,9 @@ import { isUuid } from '../utils/itemValidation.js'
 const claimColumns =
   'id,item_id,claimant_id,details,status,review_note,reviewed_by,reviewed_at,created_at,updated_at'
 const adminReportColumns =
-  'id,owner_id,report_type,category_id,category_name,category_slug,title,description,keywords,location,occurrence_date,time_range,color,brand,item_condition,image_path,status,moderation_status,created_at,updated_at'
+  'id,owner_id,report_type,category_id,category_name,category_slug,title,description,keywords,location,occurrence_date,time_range,color,brand,item_condition,image_path,status,moderation_status,created_at,updated_at,view_count'
+const activityItemColumns =
+  'id,owner_id,report_type,category_name,title,location,status,moderation_status,image_path'
 
 function serviceFailure(res) {
   return sendFailure(res, {
@@ -73,7 +75,39 @@ function serializeAdminItem(item) {
     moderationStatus: item.moderation_status,
     createdAt: item.created_at,
     updatedAt: item.updated_at,
+    views: Number(item.view_count ?? 0),
   }
+}
+
+function serializeActivityItem(item, photoUrl) {
+  return {
+    id: item.id,
+    reportType: item.report_type,
+    title: item.title,
+    category: item.category_name ?? null,
+    location: item.location,
+    status: item.status,
+    moderationStatus: item.moderation_status,
+    photoUrl,
+  }
+}
+
+function activityDetailItemId(row) {
+  const details =
+    row.details && typeof row.details === 'object' && !Array.isArray(row.details)
+      ? row.details
+      : null
+  return isUuid(details?.item_id) ? details.item_id : null
+}
+
+function activityItemId(row, claimsById) {
+  if (row.target_type === 'item') {
+    return row.target_id
+  }
+  if (row.target_type !== 'claim') {
+    return null
+  }
+  return activityDetailItemId(row) ?? claimsById.get(row.target_id) ?? null
 }
 
 function serializeAdminClaim(row, item, claimantName, photoUrl = null) {
@@ -267,6 +301,18 @@ async function listAdminReports(req, res) {
   }
 
   const rows = Array.isArray(result.data) ? result.data : []
+  const photoEntries = await Promise.all(
+    rows.map(async (row) => [
+      row.id,
+      await createAdminPhotoUrl(req.supabase, row),
+    ]),
+  )
+  if (photoEntries.some(([, photo]) => photo.error)) {
+    return serviceFailure(res)
+  }
+  const photoByReportId = new Map(
+    photoEntries.map(([id, photo]) => [id, photo.value]),
+  )
   const total = Number.isSafeInteger(result.count) ? result.count : 0
   return sendSuccess(res, {
     message: 'Report moderation queue was retrieved.',
@@ -277,6 +323,7 @@ async function listAdminReports(req, res) {
         title: row.title,
         category: row.category_name ?? null,
         location: row.location,
+        photoUrl: photoByReportId.get(row.id) ?? null,
         status: row.status,
         moderationStatus: row.moderation_status,
         submittedAt: row.created_at,
@@ -485,32 +532,98 @@ async function listAdminActivity(req, res) {
   }
   const rows = Array.isArray(result.data) ? result.data : []
   const actorIds = [...new Set(rows.map((row) => row.actor_id).filter(Boolean))]
+  const claimIds = [
+    ...new Set(
+      rows
+        .filter((row) => {
+          if (row.target_type !== 'claim' || !isUuid(row.target_id)) {
+            return false
+          }
+          return !activityDetailItemId(row)
+        })
+        .map((row) => row.target_id),
+    ),
+  ]
   let profileResult
+  let claimResult
   try {
-    profileResult = await selectProfiles(req.supabase, actorIds)
+    const relatedResults = await Promise.all([
+      selectProfiles(req.supabase, actorIds),
+      claimIds.length
+        ? req.supabase.from('claims').select('id,item_id').in('id', claimIds)
+        : Promise.resolve({ data: [], error: null }),
+    ])
+    profileResult = relatedResults[0]
+    claimResult = relatedResults[1]
   } catch {
     return serviceFailure(res)
   }
-  if (profileResult?.error) {
+  if (profileResult?.error || claimResult?.error) {
     return serviceFailure(res)
   }
   const profilesById = new Map(
     (profileResult.data || []).map((profile) => [profile.id, profile.full_name]),
   )
+  const claimsById = new Map(
+    (claimResult.data || []).map((claim) => [claim.id, claim.item_id]),
+  )
+  const activityItemIds = [
+    ...new Set(
+      rows
+        .map((row) => activityItemId(row, claimsById))
+        .filter(isUuid),
+    ),
+  ]
+  let itemsResult = { data: [], error: null }
+  if (activityItemIds.length) {
+    try {
+      itemsResult = await req.supabase
+        .from('owned_item_reports')
+        .select(activityItemColumns)
+        .in('id', activityItemIds)
+    } catch {
+      return serviceFailure(res)
+    }
+  }
+  if (itemsResult?.error) {
+    return serviceFailure(res)
+  }
+  const itemsById = new Map(
+    (itemsResult.data || []).map((item) => [item.id, item]),
+  )
+  const photoEntries = await Promise.all(
+    [...itemsById.values()].map(async (item) => [
+      item.id,
+      await createAdminPhotoUrl(req.supabase, item),
+    ]),
+  )
+  if (photoEntries.some(([, photo]) => photo.error)) {
+    return serviceFailure(res)
+  }
+  const photosById = new Map(
+    photoEntries.map(([id, photo]) => [id, photo.value]),
+  )
   const total = Number.isSafeInteger(result.count) ? result.count : 0
   return sendSuccess(res, {
     message: 'Administration activity was retrieved.',
     data: {
-      activities: rows.map((row) => ({
-        id: row.id,
-        actorName: profilesById.get(row.actor_id) || 'Administrator',
-        action: row.action,
-        targetType: row.target_type,
-        targetId: row.target_id,
-        reason: row.reason,
-        details: row.details,
-        createdAt: row.created_at,
-      })),
+      activities: rows.map((row) => {
+        const itemId = activityItemId(row, claimsById)
+        const item = itemsById.get(itemId)
+        return {
+          id: row.id,
+          actorName: profilesById.get(row.actor_id) || 'Administrator',
+          action: row.action,
+          targetType: row.target_type,
+          targetId: row.target_id,
+          reason: row.reason,
+          details: row.details,
+          item: item
+            ? serializeActivityItem(item, photosById.get(itemId) ?? null)
+            : null,
+          createdAt: row.created_at,
+        }
+      }),
       pagination: {
         page: filters.page,
         limit: filters.limit,

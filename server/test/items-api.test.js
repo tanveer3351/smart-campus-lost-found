@@ -7,6 +7,7 @@ process.env.CLIENT_ORIGIN = 'http://localhost:5173'
 process.env.NODE_ENV = 'test'
 process.env.SUPABASE_URL = 'https://unit-test.supabase.co'
 process.env.SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_unit_test_key'
+process.env.SUPABASE_SERVICE_ROLE_KEY = 'service_role_unit_test_key'
 delete process.env.SUPABASE_ANON_KEY
 
 const { createApp } = await import('../src/app.js')
@@ -56,6 +57,7 @@ function createDataClient({
   privateDetails,
   calls,
   errors,
+  rpcErrors = {},
   photoErrors,
   photoObjects,
   owner,
@@ -170,9 +172,49 @@ function createDataClient({
         parameters,
         operation: 'rpc',
       })
-      const configuredError = photoErrors?.rpc?.[functionName]
+      const configuredError =
+        rpcErrors[functionName] ?? photoErrors?.rpc?.[functionName]
       if (configuredError) {
         return { data: null, error: configuredError }
+      }
+      if (functionName === 'approve_own_admin_item_report') {
+        const item = allItems().find(
+          (candidate) => candidate.id === parameters.p_item_id,
+        )
+        if (
+          scope !== 'admin' ||
+          !item ||
+          item.owner_id !== owner
+        ) {
+          return { data: null, error: { code: '42501' } }
+        }
+        if (item.moderation_status !== 'pending') {
+          return { data: null, error: { code: '40001' } }
+        }
+        item.moderation_status = 'approved'
+        return {
+          data: {
+            itemId: item.id,
+            moderationStatus: 'approved',
+            moderatedAt: '2026-12-07T10:00:00.000Z',
+          },
+          error: null,
+        }
+      }
+      if (functionName === 'record_item_view') {
+        const item = allItems().find(
+          (candidate) => candidate.id === parameters.p_item_id,
+        )
+        if (
+          !item ||
+          (item.moderation_status !== 'approved' &&
+            scope !== 'admin' &&
+            !(scope === 'user' && item.owner_id === owner))
+        ) {
+          return { data: null, error: null }
+        }
+        item.view_count = Number(item.view_count ?? 0) + 1
+        return { data: item.view_count, error: null }
       }
       if (functionName !== 'set_item_photo_path' || scope !== 'user') {
         return { data: null, error: { code: '42501' } }
@@ -246,6 +288,20 @@ function createDataClient({
           }
           insertedItems.push(item)
           return { data: item, error: null, count: null }
+        }
+
+        if (state.operation === 'select' && table === 'profiles') {
+          const idFilter = state.filters.find(
+            ([kind, column]) => kind === 'eq' && column === 'id',
+          )
+          return {
+            data:
+              idFilter?.[2] === owner
+                ? [{ role: scope === 'admin' ? 'admin' : 'user' }]
+                : [],
+            error: null,
+            count: null,
+          }
         }
 
         if (state.operation === 'insert' && table === 'item_private_details') {
@@ -423,12 +479,14 @@ function createDataClient({
 }
 
 function createHarness({
+  categoryRows = categories,
   publicItems = [],
   userItems = [],
   publicErrors = {},
   userErrors = {},
   authErrors = {},
   rollbackErrors = {},
+  rpcErrors = {},
   photoErrors = {},
   photoObjects = new Map(),
 } = {}) {
@@ -438,12 +496,26 @@ function createHarness({
   const userClientTokens = []
   const publicSupabaseClient = createDataClient({
     scope: 'public',
-    categories,
+    categories: categoryRows,
+    items: publicItems,
+    insertedItems,
+    privateDetails: [],
+    calls,
+    errors: publicErrors,
+    rpcErrors,
+    photoErrors,
+    photoObjects,
+    owner: null,
+  })
+  const serviceRoleSupabaseClient = createDataClient({
+    scope: 'service_role',
+    categories: categoryRows,
     items: publicItems,
     insertedItems: [],
     privateDetails: [],
     calls,
     errors: publicErrors,
+    rpcErrors,
     photoErrors,
     photoObjects,
     owner: null,
@@ -451,7 +523,7 @@ function createHarness({
   const userSupabaseClient = (token) =>
     createDataClient({
       scope: token === 'admin-token' ? 'admin' : 'user',
-      categories,
+        categories: categoryRows,
       items: userItems,
       insertedItems,
       privateDetails,
@@ -467,6 +539,7 @@ function createHarness({
             }
           : {}),
       },
+      rpcErrors,
       photoErrors,
       photoObjects,
       owner:
@@ -507,6 +580,7 @@ function createHarness({
       return userSupabaseClient(token)
     },
     publicSupabaseClient,
+    serviceRoleSupabaseClient,
   })
 
   return {
@@ -649,6 +723,10 @@ test('public listing returns approved reports with pagination and filters', asyn
   assert.deepEqual(itemQuery.range, [1, 1])
   assert.equal(itemQuery.selection.includes('owner_id'), false)
   assert.equal(itemQuery.selection.includes('image_path'), false)
+  assert.equal(
+    harness.calls.some((call) => call.functionName === 'record_item_view'),
+    false,
+  )
 })
 
 test('public item details only return approved public fields', async () => {
@@ -662,6 +740,7 @@ test('public item details only return approved public fields', async () => {
     brand: 'Secret brand',
     owner_id: userId,
     image_path: `${userId}/reports/${itemIds.found}/photo.jpg`,
+    view_count: 6,
     unique_identifier: 'private serial',
     reporter_email: 'reporter@example.test',
   })
@@ -674,6 +753,7 @@ test('public item details only return approved public fields', async () => {
     assert.equal(response.status, 200)
     assert.equal(response.body.data.item.description, null)
     assert.deepEqual(response.body.data.item.keywords, [])
+    assert.equal(response.body.data.item.views, 6)
     const serialized = JSON.stringify(response.body)
     for (const privateValue of [
       'Secret identifying marks',
@@ -699,6 +779,179 @@ test('public item details only return approved public fields', async () => {
       await fetch(`${baseUrl}/api/v1/items/not-a-uuid`),
     )
     assert.equal(invalid.status, 400)
+  })
+})
+
+test('view tracking increments approved guest visits but not report listings or pending guest reports', async () => {
+  const approved = createItem({
+    id: itemIds.lostNewer,
+    moderation_status: 'approved',
+    view_count: 7,
+  })
+  const pending = createItem({
+    id: itemIds.found,
+    moderation_status: 'pending',
+    owner_id: userId,
+  })
+  const rejected = createItem({
+    id: '30000000-0000-4000-8000-000000000004',
+    moderation_status: 'rejected',
+    owner_id: userId,
+  })
+  const harness = createHarness({
+    publicItems: [approved, pending, rejected],
+    userItems: [approved, pending, rejected],
+  })
+
+  await withServer(harness.app, async (baseUrl) => {
+    const listing = await readJson(await fetch(`${baseUrl}/api/v1/items`))
+    assert.equal(listing.status, 200)
+    assert.deepEqual(listing.body.data.items.map((item) => item.id), [
+      approved.id,
+    ])
+    assert.equal(
+      harness.calls.some((call) => call.functionName === 'record_item_view'),
+      false,
+    )
+
+    const guestView = await readJson(
+      await fetch(`${baseUrl}/api/v1/items/${approved.id}/views`, {
+        method: 'POST',
+      }),
+    )
+    assert.equal(guestView.status, 200)
+    assert.deepEqual(guestView.body.data.item, {
+      id: approved.id,
+      views: 8,
+    })
+    assert.equal(
+      harness.calls.some(
+        (call) =>
+          call.scope === 'service_role' &&
+          call.functionName === 'record_item_view',
+      ),
+      true,
+    )
+    assert.equal(
+      harness.calls.some(
+        (call) =>
+          call.scope === 'public' &&
+          call.functionName === 'record_item_view',
+      ),
+      false,
+    )
+
+    const pendingGuestView = await readJson(
+      await fetch(`${baseUrl}/api/v1/items/${pending.id}/views`, {
+        method: 'POST',
+      }),
+    )
+    assert.equal(pendingGuestView.status, 404)
+
+    const rejectedGuestView = await readJson(
+      await fetch(`${baseUrl}/api/v1/items/${rejected.id}/views`, {
+        method: 'POST',
+      }),
+    )
+    assert.equal(rejectedGuestView.status, 404)
+  })
+})
+
+test('view tracking permits an owner and admin for private reports but not another user', async () => {
+  const pending = createItem({
+    id: itemIds.found,
+    moderation_status: 'pending',
+    owner_id: userId,
+  })
+  const harness = createHarness({ userItems: [pending] })
+
+  await withServer(harness.app, async (baseUrl) => {
+    const ownerView = await readJson(
+      await fetch(`${baseUrl}/api/v1/items/${pending.id}/views`, {
+        method: 'POST',
+        headers: { authorization: 'Bearer user-token' },
+      }),
+    )
+    assert.equal(ownerView.status, 200)
+    assert.equal(ownerView.body.data.item.views, 1)
+    assert.equal(
+      harness.calls.some(
+        (call) =>
+          call.scope === 'user' &&
+          call.functionName === 'record_item_view' &&
+          call.parameters.p_item_id === pending.id,
+      ),
+      true,
+    )
+
+    const otherUserView = await readJson(
+      await fetch(`${baseUrl}/api/v1/items/${pending.id}/views`, {
+        method: 'POST',
+        headers: { authorization: 'Bearer other-token' },
+      }),
+    )
+    assert.equal(otherUserView.status, 404)
+
+    const adminView = await readJson(
+      await fetch(`${baseUrl}/api/v1/items/${pending.id}/views`, {
+        method: 'POST',
+        headers: { authorization: 'Bearer admin-token' },
+      }),
+    )
+    assert.equal(adminView.status, 200)
+    assert.equal(adminView.body.data.item.views, 2)
+  })
+})
+
+test('invalid optional credentials cannot fall back to the guest service-role client', async () => {
+  const approved = createItem({
+    id: itemIds.lostNewer,
+    moderation_status: 'approved',
+  })
+  const harness = createHarness({
+    publicItems: [approved],
+    authErrors: { 'expired-token': { status: 401 } },
+  })
+
+  await withServer(harness.app, async (baseUrl) => {
+    const response = await readJson(
+      await fetch(`${baseUrl}/api/v1/items/${approved.id}/views`, {
+        method: 'POST',
+        headers: { authorization: 'Bearer expired-token' },
+      }),
+    )
+
+    assert.equal(response.status, 401)
+    assert.equal(
+      harness.calls.some((call) => call.functionName === 'record_item_view'),
+      false,
+    )
+  })
+})
+
+test('view tracking database failures do not expose database details', async () => {
+  const approved = createItem({
+    id: itemIds.lostNewer,
+    moderation_status: 'approved',
+  })
+  const harness = createHarness({
+    publicItems: [approved],
+    rpcErrors: {
+      record_item_view: {
+        code: 'XX000',
+        message: 'SECRET database detail',
+      },
+    },
+  })
+
+  await withServer(harness.app, async (baseUrl) => {
+    const response = await readJson(
+      await fetch(`${baseUrl}/api/v1/items/${approved.id}/views`, {
+        method: 'POST',
+      }),
+    )
+    assert.equal(response.status, 503)
+    assert.equal(JSON.stringify(response.body).includes('SECRET'), false)
   })
 })
 
@@ -757,7 +1010,7 @@ test('my-report listing is authenticated, owner-scoped, filtered, and paginated'
     id: '30000000-0000-4000-8000-000000000012',
     owner_id: userId,
     report_type: 'found',
-    moderation_status: 'approved',
+    moderation_status: 'pending',
     title: 'Found red phone',
     created_at: '2026-12-07T10:00:00.000Z',
   })
@@ -819,6 +1072,7 @@ test('owner report details reject invalid IDs and reports belonging to another u
     id: '30000000-0000-4000-8000-000000000021',
     owner_id: userId,
     moderation_status: 'pending',
+    view_count: 5,
   })
   const notOwned = createItem({
     id: '30000000-0000-4000-8000-000000000022',
@@ -843,6 +1097,7 @@ test('owner report details reject invalid IDs and reports belonging to another u
     assert.equal(ownResponse.status, 200)
     assert.equal(ownResponse.body.data.item.id, owned.id)
     assert.equal(ownResponse.body.data.item.description, owned.description)
+    assert.equal(ownResponse.body.data.item.views, 5)
 
     const otherResponse = await readJson(
       await fetch(`${baseUrl}/api/v1/items/mine/${notOwned.id}`, {
@@ -869,6 +1124,101 @@ test('owner report details reject invalid IDs and reports belonging to another u
     assert.equal(databaseError.status, 503)
     assert.equal(JSON.stringify(databaseError.body).includes('SECRET'), false)
   })
+})
+
+test('owned-report view permission failures return a service error, not an empty list or user denial', async () => {
+  const owned = createItem({
+    id: '30000000-0000-4000-8000-000000000023',
+    owner_id: userId,
+    moderation_status: 'pending',
+  })
+  const harness = createHarness({
+    userItems: [owned],
+    userErrors: {
+      owned_item_reports: {
+        select: { code: '42501', message: 'permission denied for view' },
+      },
+    },
+  })
+
+  await withServer(harness.app, async (baseUrl) => {
+    const listing = await readJson(
+      await fetch(`${baseUrl}/api/v1/items/mine`, {
+        headers: { authorization: 'Bearer user-token' },
+      }),
+    )
+    assert.equal(listing.status, 503)
+    assert.equal(listing.body.success, false)
+    assert.equal(Object.hasOwn(listing.body, 'data'), false)
+    assert.equal(JSON.stringify(listing.body).includes('permission denied'), false)
+
+    const details = await readJson(
+      await fetch(`${baseUrl}/api/v1/items/mine/${owned.id}`, {
+        headers: { authorization: 'Bearer user-token' },
+      }),
+    )
+    assert.equal(details.status, 503)
+    assert.equal(details.body.success, false)
+    assert.equal(Object.hasOwn(details.body, 'data'), false)
+  })
+})
+
+test('report-view read errors are logged with safe diagnostics but not exposed in responses', async () => {
+  const owned = createItem({
+    id: '30000000-0000-4000-8000-000000000024',
+    owner_id: userId,
+    moderation_status: 'pending',
+  })
+  const databaseError = {
+    code: '42501',
+    message: 'permission denied for view',
+    details: 'diagnostic details',
+    hint: 'diagnostic hint',
+    authorization: 'DO_NOT_LOG',
+  }
+  const harness = createHarness({
+    userItems: [owned],
+    userErrors: {
+      owned_item_reports: {
+        select: databaseError,
+      },
+    },
+  })
+  const loggedErrors = []
+  const originalConsoleError = console.error
+  let response
+
+  console.error = (...args) => loggedErrors.push(args)
+  try {
+    response = await withServer(harness.app, async (baseUrl) =>
+      readJson(
+        await fetch(`${baseUrl}/api/v1/items/mine`, {
+          headers: { authorization: 'Bearer user-token' },
+        }),
+      ),
+    )
+  } finally {
+    console.error = originalConsoleError
+  }
+
+  assert.equal(response.status, 503)
+  assert.equal(
+    JSON.stringify(response.body).includes('permission denied for view'),
+    false,
+  )
+  assert.equal(JSON.stringify(response.body).includes('diagnostic details'), false)
+  assert.equal(JSON.stringify(response.body).includes('diagnostic hint'), false)
+  assert.deepEqual(loggedErrors, [
+    [
+      'Report view read failed',
+      {
+        code: '42501',
+        message: 'permission denied for view',
+        details: 'diagnostic details',
+        hint: 'diagnostic hint',
+      },
+    ],
+  ])
 })
 
 test('pending owners can edit permitted fields but not ownership or lifecycle fields', async () => {
@@ -1028,6 +1378,49 @@ test('non-owners cannot edit reports and verified admins can edit pending report
   })
 })
 
+test('pending owners can edit other fields while keeping a now-inactive category', async () => {
+  const owned = createItem({
+    id: '30000000-0000-4000-8000-000000000033',
+    owner_id: userId,
+    moderation_status: 'pending',
+    title: 'Old title',
+  })
+  const harness = createHarness({
+    categoryRows: [
+      { ...categories[0], is_active: false },
+    ],
+    userItems: [owned],
+  })
+
+  await withServer(harness.app, async (baseUrl) => {
+    const response = await readJson(
+      await fetch(`${baseUrl}/api/v1/items/${owned.id}`, {
+        method: 'PATCH',
+        headers: {
+          authorization: 'Bearer user-token',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          title: 'Updated title',
+          category: 'Electronics',
+        }),
+      }),
+    )
+    assert.equal(response.status, 200)
+    assert.equal(response.body.data.item.title, 'Updated title')
+    assert.equal(response.body.data.item.category.name, 'Electronics')
+
+    const updateCall = harness.calls.find(
+      (call) => call.table === 'items' && call.operation === 'update',
+    )
+    assert.deepEqual(updateCall.updateValue, { title: 'Updated title' })
+    assert.equal(
+      harness.calls.some((call) => call.table === 'categories'),
+      false,
+    )
+  })
+})
+
 test('reports outside pending review cannot be edited', async () => {
   const approved = createItem({
     id: '30000000-0000-4000-8000-000000000051',
@@ -1070,6 +1463,7 @@ test('authenticated report creation uses schema fields and keeps private data pr
     assert.equal(response.body.success, true)
     assert.equal(response.body.data.item.reportType, 'lost')
     assert.equal(response.body.data.item.status, 'pending')
+    assert.equal(response.body.data.item.moderationStatus, 'pending')
     assert.equal(response.body.data.item.category.name, 'Electronics')
     assert.equal(harness.userClientTokens[0], 'user-token')
 
@@ -1095,6 +1489,22 @@ test('authenticated report creation uses schema fields and keeps private data pr
     assert.equal(Object.hasOwn(itemCall.insertValue, 'owner_id'), false)
     assert.equal(Object.hasOwn(itemCall.insertValue, 'status'), false)
     assert.equal(Object.hasOwn(itemCall.insertValue, 'moderation_status'), false)
+    assert.equal(
+      harness.calls.some(
+        (call) =>
+          call.functionName === 'approve_own_admin_item_report',
+      ),
+      false,
+    )
+    const publicListing = await readJson(
+      await fetch(`${baseUrl}/api/v1/items?type=lost`),
+    )
+    assert.equal(
+      publicListing.body.data.items.some(
+        (listedItem) => listedItem.id === response.body.data.item.id,
+      ),
+      false,
+    )
     assert.deepEqual(harness.privateDetails[0], {
       item_id: '30000000-0000-4000-8000-000000000099',
       unique_identifier: 'serial clue',
@@ -1104,6 +1514,116 @@ test('authenticated report creation uses schema fields and keeps private data pr
     assert.equal(serialized.includes('serial clue'), false)
     assert.equal(serialized.includes('contactPreference'), false)
     assert.equal(serialized.includes(userId), false)
+  })
+})
+
+test('verified administrator reports are auto-approved after private details are saved', async () => {
+  const harness = createHarness()
+
+  await withServer(harness.app, async (baseUrl) => {
+    const response = await readJson(
+      await fetch(`${baseUrl}/api/v1/items`, {
+        method: 'POST',
+        headers: {
+          authorization: 'Bearer admin-token',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify(validReport()),
+      }),
+    )
+
+    assert.equal(response.status, 201)
+    assert.equal(response.body.data.item.moderationStatus, 'approved')
+    assert.match(response.body.message, /approved/i)
+    assert.equal(harness.insertedItems[0].moderation_status, 'approved')
+    const publicListing = await readJson(
+      await fetch(`${baseUrl}/api/v1/items?type=lost`),
+    )
+    assert.equal(
+      publicListing.body.data.items.some(
+        (listedItem) => listedItem.id === response.body.data.item.id,
+      ),
+      true,
+    )
+    assert.deepEqual(harness.privateDetails[0], {
+      item_id: harness.insertedItems[0].id,
+      unique_identifier: 'serial clue',
+      contact_preference: 'email',
+    })
+
+    const roleLookupIndex = harness.calls.findIndex(
+      (call) => call.table === 'profiles' && call.operation === 'select',
+    )
+    const privateDetailsIndex = harness.calls.findIndex(
+      (call) =>
+        call.table === 'item_private_details' &&
+        call.operation === 'insert',
+    )
+    const approvalIndex = harness.calls.findIndex(
+      (call) =>
+        call.functionName === 'approve_own_admin_item_report' &&
+        call.operation === 'rpc',
+    )
+    assert.ok(roleLookupIndex >= 0)
+    assert.ok(privateDetailsIndex > roleLookupIndex)
+    assert.ok(approvalIndex > privateDetailsIndex)
+    assert.deepEqual(harness.calls[approvalIndex].parameters, {
+      p_item_id: harness.insertedItems[0].id,
+    })
+  })
+})
+
+test('administrator approval failures are explicit and never report approval', async () => {
+  const harness = createHarness({
+    rpcErrors: {
+      approve_own_admin_item_report: { code: 'XX000' },
+    },
+  })
+
+  await withServer(harness.app, async (baseUrl) => {
+    const response = await readJson(
+      await fetch(`${baseUrl}/api/v1/items`, {
+        method: 'POST',
+        headers: {
+          authorization: 'Bearer admin-token',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify(validReport()),
+      }),
+    )
+
+    assert.equal(response.status, 503)
+    assert.match(response.body.message, /saved.*approval could not be confirmed/i)
+    assert.equal(harness.insertedItems[0].moderation_status, 'pending')
+  })
+})
+
+test('report creation fails closed when the database role lookup fails', async () => {
+  const harness = createHarness({
+    userErrors: {
+      profiles: { select: { code: 'PROFILE_LOOKUP_FAILED' } },
+    },
+  })
+
+  await withServer(harness.app, async (baseUrl) => {
+    const response = await readJson(
+      await fetch(`${baseUrl}/api/v1/items`, {
+        method: 'POST',
+        headers: {
+          authorization: 'Bearer admin-token',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify(validReport()),
+      }),
+    )
+    assert.equal(response.status, 503)
+    assert.equal(harness.insertedItems.length, 0)
+    assert.equal(
+      harness.calls.some(
+        (call) => call.table === 'items' && call.operation === 'insert',
+      ),
+      false,
+    )
   })
 })
 
@@ -1145,6 +1665,7 @@ test('invalid request data and privileged fields are rejected', async () => {
         body: JSON.stringify(
           validReport({
             owner_id: 'another-user',
+            role: 'admin',
             moderation_status: 'approved',
             status: 'resolved',
           }),
@@ -1216,6 +1737,111 @@ test('found reports normalize condition values and use the schema trigger status
   assert.equal(itemCall.insertValue.report_type, 'found')
 })
 
+test('found reports can securely link to a publicly available lost report', async () => {
+  const lostReport = createItem({
+    id: itemIds.lostOlder,
+    report_type: 'lost',
+    moderation_status: 'approved',
+  })
+  const harness = createHarness({ publicItems: [lostReport] })
+
+  await withServer(harness.app, async (baseUrl) => {
+    const response = await readJson(
+      await fetch(`${baseUrl}/api/v1/items`, {
+        method: 'POST',
+        headers: {
+          authorization: 'Bearer user-token',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify(
+          validReport({
+            reportType: 'found',
+            relatedLostReportId: lostReport.id,
+          }),
+        ),
+      }),
+    )
+    assert.equal(response.status, 201)
+    assert.equal(
+      harness.insertedItems[0].related_lost_report_id,
+      lostReport.id,
+    )
+    assert.equal(
+      Object.hasOwn(response.body.data.item, 'relatedLostReportId'),
+      false,
+    )
+    assert.equal(JSON.stringify(response.body).includes(userId), false)
+  })
+
+  const linkValidation = harness.calls.find(
+    (call) =>
+      call.scope === 'public' &&
+      call.table === 'public_item_reports' &&
+      call.operation === 'select',
+  )
+  assert.equal(linkValidation.selection, 'id')
+  assert.deepEqual(linkValidation.filters, [
+    ['eq', 'id', lostReport.id],
+    ['eq', 'report_type', 'lost'],
+  ])
+  const itemInsert = harness.calls.find(
+    (call) =>
+      call.scope === 'user' &&
+      call.table === 'items' &&
+      call.operation === 'insert',
+  )
+  assert.equal(itemInsert.insertValue.related_lost_report_id, lostReport.id)
+})
+
+test('found-report links reject unavailable or non-lost reports', async () => {
+  const unavailableLostReport = createItem({
+    id: itemIds.lostNewer,
+    report_type: 'lost',
+    moderation_status: 'pending',
+  })
+  const approvedFoundReport = createItem({
+    id: itemIds.found,
+    report_type: 'found',
+    moderation_status: 'approved',
+  })
+
+  for (const sourceReport of [unavailableLostReport, approvedFoundReport]) {
+    const harness = createHarness({ publicItems: [sourceReport] })
+    await withServer(harness.app, async (baseUrl) => {
+      const response = await readJson(
+        await fetch(`${baseUrl}/api/v1/items`, {
+          method: 'POST',
+          headers: {
+            authorization: 'Bearer user-token',
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify(
+            validReport({
+              reportType: 'found',
+              relatedLostReportId: sourceReport.id,
+            }),
+          ),
+        }),
+      )
+      assert.equal(response.status, 400)
+      assert.equal(
+        response.body.message,
+        'The linked Lost Item report is not available.',
+      )
+    })
+    assert.equal(harness.insertedItems.length, 0)
+    assert.equal(
+      harness.calls.some(
+        (call) =>
+          call.scope === 'user' &&
+          call.table === 'items' &&
+          call.operation === 'insert',
+      ),
+      false,
+    )
+  }
+})
+
 test('database and RLS failures return sanitized API errors', async () => {
   const listingHarness = createHarness({
     publicErrors: {
@@ -1252,6 +1878,24 @@ test('database and RLS failures return sanitized API errors', async () => {
     )
     assert.equal(response.status, 403)
     assert.equal(JSON.stringify(response.body).includes('SECRET'), false)
+  })
+})
+
+test('public report view permission failures return a retryable service error instead of empty results', async () => {
+  const harness = createHarness({
+    publicErrors: {
+      public_item_reports: {
+        select: { code: '42501', message: 'permission denied for view' },
+      },
+    },
+  })
+
+  await withServer(harness.app, async (baseUrl) => {
+    const response = await readJson(await fetch(`${baseUrl}/api/v1/items`))
+    assert.equal(response.status, 503)
+    assert.equal(response.body.success, false)
+    assert.equal(Object.hasOwn(response.body, 'data'), false)
+    assert.equal(JSON.stringify(response.body).includes('permission denied'), false)
   })
 })
 

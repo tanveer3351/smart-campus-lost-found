@@ -1,17 +1,3 @@
-html:has(.lost-items-page),
-html:has(.found-items-page),
-html:has(.found-item-detail-page),
-html:has(.lost-item-detail-page) {
-  scrollbar-width: none;
-}
-
-html:has(.lost-items-page)::-webkit-scrollbar,
-html:has(.found-items-page)::-webkit-scrollbar,
-html:has(.found-item-detail-page)::-webkit-scrollbar,
-html:has(.lost-item-detail-page)::-webkit-scrollbar {
-  display: none;
-}
-
 .lost-items-preview-note {
   margin: 1rem 0 1.25rem;
   padding: 0.75rem 1rem;
@@ -57,6 +43,39 @@ html:has(.lost-item-detail-page)::-webkit-scrollbar {
   display: none;
 }
 
+.found-item-badges .found-item-status.is-claimed {
+  color: #b6f0cb;
+  background: rgba(46, 160, 90, 0.2);
+}
+
+.found-item-badges .found-item-status.is-available,
+.found-item-badges .found-item-status.is-recovered,
+.found-item-badges .found-item-status.is-resolved {
+  color: #b6f0cb;
+  background: rgba(46, 160, 90, 0.2);
+}
+
+.found-item-badges .found-item-status.is-unclaimed {
+  color: #ffe4a0;
+  background: rgba(240, 165, 0, 0.18);
+}
+
+.found-item-badges .found-item-status.is-matched {
+  color: #c6d9ff;
+  background: rgba(73, 119, 206, 0.22);
+}
+
+.found-item-badges .found-item-status.is-pending {
+  color: #ffe4a0;
+  background: rgba(240, 165, 0, 0.18);
+}
+
+.found-item-badges .found-item-status.is-rejected,
+.found-item-badges .found-item-status.is-closed {
+  color: #ffc2c2;
+  background: rgba(180, 35, 47, 0.28);
+}
+
 .lost-items-page .lost-items-grid .img-flages {
   z-index: 1;
 }
@@ -69,7 +88,7 @@ html:has(.lost-item-detail-page)::-webkit-scrollbar {
 
 .lost-items-load-error button,
 .found-item-not-found button {
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   margin: 0.5rem 0.5rem 0.5rem 0;
   padding: 0 1rem;
   border: 1px solid #dfe5ec;
@@ -94,6 +113,12 @@ html:has(.lost-item-detail-page)::-webkit-scrollbar {
   margin-top: 2.5rem;
 }
 
+.lost-items-help > a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+
 .my-report-review-status {
   margin: 0.35rem 0 0.6rem;
   color: #64748b;
@@ -101,9 +126,16 @@ html:has(.lost-item-detail-page)::-webkit-scrollbar {
   line-height: 1.4;
 }
 
+.item-view-tracking-error {
+  color: #ffe0db;
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
 .my-report-detail {
   max-width: 1120px;
-  margin: 0 auto;
+  margin-left: 252px;
+  margin-right: auto;
   padding: clamp(1.25rem, 3vw, 2.5rem);
 }
 
@@ -295,7 +327,8 @@ html:has(.lost-item-detail-page)::-webkit-scrollbar {
 .my-report-edit-form select:focus-visible,
 .my-report-edit-form textarea:focus-visible {
   border-color: #0e8e9b;
-  outline: 2px solid rgba(14, 142, 155, 0.2);
+  outline: 3px solid var(--sc-brand-teal-dark);
+  outline-offset: 2px;
 }
 
 .my-report-edit-actions {
@@ -325,5 +358,503 @@ html:has(.lost-item-detail-page)::-webkit-scrollbar {
 
   .my-report-summary {
     flex-direction: column;
+  }
+}
+
+body.my-lost-items-page .my-lost-items-filters .lost-items-keyword,
+body.my-lost-items-page .my-lost-items-filters .lost-items-keyword-field,
+body.my-lost-items-page .my-lost-items-filters .lost-items-keyword-field input,
+body.my-lost-items-page .my-lost-items-filters .lost-items-location-field input,
+body.my-lost-items-page .my-lost-items-filters .lost-items-select-field select,
+body.my-lost-items-page .my-lost-items-filters .lost-items-search-button {
+  height: 2.75rem;
+  min-height: 2.75rem;
+}
+
+body.my-lost-items-page .my-lost-items-filters .lost-items-keyword-field input,
+body.my-lost-items-page .my-lost-items-filters .lost-items-location-field input,
+body.my-lost-items-page .my-lost-items-filters .lost-items-select-field select {
+  box-sizing: border-box;
+  font-size: 0.9rem;
+}
+
+body.my-lost-items-page .my-lost-items-filters .lost-items-keyword-field {
+  flex: 1 1 0;
+}
+
+body.my-lost-items-page .my-lost-items-filters .lost-items-keyword-field input {
+  padding-left: 2.7rem;
+}
+
+body.my-lost-items-page .my-lost-items-filters .lost-items-search-button {
+  width: auto;
+  min-width: 5.2rem;
+  flex: 0 0 auto;
+  padding: 0 0.9rem;
+  border-radius: 0 0.8rem 0.8rem 0;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+body.my-lost-items-page .my-lost-items-filters .lost-items-search-button:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 3px solid var(--sc-brand-teal-dark);
+  outline-offset: 2px;
+}
+
+body.my-lost-items-page .my-reported-items-grid {
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: auto;
+  gap: 1rem;
+}
+
+body.my-lost-items-page .my-reported-items-grid .my-report-item-card {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: minmax(14rem, 30%) minmax(0, 1fr);
+  align-items: stretch;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #e1e7ee;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0.35rem 1rem rgba(20, 33, 65, 0.06);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform 180ms ease-out,
+    border-color 180ms ease-out,
+    box-shadow 180ms ease-out;
+}
+
+body.my-lost-items-page .my-reported-items-grid .my-report-item-card:hover {
+  transform: translateY(-2px);
+  border-color: #b7d9dc;
+  box-shadow: 0 0.45rem 1rem rgba(20, 33, 65, 0.08);
+}
+
+body.my-lost-items-page .my-reported-items-grid .my-report-item-card:hover h3 {
+  color: #1c2a59;
+}
+
+body.my-lost-items-page .my-reported-items-grid .my-report-item-card:focus-visible {
+  outline: 3px solid var(--sc-brand-teal-dark);
+  outline-offset: 3px;
+}
+
+body.my-lost-items-page .my-report-item-card > .item-api-image {
+  position: relative;
+  width: 100%;
+  height: auto;
+  min-height: 14rem;
+  overflow: hidden;
+  border-radius: 0;
+  background: #eef2f6;
+}
+
+body.my-lost-items-page .my-report-item-card > .item-api-image::before {
+  display: none;
+}
+
+body.my-lost-items-page .my-report-item-card .item-detail {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 1.35rem 1.5rem;
+  background: #fff;
+}
+
+body.my-lost-items-page .my-report-item-card .item-detail h3 {
+  margin: 0;
+  color: #1c2a59;
+  font-size: 1.2rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+body.my-lost-items-page .my-report-item-card .my-report-review-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.7rem;
+  margin: 0;
+  color: #718096;
+  font-size: 0.78rem;
+}
+
+body.my-lost-items-page .my-report-review-label {
+  display: inline-flex;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid #dfe5ec;
+  border-radius: 999px;
+  background: #f5f7fa;
+  color: #526174;
+  font-weight: 700;
+}
+
+body.my-lost-items-page .my-report-review-label.is-approved {
+  border-color: #b8e3cf;
+  background: #e5f5ee;
+  color: #17684d;
+}
+
+body.my-lost-items-page .my-report-review-label.is-pending {
+  border-color: #f0d99c;
+  background: #fff4d6;
+  color: #795500;
+}
+
+body.my-lost-items-page .my-report-review-label.is-rejected {
+  border-color: #f0cbc7;
+  background: #fff0ef;
+  color: #9d3932;
+}
+
+body.my-lost-items-page .my-report-item-card .item-detail > p:not(.my-report-review-status) {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: #59677a;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+body.my-lost-items-page .my-report-item-card .item-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  margin-top: 0.2rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid #edf0f4;
+  border-bottom: 1px solid #edf0f4;
+}
+
+body.my-lost-items-page .my-report-item-card .item-icons > div {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+body.my-lost-items-page .my-report-item-card .item-icons svg {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+  color: #0e8e9b;
+}
+
+body.my-lost-items-page .my-report-item-card .item-icons p {
+  margin: 0;
+  color: #526174;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+body.my-lost-items-page .my-report-item-card .card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.25rem;
+}
+
+body.my-lost-items-page .my-report-item-card .views,
+body.my-lost-items-page .my-report-item-card .view-details {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #526174;
+}
+
+body.my-lost-items-page .my-report-item-card .views svg,
+body.my-lost-items-page .my-report-item-card .view-details svg {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+}
+
+body.my-lost-items-page .my-report-item-card .views p,
+body.my-lost-items-page .my-report-item-card .view-details p {
+  margin: 0;
+  font-size: 0.78rem;
+}
+
+body.my-lost-items-page .my-report-item-card .view-details {
+  color: #087c87;
+  font-weight: 700;
+}
+
+.my-report-detail {
+  max-width: 1180px;
+}
+
+.my-report-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.65rem 0.45rem 0;
+}
+
+.my-report-back svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.my-report-summary {
+  align-items: center;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  border-color: #e1e7ee;
+  box-shadow: 0 0.4rem 1.2rem rgba(20, 33, 65, 0.055);
+}
+
+.my-report-summary-copy {
+  min-width: 0;
+}
+
+.my-report-summary h1 {
+  margin-bottom: 0.85rem;
+  font-size: clamp(1.55rem, 2.5vw, 2.15rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.my-report-status-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.my-report-status-badge {
+  display: inline-flex;
+  min-height: 1.85rem;
+  align-items: center;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid #dfe5ec;
+  border-radius: 999px;
+  background: #f5f7fa;
+  color: #526174;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.my-report-status-badge.is-approved,
+.my-report-status-badge.is-recovered,
+.my-report-status-badge.is-available,
+.my-report-status-badge.is-resolved {
+  border-color: #b8e3cf;
+  background: #e5f5ee;
+  color: #17684d;
+}
+
+.my-report-status-badge.is-unclaimed {
+  border-color: #e3c2f0;
+  background: #f7eafd;
+  color: #a93bc5;
+}
+
+.my-report-status-badge.is-pending {
+  border-color: #f0d99c;
+  background: #fff4d6;
+  color: #795500;
+}
+
+.my-report-status-badge.is-rejected,
+.my-report-status-badge.is-closed {
+  border-color: #f0cbc7;
+  background: #fff0ef;
+  color: #9d3932;
+}
+
+.my-report-status-badge.is-matched {
+  border-color: #c4dcf6;
+  background: #e7f2ff;
+  color: #245c93;
+}
+
+.my-report-status-badge.is-claimed {
+  border-color: #9ce0e3;
+  background: #e3fafa;
+  color: #078e96;
+}
+
+.my-report-views {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.8rem 0 0;
+  color: #64748b;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.my-report-views svg {
+  width: 1rem;
+  height: 1rem;
+  color: #0e8e9b;
+}
+
+.my-report-edit-toggle {
+  flex: 0 0 auto;
+}
+
+.my-report-photo-section,
+.my-report-facts {
+  border-color: #e1e7ee;
+  box-shadow: 0 0.35rem 1rem rgba(20, 33, 65, 0.045);
+}
+
+.my-report-section-heading {
+  margin-bottom: 0.25rem;
+}
+
+.my-report-section-heading > span {
+  color: #0e8e9b;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.my-report-section-heading h2 {
+  margin: 0.2rem 0 0;
+  color: #1c2a59;
+  font-size: 1.2rem;
+}
+
+.my-report-photo {
+  min-height: 14rem;
+  aspect-ratio: 4 / 3;
+  background: #f3f6f9;
+  object-fit: contain;
+}
+
+.my-report-photo-section .item-detail-photo-fallback {
+  min-height: 14rem;
+  border-radius: 0.75rem;
+}
+
+.my-report-facts h2 {
+  margin-top: 0;
+}
+
+.my-report-description {
+  margin: 1rem 0;
+  padding: 1rem;
+  border-left: 3px solid #0e8e9b;
+  border-radius: 0.55rem;
+  background: #f4f8fa;
+}
+
+.my-report-description h3,
+.my-report-keywords h3 {
+  margin: 0 0 0.35rem;
+  color: #1c2a59;
+  font-size: 0.85rem;
+}
+
+.my-report-description p,
+.my-report-keywords p {
+  margin: 0;
+  color: #526174;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.my-report-fact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.my-report-fact-grid > div {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid #e7ebf0;
+  border-radius: 0.65rem;
+  background: #fff;
+}
+
+.my-report-fact-grid dt {
+  margin-bottom: 0.25rem;
+  color: #778398;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.my-report-fact-grid dd {
+  margin: 0;
+  color: #293752;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.my-report-keywords {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #edf0f4;
+}
+
+@media (max-width: 760px) {
+  body.my-lost-items-page .my-reported-items-grid .my-report-item-card {
+    grid-template-columns: minmax(11rem, 34%) minmax(0, 1fr);
+  }
+
+  .my-report-summary {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 860px) {
+  .my-report-detail {
+    margin-left: 0;
+    padding: 86px 24px 36px;
+  }
+}
+
+@media (max-width: 560px) {
+  body.my-lost-items-page .my-reported-items-grid .my-report-item-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.my-lost-items-page .my-report-item-card > .item-api-image {
+    height: 14rem;
+    min-height: 14rem;
+  }
+
+  body.my-lost-items-page .my-report-item-card .item-detail {
+    padding: 1.1rem;
+  }
+
+  .my-report-fact-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .my-report-edit-toggle {
+    width: 100%;
+  }
+
+  .my-report-detail {
+    padding: 77px 14px 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.my-lost-items-page .my-reported-items-grid .my-report-item-card {
+    transition: none;
   }
 }

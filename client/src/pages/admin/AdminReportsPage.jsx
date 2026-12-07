@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { AdminPageHeading } from '../../components/admin/AdminPageElements.jsx'
 import useDashboardPageMetadata from '../../hooks/useDashboardPageMetadata.js'
 import {
@@ -7,6 +7,10 @@ import {
   listAdminReports,
   moderateAdminReport,
 } from '../../services/api/adminService.js'
+import {
+  createItemViewVisitId,
+  recordItemView,
+} from '../../services/api/itemsService.js'
 import '../../styles/claims-admin.css'
 
 const pageSize = 12
@@ -25,6 +29,13 @@ function formatStatus(value) {
     .replace(/\b\w/g, (letter) => letter.toUpperCase())
 }
 
+function statusClass(value) {
+  return String(value || 'unknown')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+}
+
 function formatDate(value) {
   const date = new Date(value)
   return Number.isNaN(date.getTime())
@@ -37,6 +48,8 @@ function AdminReportsPage({ initialStatus = '' }) {
     'admin-dashboard-page',
   ])
   const [searchParams] = useSearchParams()
+  const location = useLocation()
+  const [viewVisitId] = useState(createItemViewVisitId)
   const [status, setStatus] = useState(initialStatus || searchParams.get('status') || 'pending')
   const [type, setType] = useState('')
   const [searchInput, setSearchInput] = useState('')
@@ -46,7 +59,9 @@ function AdminReportsPage({ initialStatus = '' }) {
   const [resource, setResource] = useState(null)
   const [reloadVersion, setReloadVersion] = useState(0)
   const [selectedId, setSelectedId] = useState('')
+  const [detailVisitId, setDetailVisitId] = useState(0)
   const [detailResource, setDetailResource] = useState(null)
+  const [viewTrackingErrorKey, setViewTrackingErrorKey] = useState('')
   const [reason, setReason] = useState('')
   const [pendingAction, setPendingAction] = useState(false)
   const [feedback, setFeedback] = useState('')
@@ -57,7 +72,9 @@ function AdminReportsPage({ initialStatus = '' }) {
   const result = resource?.key === requestKey ? resource : null
   const loadError = result?.error || ''
   const reports = result?.reports || []
-  const detailKey = `${selectedId}:${reloadVersion}`
+  const detailKey = `${selectedId}:${reloadVersion}:${detailVisitId}`
+  const viewTrackingKey =
+    `${viewVisitId}:admin:${selectedId}:${location.key}:${detailVisitId}`
   const detailLoading =
     Boolean(selectedId) && detailResource?.key !== detailKey
   const detail =
@@ -121,11 +138,38 @@ function AdminReportsPage({ initialStatus = '' }) {
     getAdminReport(selectedId, { signal: controller.signal })
       .then((response) => {
         if (active) {
+          const item = response?.item || null
           setDetailResource({
             key: detailKey,
-            item: response?.item || null,
+            item,
             error: '',
           })
+          if (item) {
+            recordItemView(
+              item.id,
+              `${viewVisitId}:admin:${location.key}:${detailVisitId}`,
+              { authenticated: true },
+            )
+              .then((viewResult) => {
+                const views = viewResult?.item?.views
+                if (!active || !Number.isSafeInteger(views)) {
+                  return
+                }
+                setViewTrackingErrorKey((current) =>
+                  current === viewTrackingKey ? '' : current,
+                )
+                setDetailResource((current) =>
+                  current?.key === detailKey && current.item
+                    ? { ...current, item: { ...current.item, views } }
+                    : current,
+                )
+              })
+              .catch(() => {
+                if (active) {
+                  setViewTrackingErrorKey(viewTrackingKey)
+                }
+              })
+          }
         }
       })
       .catch((error) => {
@@ -142,7 +186,14 @@ function AdminReportsPage({ initialStatus = '' }) {
       active = false
       controller.abort()
     }
-  }, [detailKey, selectedId])
+  }, [
+    detailKey,
+    detailVisitId,
+    location.key,
+    selectedId,
+    viewTrackingKey,
+    viewVisitId,
+  ])
 
   const refresh = () => setReloadVersion((version) => version + 1)
 
@@ -261,33 +312,91 @@ function AdminReportsPage({ initialStatus = '' }) {
         ) : (
           <section className="admin-workflow-list" aria-label="Report moderation queue">
             {reports.map((report) => (
-              <article className="admin-workflow-card" key={report.id}>
-                <header className="admin-workflow-card-header">
-                  <div>
-                    <h2>{report.title}</h2>
-                    <p>
-                      {formatStatus(report.reportType)} · {report.category || 'Uncategorized'} ·{' '}
-                      {report.location || 'Location unavailable'} · Submitted {formatDate(report.submittedAt)}
-                    </p>
+              <article className="admin-workflow-card admin-report-card" key={report.id}>
+                <div className="admin-report-card-main">
+                  <div className="admin-report-card-media">
+                    {report.photoUrl && (
+                      <img
+                        src={report.photoUrl}
+                        alt={`${report.title} report`}
+                        onError={(event) => {
+                          event.currentTarget.hidden = true
+                          event.currentTarget.nextElementSibling?.removeAttribute('hidden')
+                        }}
+                      />
+                    )}
+                    <div className="admin-report-card-photo-placeholder" hidden={Boolean(report.photoUrl)}>
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="4" width="18" height="16" rx="2" />
+                        <circle cx="8.5" cy="9" r="1.5" />
+                        <path d="m21 15-5-5L5 20" />
+                      </svg>
+                      <span>No photo submitted</span>
+                    </div>
                   </div>
-                  <span className="admin-workflow-badge">
-                    {formatStatus(report.moderationStatus)}
-                  </span>
-                </header>
-                <button
-                  className="admin-workflow-button"
-                  type="button"
-                  aria-expanded={selectedId === report.id}
-                  onClick={() => {
-                    setSelectedId((current) => current === report.id ? '' : report.id)
-                    setDetailResource(null)
-                    setActionError('')
-                    setFeedback('')
-                    setReason('')
-                  }}
-                >
-                  {selectedId === report.id ? 'Close details' : 'Review report'}
-                </button>
+                  <div className="admin-report-card-content">
+                    <header className="admin-report-card-header">
+                      <div className="admin-report-card-heading">
+                        <div className="admin-report-card-flags">
+                          <span className={`admin-report-type-flag is-${statusClass(report.reportType)}`}>
+                            {formatStatus(report.reportType)}
+                          </span>
+                          <span className="admin-report-category-flag">
+                            {report.category || 'Uncategorized'}
+                          </span>
+                        </div>
+                        <h2>{report.title}</h2>
+                      </div>
+                      <span className={`admin-workflow-badge is-${statusClass(report.moderationStatus)}`}>
+                        {formatStatus(report.moderationStatus)}
+                      </span>
+                    </header>
+                    <div className="admin-report-card-meta">
+                      <span className="admin-report-location">
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                          <circle cx="12" cy="10" r="2.5" />
+                        </svg>
+                        {report.location || 'Location unavailable'}
+                      </span>
+                      <span>Submitted {formatDate(report.submittedAt)}</span>
+                    </div>
+                    <button
+                      className="admin-workflow-button admin-report-review-button"
+                      type="button"
+                      aria-expanded={selectedId === report.id}
+                      onClick={() => {
+                        if (selectedId !== report.id) {
+                          setDetailVisitId((current) => current + 1)
+                        }
+                        setSelectedId((current) => current === report.id ? '' : report.id)
+                        setDetailResource(null)
+                        setViewTrackingErrorKey('')
+                        setActionError('')
+                        setFeedback('')
+                        setReason('')
+                      }}
+                    >
+                      {selectedId === report.id ? 'Close details' : 'Review report'}
+                    </button>
+                  </div>
+                </div>
                 {selectedId === report.id && (
                   <div className="admin-workflow-detail-panel">
                     {detailLoading ? (
@@ -308,6 +417,10 @@ function AdminReportsPage({ initialStatus = '' }) {
                       </div>
                     ) : detail ? (
                       <>
+                        <p><strong>Views:</strong> {detail.views ?? 0}</p>
+                        {viewTrackingErrorKey === viewTrackingKey && (
+                          <p role="status">The view count could not be updated.</p>
+                        )}
                         <p className="admin-workflow-detail">{detail.description}</p>
                         <p>
                           <strong>Keywords:</strong>{' '}

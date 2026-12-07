@@ -19,11 +19,11 @@ test('guest navigation contains only shared public destinations', () => {
   )
 })
 
-test('guest controls hide reporting, notifications, and the account dropdown', () => {
+test('guest controls show reporting but hide notifications and the account dropdown', () => {
   assert.deepEqual(
     getPublicHeaderControls({ authenticated: false, role: 'admin' }),
     {
-      showReportAction: false,
+      showReportAction: true,
       showNotifications: false,
       showAccountMenu: false,
       dashboardPath: null,

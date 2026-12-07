@@ -11,6 +11,7 @@ The backend requires these variables in `server/.env`:
 | `NODE_ENV` | `development`, `test`, or `production`. |
 | `SUPABASE_URL` | Supabase project URL. HTTPS is required except for local development URLs. |
 | `SUPABASE_PUBLISHABLE_KEY` or `SUPABASE_ANON_KEY` | Project's public/publishable key. If both are set, the publishable key is used. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only Supabase service-role key used only by the approved-report view counter. |
 
 From `server/`, copy `.env.example` to `.env`, then replace the Supabase placeholders with values from a development project:
 
@@ -18,11 +19,12 @@ From `server/`, copy `.env.example` to `.env`, then replace the Supabase placeho
 Copy-Item .env.example .env
 ```
 
-Never put a service-role/secret key in either public-key variable. No service-role key is required or supported by this integration. `.env` is ignored by Git; `.env.example` contains placeholders only. Startup validates required values and URL shape but does not contact Supabase, so a placeholder is not proof of connectivity. The public health endpoint also does not probe Supabase.
+Never put a service-role/secret key in either public-key variable or any frontend `VITE_` variable. The backend requires a separate service-role key for guest view tracking; it uses that client only for the guarded `record_item_view` RPC. `.env` is ignored by Git; `.env.example` contains placeholders only. Startup validates required values and URL shape but does not contact Supabase, so a placeholder is not proof of connectivity. The public health endpoint also does not probe Supabase.
 
 ## Client and authentication flow
 
 - `src/config/supabase.js` creates one server-level client with the public key for `auth.getUser(token)`.
+- A separate server-only client uses `SUPABASE_SERVICE_ROLE_KEY` only when a guest records a view. The database function still restricts that path to approved reports; user-authenticated requests continue to use their request-scoped client.
 - `src/middleware/auth.middleware.js` requires a Bearer access token and asks Supabase Auth to validate it. It does not decode JWTs or trust request-supplied identity/role values.
 - After successful verification, the middleware attaches only the verified user ID and email to `req.user` and creates a request-scoped Supabase client that forwards that same token as its `Authorization` header.
 - Database calls through `req.supabase` therefore run with the authenticated user's claims and remain subject to PostgreSQL RLS. The client disables session persistence and token refresh; Express does not keep user sessions.
@@ -39,6 +41,7 @@ The migration allows only `user` and `admin`; clients cannot update the role col
 - `GET /api/v1/health` remains public and does not check Supabase connectivity.
 - `GET /api/v1/auth/me` requires a valid access token. It returns verified ID/email and the caller's `full_name`, `faculty`, and database role. It omits credentials, Auth metadata, phone, and student ID.
 - `GET /api/v1/admin/access-check` requires a valid token and a database profile role of `admin`.
+- `GET /api/v1/categories` returns active category options. `GET /api/v1/admin/categories`, `POST /api/v1/admin/categories`, and `PATCH /api/v1/admin/categories/:categoryId` require the database-verified admin role. The category write RPCs independently verify `auth.uid()` and `is_admin()` and create audit entries in the same transaction.
 
 The database Auth trigger creates a profile before signup completes and copies only string `full_name`, `student_id`, `faculty`, and `phone` values from Auth user metadata. If profile insertion fails a table constraint (including a duplicate student ID), the Auth user creation transaction fails rather than leaving an account without a profile. A migration backfills missing profiles for existing Auth users without changing existing profile records. The API continues to read the trusted profile and role from `public.profiles`; it does not use Auth metadata for authorization.
 
@@ -68,9 +71,9 @@ Tests mock Supabase Auth, profile queries, and the SDK's HTTP request. They cove
 
 ## Security and limitations
 
-- Keep the publishable/anon key and URL in backend environment configuration, never in source control or API output. Do not configure a service-role/secret key.
+- Keep both Supabase keys in backend environment configuration, never in source control or API output. The service-role key is required only on the backend and must never be exposed to the browser.
 - Continue to use the request-scoped client for user data. Do not replace it with a privileged client to bypass RLS.
 - The database migration, not JWT metadata, is the source of role authorization. Auth user identity is only accepted after `auth.getUser` succeeds.
 - Access tokens are not refreshed or persisted by this backend. The caller must send a currently valid token.
 - The local tests are mocked; there is no configured Supabase project in this milestone. Real Auth, RLS, and managed Storage behavior still require development-project verification.
-- The React client now uses Supabase Auth and its existing API client for `/api/v1/auth/me`. Business-specific item, claim, messaging, and admin integrations remain later milestones. Live Auth and RLS behavior still requires verification against a configured development project.
+- The React client uses Supabase Auth and the backend APIs for categories, item reports, claims, and admin workflows. Messaging remains a later milestone. Live Auth, RLS, and category-management behavior still requires verification against a configured development project; apply and validate the additive category-management migration through the normal database deployment process.

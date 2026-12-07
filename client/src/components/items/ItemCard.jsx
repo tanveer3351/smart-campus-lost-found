@@ -1,13 +1,20 @@
 import { Link } from 'react-router-dom'
 import Reveal from '../common/Reveal.jsx'
+import '../../styles/item-card.css'
 
 function ItemCard({ item, kind, hidden, to, isOwner = false }) {
   const isFound = kind === 'found'
   const detailPath = isFound ? '/found-item-details' : '/lost-item-details'
+  const moderationStatus = item.moderationStatus || 'Unavailable'
+  const moderationStatusClass = String(moderationStatus)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
   const cardClasses = [
     'lost-boxes',
     isFound ? 'found-boxes' : '',
     'lost-items-card',
+    isOwner ? 'my-report-item-card' : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -87,7 +94,10 @@ function ItemCard({ item, kind, hidden, to, isOwner = false }) {
         <h3>{item.title}</h3>
         {isOwner && (
           <p className="my-report-review-status">
-            Submitted {item.submissionDate} | Review: {item.moderationStatus}
+            <span>Submitted {item.submissionDate}</span>
+            <span className={`my-report-review-label is-${moderationStatusClass}`}>
+              Review: {moderationStatus}
+            </span>
           </p>
         )}
         <p>{item.description}</p>

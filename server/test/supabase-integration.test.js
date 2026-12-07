@@ -9,10 +9,17 @@ process.env.CLIENT_ORIGIN = 'http://localhost:5173'
 process.env.NODE_ENV = 'test'
 process.env.SUPABASE_URL = 'https://unit-test.supabase.co'
 process.env.SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_unit_test_key'
+process.env.SUPABASE_SERVICE_ROLE_KEY = 'sb_secret_unit_test_key'
 delete process.env.SUPABASE_ANON_KEY
 
 const { createApp } = await import('../src/app.js')
-const { createUserSupabaseClient } = await import('../src/config/supabase.js')
+const { createPublicStatsController } = await import(
+  '../src/controllers/publicStats.controller.js'
+)
+const {
+  createUserSupabaseClient,
+  supabaseServiceRoleClient,
+} = await import('../src/config/supabase.js')
 
 const users = {
   userToken: {
@@ -373,17 +380,100 @@ test('the real user-scoped client forwards the access token on database requests
   }
 })
 
+test('the service-role client does not send new secret keys as bearer tokens', async () => {
+  const originalFetch = globalThis.fetch
+  let authorizationHeader
+  let apiKeyHeader
+
+  globalThis.fetch = async (_url, init) => {
+    const headers = new Headers(init.headers)
+    authorizationHeader = headers.get('authorization')
+    apiKeyHeader = headers.get('apikey')
+    return new Response('[]', {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    })
+  }
+
+  try {
+    const result = await supabaseServiceRoleClient
+      .from('items')
+      .select('id')
+      .limit(1)
+
+    assert.equal(result.error, null)
+    assert.equal(apiKeyHeader, 'sb_secret_unit_test_key')
+    assert.equal(authorizationHeader, null)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
+test('active-user stats query works with the server-side service-role client', async () => {
+  const originalFetch = globalThis.fetch
+  let capturedRequest
+
+  globalThis.fetch = async (input, init) => {
+    const requestUrl = input instanceof Request ? input.url : String(input)
+    const headers = new Headers(init.headers)
+    capturedRequest = {
+      url: new URL(requestUrl),
+      method: init.method,
+      apiKey: headers.get('apikey'),
+      authorization: headers.get('authorization'),
+      prefer: headers.get('prefer'),
+    }
+    return new Response(null, {
+      status: 200,
+      headers: { 'content-range': '0-0/37' },
+    })
+  }
+
+  try {
+    const controller = createPublicStatsController({
+      serviceRoleSupabaseClient: supabaseServiceRoleClient,
+    })
+    const response = {
+      statusCode: 200,
+      status(code) {
+        this.statusCode = code
+        return this
+      },
+      json(body) {
+        this.body = body
+        return this
+      },
+    }
+
+    await controller.getActiveUserCount({}, response)
+
+    assert.equal(response.statusCode, 200)
+    assert.deepEqual(response.body.data, { count: 37 })
+    assert.equal(capturedRequest.url.pathname, '/rest/v1/profiles')
+    assert.equal(capturedRequest.url.searchParams.get('select'), 'id')
+    assert.equal(capturedRequest.url.searchParams.get('role'), 'eq.user')
+    assert.equal(capturedRequest.method, 'HEAD')
+    assert.equal(capturedRequest.apiKey, 'sb_secret_unit_test_key')
+    assert.equal(capturedRequest.authorization, null)
+    assert.match(capturedRequest.prefer, /count=exact/)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
 test('missing Supabase configuration fails with sanitized guidance', () => {
   const childEnv = { ...process.env }
   delete childEnv.SUPABASE_URL
   delete childEnv.SUPABASE_PUBLISHABLE_KEY
   delete childEnv.SUPABASE_ANON_KEY
+  delete childEnv.SUPABASE_SERVICE_ROLE_KEY
 
   const result = validateEnvironment(childEnv)
 
   assert.notEqual(result.status, 0)
   assert.match(result.stderr, /SUPABASE_URL is required/)
   assert.match(result.stderr, /SUPABASE_PUBLISHABLE_KEY or SUPABASE_ANON_KEY is required/)
+  assert.match(result.stderr, /SUPABASE_SERVICE_ROLE_KEY must be configured/)
   assert.equal(result.stderr.includes('sb_publishable_unit_test_key'), false)
 })
 

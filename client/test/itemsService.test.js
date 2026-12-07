@@ -129,3 +129,48 @@ test('creates reports and manages photos with authenticated FormData requests', 
   assert.equal(calls[1].body, replacement)
   assert.equal(calls[2].body, undefined)
 })
+
+test('deduplicates report view tracking per page visit and supports authenticated details', async () => {
+  const calls = []
+  const client = {
+    post(path, body, options) {
+      calls.push({ path, body, options })
+      return Promise.resolve({ item: { id: 'report-id', views: 1 } })
+    },
+  }
+  const service = createItemsApiService(client)
+
+  const firstVisit = service.recordItemView('report/id', 'visit-1')
+  const duplicateVisit = service.recordItemView('report/id', 'visit-1')
+  await Promise.all([firstVisit, duplicateVisit])
+  await service.recordItemView('report/id', 'visit-2', {
+    authenticated: true,
+  })
+
+  assert.equal(firstVisit, duplicateVisit)
+  assert.deepEqual(calls, [
+    {
+      path: 'items/report%2Fid/views',
+      body: undefined,
+      options: {},
+    },
+    {
+      path: 'items/report%2Fid/views',
+      body: undefined,
+      options: { auth: true },
+    },
+  ])
+})
+
+test('report view tracking failures remain visible to callers for graceful handling', async () => {
+  const service = createItemsApiService({
+    post() {
+      return Promise.reject(new Error('Tracking unavailable'))
+    },
+  })
+
+  await assert.rejects(
+    service.recordItemView('report-id', 'visit-failure'),
+    /Tracking unavailable/,
+  )
+})

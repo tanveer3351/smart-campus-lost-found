@@ -66,6 +66,6 @@ export function toItemViewModel(item, index = 0, { isOwner = false } = {}) {
     cardStatusClass: `${statusKey}-flag`,
     imageClass: `img-${(index % 3) + 1} item-api-image`,
     photoUrl: item.photoUrl || null,
-    views: 0,
+    views: Number(item.views ?? 0),
   }
 }

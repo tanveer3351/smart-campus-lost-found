@@ -1,9 +1,13 @@
 import { useMemo, useState } from 'react'
 import { AdminSearchBar } from '../../components/admin/AdminListControls.jsx'
-import { AdminPageHeading, AdminPrototypeNotice } from '../../components/admin/AdminPageElements.jsx'
-import { itemCategories } from '../../data/items.js'
+import { AdminPageHeading } from '../../components/admin/AdminPageElements.jsx'
 import useAdminSearch from '../../hooks/useAdminSearch.js'
+import useCategories from '../../hooks/useCategories.js'
 import useDashboardPageMetadata from '../../hooks/useDashboardPageMetadata.js'
+import {
+  createAdminCategory,
+  updateAdminCategory,
+} from '../../services/api/categoriesService.js'
 
 const noFilters = []
 
@@ -11,56 +15,125 @@ function AdminCategoriesPage() {
   useDashboardPageMetadata('Categories | Admin | Smart Campus Lost & Found', [
     'admin-dashboard-page',
   ])
-  const [categoryNames, setCategoryNames] = useState(itemCategories)
+  const {
+    categories: savedCategories,
+    error: loadError,
+    isLoading,
+    refetch,
+  } = useCategories({ admin: true })
   const [isAddingCategory, setIsAddingCategory] = useState(false)
+  const [editingCategoryId, setEditingCategoryId] = useState('')
   const [categoryName, setCategoryName] = useState('')
   const [categoryError, setCategoryError] = useState('')
   const [categoryFeedback, setCategoryFeedback] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
+  const [busyCategoryId, setBusyCategoryId] = useState('')
+  const [actionError, setActionError] = useState('')
   const categories = useMemo(
     () =>
-      categoryNames.map((name) => {
-        const initial = name.charAt(0).toUpperCase()
-        return {
-          initial,
-          name,
-          searchText: `${initial} ${name}`,
-        }
-      }),
-    [categoryNames],
+      savedCategories.map((category) => ({
+        ...category,
+        initial: category.name.charAt(0).toUpperCase(),
+        searchText: `${category.name} ${category.isActive ? 'active' : 'inactive'}`,
+      })),
+    [savedCategories],
   )
+  const activeCount = savedCategories.filter((category) => category.isActive).length
   const search = useAdminSearch(
     categories,
-    'Search the preview category options.',
+    `${activeCount} active ${activeCount === 1 ? 'category' : 'categories'}`,
     noFilters,
   )
 
-  const submitCategory = (event) => {
-    event.preventDefault()
-    const newName = categoryName.trim()
+  const openAddForm = () => {
+    setEditingCategoryId('')
+    setCategoryName('')
+    setIsAddingCategory(true)
+    setCategoryError('')
+    setActionError('')
+    setCategoryFeedback('')
+  }
 
-    if (!newName) {
-      setCategoryError('Enter a category name.')
-      setCategoryFeedback('')
-      return
-    }
+  const openEditForm = (category) => {
+    setEditingCategoryId(category.id)
+    setCategoryName(category.name)
+    setIsAddingCategory(false)
+    setCategoryError('')
+    setActionError('')
+    setCategoryFeedback('')
+  }
 
-    const isDuplicate = categoryNames.some(
-      (name) => name.toLocaleLowerCase() === newName.toLocaleLowerCase(),
-    )
-    if (isDuplicate) {
-      setCategoryError('That category already exists.')
-      setCategoryFeedback('')
-      return
-    }
-
-    setCategoryNames((currentNames) => [...currentNames, newName])
+  const closeForm = () => {
+    setIsAddingCategory(false)
+    setEditingCategoryId('')
     setCategoryName('')
     setCategoryError('')
-    setIsAddingCategory(false)
-    search.setSearchValue('')
-    setCategoryFeedback(
-      `"${newName}" was added to this page's preview only; it is not saved or shared.`,
-    )
+  }
+
+  const submitCategory = async (event) => {
+    event.preventDefault()
+    const newName = categoryName.trim()
+    if (!newName || Array.from(newName).length > 40) {
+      setCategoryError('Enter a category name between 1 and 40 characters.')
+      return
+    }
+
+    setIsSaving(true)
+    setCategoryError('')
+    setCategoryFeedback('')
+    try {
+      if (editingCategoryId) {
+        await updateAdminCategory(editingCategoryId, {
+          name: newName,
+          isActive:
+            savedCategories.find(({ id }) => id === editingCategoryId)?.isActive
+            ?? true,
+        })
+        setCategoryFeedback(`"${newName}" was updated.`)
+      } else {
+        await createAdminCategory(newName)
+        setCategoryFeedback(`"${newName}" was added and is available in report forms.`)
+      }
+      closeForm()
+      search.setSearchValue('')
+      refetch()
+    } catch (error) {
+      setCategoryError(error?.message || 'The category could not be saved.')
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const toggleCategoryActive = async (category) => {
+    const nextIsActive = !category.isActive
+    if (
+      !nextIsActive
+      && !window.confirm(
+        `Deactivate "${category.name}"? Existing reports keep this category, but it will no longer be offered for new reports.`,
+      )
+    ) {
+      return
+    }
+
+    setBusyCategoryId(category.id)
+    setActionError('')
+    setCategoryFeedback('')
+    try {
+      await updateAdminCategory(category.id, {
+        name: category.name,
+        isActive: nextIsActive,
+      })
+      setCategoryFeedback(
+        nextIsActive
+          ? `"${category.name}" is active and available in report forms.`
+          : `"${category.name}" was deactivated. Existing reports are unchanged.`,
+      )
+      refetch()
+    } catch (error) {
+      setActionError(error?.message || 'The category status could not be updated.')
+    } finally {
+      setBusyCategoryId('')
+    }
   }
 
   return (
@@ -68,42 +141,46 @@ function AdminCategoriesPage() {
       <div className="admin-dashboard-content">
         <AdminPageHeading
           title="Categories"
-          description="Review the available category options and add entries to this page's preview."
+          description="Manage the options people use to describe lost and found items."
           badge="CATEGORY MANAGEMENT"
         />
-        <AdminPrototypeNotice label="Frontend-only preview">
-          New categories remain in this page's temporary state. They are not saved, shared, or
-          added to report forms.
-        </AdminPrototypeNotice>
 
         <section
           className="dashboard-panel admin-content-panel admin-category-list"
           aria-labelledby="category-list-title"
+          aria-busy={isLoading}
         >
           <div className="admin-list-heading">
             <div>
-              <p className="admin-section-kicker">CURRENT FORM OPTIONS</p>
-              <h2 id="category-list-title">Categories in use</h2>
+              <p className="admin-section-kicker">SHARED REPORT OPTIONS</p>
+              <h2 id="category-list-title">Item categories</h2>
             </div>
             <button
               className="admin-add-category-button"
               type="button"
               aria-expanded={isAddingCategory}
               aria-controls={isAddingCategory ? 'admin-category-form' : undefined}
-              onClick={() => {
-                setIsAddingCategory(true)
-                setCategoryError('')
-                setCategoryFeedback('')
-              }}
+              onClick={openAddForm}
             >
               Add category
             </button>
           </div>
           <p className="admin-panel-description">
-            The built-in options are shared by existing forms. Categories added here affect only
-            this page until a shared category source is connected.
+            Active categories appear in report forms and search filters. Deactivating a category
+            keeps it on existing reports.
           </p>
-          {isAddingCategory && (
+
+          {loadError && (
+            <div className="admin-category-load-error" role="alert">
+              <span>{loadError.message || 'Categories could not be loaded.'}</span>
+              <button type="button" onClick={refetch}>Try again</button>
+            </div>
+          )}
+          {actionError && (
+            <p className="admin-category-error" role="alert">{actionError}</p>
+          )}
+
+          {(isAddingCategory || editingCategoryId) && (
             <form
               className="admin-category-form"
               id="admin-category-form"
@@ -111,7 +188,9 @@ function AdminCategoriesPage() {
               onSubmit={submitCategory}
             >
               <div className="admin-category-form-field">
-                <label htmlFor="admin-category-name">Category name</label>
+                <label htmlFor="admin-category-name">
+                  {editingCategoryId ? 'Category name' : 'New category name'}
+                </label>
                 <input
                   autoFocus
                   id="admin-category-name"
@@ -126,6 +205,7 @@ function AdminCategoriesPage() {
                     setCategoryName(event.target.value)
                     setCategoryError('')
                   }}
+                  disabled={isSaving}
                 />
                 {categoryError && (
                   <p className="admin-category-error" id="admin-category-error" role="alert">
@@ -133,22 +213,20 @@ function AdminCategoriesPage() {
                   </p>
                 )}
               </div>
-              <button className="admin-category-form-submit" type="submit">
-                Add category
+              <button className="admin-category-form-submit" type="submit" disabled={isSaving}>
+                {isSaving ? 'Saving...' : editingCategoryId ? 'Save changes' : 'Add category'}
               </button>
               <button
                 className="admin-category-form-cancel"
                 type="button"
-                onClick={() => {
-                  setIsAddingCategory(false)
-                  setCategoryName('')
-                  setCategoryError('')
-                }}
+                onClick={closeForm}
+                disabled={isSaving}
               >
                 Cancel
               </button>
             </form>
           )}
+
           <p className="admin-category-feedback" role="status" aria-live="polite" hidden={!categoryFeedback}>
             {categoryFeedback}
           </p>
@@ -163,27 +241,57 @@ function AdminCategoriesPage() {
             statusText={search.statusText}
             searchPlaceholder="Search categories"
           />
-          <ul className="admin-category-grid" aria-label="Current item categories">
-            {categories.map((category) => (
-              <li
-                data-admin-search-item
-                hidden={!search.visibleRecords.includes(category)}
-                key={category.name}
-              >
-                <span className="admin-category-swatch" aria-hidden="true">
-                  {category.initial}
-                </span>
-                <span>{category.name}</span>
+
+          {isLoading && savedCategories.length === 0 ? (
+            <p className="admin-category-loading" role="status">Loading categories...</p>
+          ) : (
+            <ul className="admin-category-grid" aria-label="Item categories">
+              {search.visibleRecords.map((category) => (
+                <li
+                  className={category.isActive ? '' : 'is-inactive'}
+                  key={category.id}
+                >
+                  <span className="admin-category-swatch" aria-hidden="true">
+                    {category.initial}
+                  </span>
+                  <span className="admin-category-details">
+                    <strong>{category.name}</strong>
+                    <span className={`admin-category-status${category.isActive ? ' is-active' : ''}`}>
+                      {category.isActive ? 'Active' : 'Inactive'}
+                    </span>
+                  </span>
+                  <span className="admin-category-actions">
+                    <button
+                      type="button"
+                      onClick={() => openEditForm(category)}
+                      disabled={isSaving || Boolean(busyCategoryId)}
+                      aria-label={`Rename ${category.name}`}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      className={category.isActive ? 'is-danger' : 'is-reactivate'}
+                      onClick={() => toggleCategoryActive(category)}
+                      disabled={isSaving || Boolean(busyCategoryId)}
+                      aria-label={`${category.isActive ? 'Deactivate' : 'Reactivate'} ${category.name}`}
+                    >
+                      {busyCategoryId === category.id
+                        ? 'Saving...'
+                        : category.isActive
+                          ? 'Deactivate'
+                          : 'Reactivate'}
+                    </button>
+                  </span>
+                </li>
+              ))}
+              <li className="admin-category-search-empty" hidden={!search.hasNoResults}>
+                {savedCategories.length
+                  ? 'No categories match your search.'
+                  : 'No categories are available.'}
               </li>
-            ))}
-            <li className="admin-category-search-empty" hidden={!search.hasNoResults}>
-              No categories match your search.
-            </li>
-          </ul>
-          <p className="admin-category-footnote">
-            Preview additions stay on this page and do not update reports, filters, or other
-            users.
-          </p>
+            </ul>
+          )}
         </section>
 
         <section className="admin-policy-card" aria-labelledby="category-safety-title">
@@ -201,10 +309,10 @@ function AdminCategoriesPage() {
             </svg>
           </span>
           <div>
-            <h2 id="category-safety-title">Keep category changes consistent</h2>
+            <h2 id="category-safety-title">Changes stay consistent</h2>
             <p>
-              A shared category source is still needed before new categories update report forms,
-              search filters, or existing report records.
+              Category changes are saved for everyone. Deactivation is reversible and does not
+              remove or alter existing reports.
             </p>
           </div>
         </section>

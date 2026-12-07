@@ -24,6 +24,13 @@ function formatStatus(value) {
     .replace(/\b\w/g, (letter) => letter.toUpperCase())
 }
 
+function statusClass(value) {
+  return String(value || 'unknown')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+}
+
 function formatDate(value) {
   const date = new Date(value)
   return Number.isNaN(date.getTime())
@@ -76,6 +83,7 @@ function MyClaimsPage() {
       .toLocaleLowerCase()
     return !query || searchable.includes(query)
   })
+  const hasActiveFilters = Boolean(query || status)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -238,9 +246,19 @@ function MyClaimsPage() {
         {actionError && <p className="claim-feedback-error" role="alert">{actionError}</p>}
 
         {isLoading ? (
-          <p className="claims-empty-state" role="status">Loading your claims...</p>
+          <section className="claims-empty-state claims-loading-state" role="status">
+            <span className="claims-loading-indicator" aria-hidden="true" />
+            <h2>Loading your claims</h2>
+            <p>Your latest claim updates will appear here.</p>
+          </section>
         ) : loadError ? (
-          <section className="claims-empty-state" role="alert">
+          <section className="claims-empty-state claims-error-state" role="alert">
+            <span className="claims-empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 9v4m0 4h.01" />
+                <path d="M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13a2 2 0 0 0-3.4-.1Z" />
+              </svg>
+            </span>
             <h2>Claims could not be loaded</h2>
             <p>{loadError}</p>
             <button className="claims-clear-button" type="button" onClick={refreshClaims}>
@@ -259,6 +277,8 @@ function MyClaimsPage() {
                 claimStatus === 'pending' || claimStatus === 'needs_information'
               const needsInformation = claimStatus === 'needs_information'
               const item = claim.item
+              const reportType = item?.reportType || 'found'
+              const reportStatus = item?.status || 'unavailable'
               const detailPath =
                 item?.reportType === 'found'
                   ? `/found-item-details?item=${encodeURIComponent(item.id)}`
@@ -268,9 +288,50 @@ function MyClaimsPage() {
 
               return (
                 <article className="claims-card" key={claim.id}>
+                  <div className="claims-card-media">
+                    {item?.photoUrl && (
+                      <img
+                        className="claims-card-photo"
+                        src={item.photoUrl}
+                        alt={`${item.title || 'Claimed item'}`}
+                        loading="lazy"
+                        onError={(event) => {
+                          event.currentTarget.hidden = true
+                          const fallback = event.currentTarget.nextElementSibling
+                          if (fallback) {
+                            fallback.hidden = false
+                          }
+                        }}
+                      />
+                    )}
+                    <div
+                      className="claims-card-photo-fallback"
+                      hidden={Boolean(item?.photoUrl)}
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="2" />
+                        <circle cx="8.5" cy="9" r="1.5" />
+                        <path d="m21 15-5-5L5 20" />
+                      </svg>
+                      <span>{item ? 'No item photo' : 'Item unavailable'}</span>
+                    </div>
+                    {item && (
+                      <div className="claims-card-item-flags" aria-label="Item type and report status">
+                        <span className={`claims-item-type-flag is-${statusClass(reportType)}`}>
+                          {formatStatus(reportType)}
+                        </span>
+                        <span className={`claims-item-report-flag is-${statusClass(reportStatus)}`}>
+                          {formatStatus(reportStatus)}
+                        </span>
+                      </div>
+                    )}
+                  </div>
                   <div className="claims-card-details">
                     <div className="claims-card-badges">
-                      <span className={`claims-status-pill is-${claimStatus.replace(/_/g, '-')}`}>
+                      <span
+                        className={`claims-status-pill is-${statusClass(claimStatus)}`}
+                        aria-label={`Claim status: ${formatStatus(claimStatus)}`}
+                      >
                         {formatStatus(claimStatus)}
                       </span>
                     </div>
@@ -358,14 +419,40 @@ function MyClaimsPage() {
             })}
           </section>
         ) : (
-          <section className="claims-empty-state" role="status">
-            <h2>{query ? 'No claims match your search' : 'No claims yet'}</h2>
+          <section
+            className={`claims-empty-state${hasActiveFilters ? '' : ' is-no-claims'}`}
+            role="status"
+          >
+            <span className="claims-empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                {hasActiveFilters ? (
+                  <>
+                    <circle cx="10.8" cy="10.8" r="6.8" />
+                    <path d="m16 16 4.5 4.5" />
+                  </>
+                ) : (
+                  <>
+                    <path d="M4 5.5h16v13H4z" />
+                    <path d="M8 9h8M8 12h5" />
+                    <path d="m15.5 16 1.5 1.5 3-3" />
+                  </>
+                )}
+              </svg>
+            </span>
+            <span className="claims-empty-eyebrow">
+              {hasActiveFilters ? 'Search results' : 'Claim activity'}
+            </span>
+            <h2>
+              {hasActiveFilters
+                ? 'No claims match your filters'
+                : 'No claims yet'}
+            </h2>
             <p>
-              {query
-                ? 'Try another search term or change the status filter.'
-                : 'Claims you submit for found items will appear here with their review status.'}
+              {hasActiveFilters
+                ? 'Try a different search or status, or clear your filters to see all claims.'
+                : 'When you claim a found item, you can follow its review and respond to the reviewer here.'}
             </p>
-            {query || status ? (
+            {hasActiveFilters ? (
               <button
                 className="claims-clear-button"
                 type="button"
@@ -378,9 +465,17 @@ function MyClaimsPage() {
                 Clear filters
               </button>
             ) : (
-              <Link className="claims-item-link" to="/found-items">
+              <Link className="claims-item-link is-primary" to="/found-items">
                 Browse found items
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 12h14m-6-6 6 6-6 6" />
+                </svg>
               </Link>
+            )}
+            {!hasActiveFilters && (
+              <span className="claims-empty-note">
+                Your claim updates and reviewer notes will appear here.
+              </span>
             )}
           </section>
         )}

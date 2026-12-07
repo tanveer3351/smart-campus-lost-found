@@ -2,25 +2,25 @@ import { useEffect, useState } from 'react'
 import useDashboardPageMetadata from '../../hooks/useDashboardPageMetadata.js'
 import useAuth from '../../hooks/useAuth.js'
 import { getDashboardProfilePresentation } from '../../utils/dashboardProfile.js'
+import { UNIVERSITY_FACULTIES } from '../../data/universityFaculties.js'
 import {
   getEditableProfileValues,
   PROFILE_FIELD_LIMITS,
   validateProfileFields,
 } from '../../utils/profileValidation.js'
+import '../../styles/profile-page.css'
 
-const FACULTIES = [
-  ['cs', 'Computer Science'],
-  ['ba', 'Business Administration'],
-  ['cse', 'Computer System Engineering'],
-  ['math', 'Mathematics'],
-  ['edu', 'Education'],
-  ['media', 'Media and Communication'],
-  ['ee', 'Electrical Engineering'],
-  ['pe', 'Physical Education'],
-]
+function getFacultySelection(faculty = '') {
+  if (!faculty) {
+    return ''
+  }
+  return UNIVERSITY_FACULTIES.some(([value]) => value === faculty)
+    ? faculty
+    : 'other'
+}
 
 function SettingsPage() {
-  useDashboardPageMetadata('Profile Settings | Smart Campus Lost & Found', ['settings-page'])
+  useDashboardPageMetadata('Profile | Smart Campus Lost & Found', ['settings-page'])
 
   const {
     user,
@@ -31,26 +31,44 @@ function SettingsPage() {
     updateProfile,
   } = useAuth()
   const [profileForm, setProfileForm] = useState(null)
+  const [facultySelection, setFacultySelection] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
   const [status, setStatus] = useState('')
   const [isSaving, setIsSaving] = useState(false)
+  const [isEditing, setIsEditing] = useState(false)
   const [deleteValues, setDeleteValues] = useState({ password: '', reason: '' })
   const [deleteStatus, setDeleteStatus] = useState('')
   const accountPresentation = getDashboardProfilePresentation({ user, profile })
   const profileName = profile?.fullName?.trim() || 'Name not set'
   const phonePreview =
-    typeof profile?.phone === 'string' ? profile.phone.trim() : ''
-  const hasFacultyOption = FACULTIES.some(([value]) => value === profileForm?.faculty)
-
+    typeof profileForm?.phone === 'string' ? profileForm.phone.trim() : ''
   useEffect(() => {
     setProfileForm(profile ? getEditableProfileValues(profile) : null)
+    setFacultySelection(getFacultySelection(profile?.faculty))
   }, [profile])
 
   const updateField = (event) => {
     const { name, value } = event.target
+    if (name === 'faculty') {
+      setFacultySelection(value)
+      setProfileForm((current) => ({
+        ...current,
+        faculty:
+          value === 'other'
+            ? current?.faculty &&
+              !UNIVERSITY_FACULTIES.some(([facultyValue]) => facultyValue === current.faculty)
+              ? current.faculty
+              : ''
+            : value,
+      }))
+    } else if (name === 'otherFaculty') {
+      setProfileForm((current) => ({ ...current, faculty: value }))
+    } else {
+      setProfileForm((current) => ({ ...current, [name]: value }))
+    }
     setStatus('')
-    setFieldErrors((current) => ({ ...current, [name]: '' }))
-    setProfileForm((current) => ({ ...current, [name]: value }))
+    const errorField = name === 'otherFaculty' ? 'faculty' : name
+    setFieldErrors((current) => ({ ...current, [errorField]: '' }))
   }
 
   const saveProfile = async (event) => {
@@ -71,6 +89,7 @@ function SettingsPage() {
     try {
       await updateProfile(validation.values)
       setStatus('Your profile changes have been saved.')
+      setIsEditing(false)
     } catch (error) {
       if (error.code === 'DUPLICATE_STUDENT_ID') {
         setFieldErrors((current) => ({
@@ -82,6 +101,14 @@ function SettingsPage() {
     } finally {
       setIsSaving(false)
     }
+  }
+
+  const cancelProfileEdit = () => {
+    setProfileForm(profile ? getEditableProfileValues(profile) : null)
+    setFacultySelection(getFacultySelection(profile?.faculty))
+    setFieldErrors({})
+    setStatus('')
+    setIsEditing(false)
   }
 
   const handleDelete = () => {
@@ -106,13 +133,13 @@ function SettingsPage() {
               strokeLinecap="round"
               strokeLinejoin="round"
             >
-              <circle cx="12" cy="12" r="3" />
-              <path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1-.1 1.8Z" />
+              <circle cx="12" cy="8" r="3.5" />
+              <path d="M5 20a7 7 0 0 1 14 0" />
             </svg>
           </span>
           <span>
-            <h1>Profile Settings</h1>
-            <p>Manage the information connected to your campus account.</p>
+            <h1>Profile</h1>
+            <p>Manage your personal and academic details for your campus account.</p>
           </span>
         </header>
 
@@ -158,21 +185,58 @@ function SettingsPage() {
             )}
 
             <section className="settings-profile-card" aria-label="Account profile">
-              <span className="settings-profile-avatar" aria-hidden="true">
-                {accountPresentation.initials}
-              </span>
-              <div className="settings-profile-details">
-                <h2>{profileName}</h2>
-                <div className="settings-profile-meta">
-                  <span className="settings-role-badge">
-                    {profile.role?.toUpperCase() || 'ACCOUNT'}
-                  </span>
-                  <span className="settings-student-id">
-                    {profile.studentId || 'No Campus/Student ID'}
-                  </span>
+              <div className="settings-profile-identity">
+                <span className="settings-profile-avatar" aria-hidden="true">
+                  {accountPresentation.initials}
+                </span>
+                <div className="settings-profile-details">
+                  <h2>{profileName}</h2>
+                  <div className="settings-profile-meta">
+                    <span className="settings-role-badge">
+                      {profile.role?.toUpperCase() || 'ACCOUNT'}
+                    </span>
+                    <span className="settings-student-id">
+                      {profile.studentId || 'No Campus/Student ID'}
+                    </span>
+                  </div>
                 </div>
               </div>
+              {!isEditing && (
+                <button
+                  className="settings-edit-button"
+                  type="button"
+                  onClick={() => {
+                    setStatus('')
+                    setFieldErrors({})
+                    setIsEditing(true)
+                  }}
+                  disabled={!profileForm || profileLoading}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m14 5 5 5M4 20l4.3-.9L19 8.4a2.1 2.1 0 0 0-3-3L5.3 16.1 4 20Z" />
+                  </svg>
+                  Edit profile
+                </button>
+              )}
             </section>
+
+            {status && (
+              <p
+                className={`settings-form-status${status.includes('saved') ? ' is-success' : ' is-error'}`}
+                role={status.includes('saved') ? 'status' : 'alert'}
+                aria-live="polite"
+              >
+                {status}
+              </p>
+            )}
 
             <form
               id="settings-profile-form"
@@ -182,15 +246,15 @@ function SettingsPage() {
               <fieldset
                 className="settings-fieldset"
                 aria-labelledby="settings-personal-title"
-                disabled={!profileForm || isSaving || profileLoading}
+                disabled={!isEditing || !profileForm || isSaving || profileLoading}
               >
                 <h2 className="settings-fieldset-title" id="settings-personal-title">
-                  PERSONAL INFORMATION
+                  Personal information
                 </h2>
                 <div className="settings-field-grid">
                   <div className="settings-field">
                     <label htmlFor="settings-full-name">
-                      FULL NAME <span aria-hidden="true">*</span>
+                      Full name <span aria-hidden="true">*</span>
                     </label>
                     <input
                       id="settings-full-name"
@@ -214,7 +278,7 @@ function SettingsPage() {
                     )}
                   </div>
                   <div className="settings-field">
-                    <label htmlFor="settings-email">EMAIL</label>
+                    <label htmlFor="settings-email">Email</label>
                     <input
                       id="settings-email"
                       type="email"
@@ -230,21 +294,21 @@ function SettingsPage() {
               <fieldset
                 className="settings-fieldset settings-academic-fieldset"
                 aria-labelledby="settings-academic-title"
-                disabled={!profileForm || isSaving || profileLoading}
+                disabled={!isEditing || !profileForm || isSaving || profileLoading}
               >
                 <h2 className="settings-fieldset-title" id="settings-academic-title">
-                  ACADEMIC INFORMATION
+                  Academic information
                 </h2>
                 <div className="settings-field-grid">
                   <div className="settings-field">
                     <label htmlFor="settings-faculty">
-                      FACULTY <span aria-hidden="true">*</span>
+                      Faculty <span aria-hidden="true">*</span>
                     </label>
                     <select
                       id="settings-faculty"
                       name="faculty"
                       required
-                      value={profileForm?.faculty ?? ''}
+                      value={facultySelection}
                       onChange={updateField}
                       aria-invalid={Boolean(fieldErrors.faculty)}
                       aria-describedby={
@@ -254,16 +318,12 @@ function SettingsPage() {
                       <option value="" disabled>
                         Select your faculty
                       </option>
-                      {!hasFacultyOption && profileForm?.faculty && (
-                        <option value={profileForm.faculty}>
-                          {profileForm.faculty}
-                        </option>
-                      )}
-                      {FACULTIES.map(([value, label]) => (
+                      {UNIVERSITY_FACULTIES.map(([value, label]) => (
                         <option value={value} key={value}>
                           {label}
                         </option>
                       ))}
+                      <option value="other">Other</option>
                     </select>
                     {fieldErrors.faculty && (
                       <small id="settings-faculty-error" role="alert">
@@ -271,9 +331,33 @@ function SettingsPage() {
                       </small>
                     )}
                   </div>
+                  {facultySelection === 'other' && (
+                    <div className="settings-field">
+                      <label htmlFor="settings-other-faculty">
+                        Department / faculty name <span aria-hidden="true">*</span>
+                      </label>
+                      <input
+                        id="settings-other-faculty"
+                        name="otherFaculty"
+                        type="text"
+                        maxLength={PROFILE_FIELD_LIMITS.faculty}
+                        value={
+                          facultySelection === 'other'
+                            ? profileForm?.faculty ?? ''
+                            : ''
+                        }
+                        onChange={updateField}
+                        aria-invalid={Boolean(fieldErrors.faculty)}
+                        aria-describedby={
+                          fieldErrors.faculty ? 'settings-faculty-error' : undefined
+                        }
+                        required
+                      />
+                    </div>
+                  )}
                   <div className="settings-field">
                     <label htmlFor="settings-student-id">
-                      CAMPUS / STUDENT ID <span aria-hidden="true">*</span>
+                      Campus / student ID <span aria-hidden="true">*</span>
                     </label>
                     <input
                       id="settings-student-id"
@@ -302,13 +386,13 @@ function SettingsPage() {
               <fieldset
                 className="settings-fieldset settings-contact-fieldset"
                 aria-labelledby="settings-contact-title"
-                disabled={!profileForm || isSaving || profileLoading}
+                disabled={!isEditing || !profileForm || isSaving || profileLoading}
               >
                 <h2 className="settings-fieldset-title" id="settings-contact-title">
-                  CONTACT INFORMATION
+                  Contact information
                 </h2>
                 <div className="settings-field settings-phone-field">
-                  <label htmlFor="settings-phone">PHONE NUMBER (OPTIONAL)</label>
+                  <label htmlFor="settings-phone">Phone number (optional)</label>
                   <input
                     id="settings-phone"
                     name="phone"
@@ -345,7 +429,10 @@ function SettingsPage() {
                 </div>
               </fieldset>
 
-              <section className="settings-information" aria-label="Account information">
+              <section
+                className="settings-information settings-account-info"
+                aria-label="Account information"
+              >
                 <h2>
                   <svg
                     viewBox="0 0 24 24"
@@ -359,7 +446,7 @@ function SettingsPage() {
                     <circle cx="12" cy="12" r="9" />
                     <path d="M12 11v5M12 8h.01" />
                   </svg>
-                  INFORMATION
+                  ACCOUNT DETAILS
                 </h2>
                 <p>
                   Your profile changes are saved to your own campus account. Email and
@@ -367,6 +454,40 @@ function SettingsPage() {
                 </p>
               </section>
             </form>
+
+            {isEditing && (
+              <div className="settings-save-row">
+                <button
+                  className="settings-cancel-button"
+                  type="button"
+                  onClick={cancelProfileEdit}
+                  disabled={isSaving || profileLoading}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="settings-save-button"
+                  type="submit"
+                  form="settings-profile-form"
+                  disabled={isSaving || profileLoading}
+                  aria-busy={isSaving}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 3h12l4 4v14H3V3h2Z" />
+                    <path d="M7 3v6h10V3M7 21v-7h10v7" />
+                  </svg>
+                  {isSaving ? 'Saving...' : 'Save changes'}
+                </button>
+              </div>
+            )}
 
             <section
               className="settings-danger-zone"
@@ -437,37 +558,6 @@ function SettingsPage() {
               <small>Your password is never sent or stored by this frontend.</small>
             </section>
 
-            <div className="settings-save-row">
-              <p
-                className="settings-form-status"
-                role={status.includes('saved') ? 'status' : 'alert'}
-                aria-live="polite"
-                hidden={!status}
-              >
-                {status}
-              </p>
-              <button
-                className="settings-save-button"
-                type="submit"
-                form="settings-profile-form"
-                disabled={isSaving || profileLoading}
-                aria-busy={isSaving}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M5 3h12l4 4v14H3V3h2Z" />
-                  <path d="M7 3v6h10V3M7 21v-7h10v7" />
-                </svg>
-                {isSaving ? 'Saving...' : 'Save Changes'}
-              </button>
-            </div>
           </>
         )}
       </div>

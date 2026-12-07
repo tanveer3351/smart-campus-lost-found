@@ -12,6 +12,7 @@ export {
   reviewAdminClaim,
 } from './adminService.js'
 export {
+  getMyClaimSummary,
   listMyClaims,
   respondToClaim,
   submitClaim,

@@ -67,6 +67,8 @@ export function validateRegistrationDetails({
 
   if (!normalizedFaculty) {
     errors.faculty = 'Select your faculty.'
+  } else if (normalizedFaculty.length > 100) {
+    errors.faculty = 'Your department or faculty must be 100 characters or fewer.'
   }
 
   if (normalizedPhone.length > 40) {

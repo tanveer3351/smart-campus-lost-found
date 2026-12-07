@@ -1,14 +1,16 @@
 html:has(.home-page) {
   overflow-x: clip;
-  scrollbar-width: none;
-}
-
-html:has(.home-page)::-webkit-scrollbar {
-  display: none;
 }
 
 .home-page {
   overflow-x: clip;
+}
+
+.home-page .lost-items-icon-definitions {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
 }
 
 .home-page a.lost-boxes,
@@ -19,7 +21,7 @@ html:has(.home-page)::-webkit-scrollbar {
 
 .home-page a.lost-boxes:focus-visible,
 .home-page a.found-boxes:focus-visible {
-  outline: 3px solid #f0a500;
+  outline: 3px solid var(--sc-brand-teal-dark);
   outline-offset: 3px;
 }
 
@@ -32,25 +34,81 @@ html:has(.home-page)::-webkit-scrollbar {
   background-image: none;
 }
 
+.home-page .recent-report-cards {
+  gap: 1.5rem;
+}
+
+.home-page .recent-lost-boxes,
+.home-page .recent-found-boxes {
+  align-items: stretch;
+  grid-auto-rows: 1fr;
+}
+
+.home-page .quick-summary .summary-content .boxes {
+  min-width: 0;
+  padding: var(--sc-space-4);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-lg);
+  background: var(--sc-surface);
+  box-shadow: var(--sc-shadow-card);
+}
+
+.home-page .quick-summary .summary-content .boxes > strong {
+  color: var(--sc-brand-navy);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 750;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.home-page .quick-summary .summary-content .boxes > p {
+  color: var(--sc-text-secondary);
+  font-size: var(--sc-font-metadata);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.home-page .quick-summary .summary-content .boxes > svg {
+  color: var(--sc-brand-teal);
+}
+
+.home-page .head-text .view-all {
+  min-height: 44px;
+}
+
+@media (max-width: 768px) {
+  .home-page .recent-report-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-page .recent-report-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .home-reports-status {
   margin: 1rem 0;
-  color: #475569;
+  color: var(--sc-text-secondary);
   line-height: 1.5;
 }
 
 .home-reports-status button {
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   margin-top: 0.5rem;
   padding: 0 1rem;
-  border: 1px solid #dfe5ec;
+  border: 1px solid var(--sc-border);
   border-radius: 0.6rem;
-  background: #fff;
-  color: #1c2a59;
+  background: var(--sc-surface);
+  color: var(--sc-brand-navy);
   cursor: pointer;
   font: inherit;
 }
 
 .home-reports-status button:hover {
-  border-color: #0e8e9b;
-  color: #087c87;
+  border-color: var(--sc-brand-teal);
+  color: var(--sc-brand-teal-dark);
 }

@@ -33,7 +33,7 @@ Configure `server/.env` with the development project's URL and public key for ba
 
 The shared API client is in `src/services/api/`, with public exports from `src/services/api/index.js`. It unwraps the Express `{ success, message, data }` response envelope and uses `ApiError` for consistent HTTP/network failures. `AuthProvider` registers the current Supabase session token with the existing token provider; the API client itself does not store tokens.
 
-`authService.js` and `adminService.js` call only the backend's existing `/auth/me` and `/admin/access-check` endpoints. Item, claims, categories, valuable-item, notification, and conversation services are deferred until their business API endpoints exist; existing pages continue to use prototype data.
+The React app uses the backend's authenticated profile, admin, category, item-report, and claims APIs. Active categories are loaded from the shared database for report forms and filters; administrators can add, rename, deactivate, and reactivate categories. Notifications and conversations remain deferred.
 
 The current React login identifier is email plus password. The original static `login.html` used a Campus ID form field but contained no authentication handler or Campus-ID-to-email mapping. Campus ID login should remain deferred until a verified lookup feature is implemented; no mapping is inferred by the frontend.
 

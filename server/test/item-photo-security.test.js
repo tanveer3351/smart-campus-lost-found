@@ -16,6 +16,13 @@ const photoMigration = await readFile(
   ),
   'utf8',
 )
+const removalMigration = await readFile(
+  new URL(
+    '../../supabase/migrations/20261207210000_remove_valuable_items.sql',
+    import.meta.url,
+  ),
+  'utf8',
+)
 
 test('static migration contract keeps report photos in a private constrained bucket', () => {
   assert.match(
@@ -89,6 +96,20 @@ test('static migration contract restricts uploads, replacement, removal, and pat
   assert.match(photoMigration, /create policy item_photos_insert_owner[\s\S]*?can_manage_item_photo/i)
   assert.match(photoMigration, /create policy item_photos_update_owner[\s\S]*?can_manage_item_photo/i)
   assert.match(photoMigration, /create policy item_photos_delete_owner[\s\S]*?can_manage_item_photo/i)
-  assert.match(photoMigration, /item_photos_valuable_owner_read/i)
-  assert.match(photoMigration, /storage\.foldername\(storage\.objects\.name\)\)\[2\] = 'valuable'/i)
+  assert.match(removalMigration, /drop policy if exists item_photos_valuable_owner_read/i)
+  const reportInsertPolicy = removalMigration.match(
+    /create policy item_photos_insert_owner([\s\S]*?)create policy item_photos_update_owner/i,
+  )?.[1]
+  const reportUpdatePolicy = removalMigration.match(
+    /create policy item_photos_update_owner([\s\S]*?)create policy item_photos_delete_owner/i,
+  )?.[1]
+  const reportDeletePolicy = removalMigration.match(
+    /create policy item_photos_delete_owner([\s\S]*?)drop policy if exists valuable_items_read_own/i,
+  )?.[1]
+  for (const policy of [reportInsertPolicy, reportUpdatePolicy, reportDeletePolicy]) {
+    assert.ok(policy)
+    assert.match(policy, /foldername\(storage\.objects\.name\).*reports/i)
+    assert.match(policy, /can_manage_item_photo/i)
+    assert.doesNotMatch(policy, /valuable_items|'valuable'/i)
+  }
 })

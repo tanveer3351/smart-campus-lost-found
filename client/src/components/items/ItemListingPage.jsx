@@ -4,6 +4,7 @@ import Reveal from '../common/Reveal.jsx'
 import ItemCard from './ItemCard.jsx'
 import ItemIconDefinitions from './ItemIconDefinitions.jsx'
 import { toItemViewModel } from './itemPresentation.js'
+import useCategories from '../../hooks/useCategories.js'
 import { listItems } from '../../services/api/itemsService.js'
 import '../../styles/item-pages.css'
 
@@ -96,7 +97,7 @@ function FoundItemsHelp() {
   )
 }
 
-function ItemListingPage({ kind, categories }) {
+function ItemListingPage({ kind }) {
   const isFound = kind === 'found'
   const title = isFound ? 'Found Items Directory' : 'Lost Items Directory'
   const pageRootRef = useRef(null)
@@ -115,6 +116,12 @@ function ItemListingPage({ kind, categories }) {
   })
   const [loadState, setLoadState] = useState(null)
   const [reloadVersion, setReloadVersion] = useState(0)
+  const {
+    categories,
+    error: categoryLoadError,
+    isLoading: isLoadingCategories,
+    refetch: reloadCategories,
+  } = useCategories()
   const requestKey = JSON.stringify([
     kind,
     currentPage,
@@ -400,15 +407,22 @@ function ItemListingPage({ kind, categories }) {
                 name="category"
                 value={category}
                 onChange={updateFilter(setCategory)}
+                disabled={isLoadingCategories || Boolean(categoryLoadError)}
               >
                 <option value="">All Categories</option>
-                {categories.map((option) => (
-                  <option value={option} key={option}>
-                    {option}
+                {categories.map(({ id, name }) => (
+                  <option value={name} key={id}>
+                    {name}
                   </option>
                 ))}
               </select>
             </label>
+            {categoryLoadError && (
+              <p className="lost-items-category-error" role="alert">
+                Categories could not be loaded.{' '}
+                <button type="button" onClick={reloadCategories}>Try again</button>
+              </p>
+            )}
             <label className="lost-items-location-field">
               <span className="lost-items-visually-hidden">
                 Filter by location

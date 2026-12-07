@@ -2,6 +2,13 @@ import { useEffect, useState } from 'react'
 import { AdminPageHeading } from '../../components/admin/AdminPageElements.jsx'
 import useDashboardPageMetadata from '../../hooks/useDashboardPageMetadata.js'
 import { listAdminActivity } from '../../services/api/adminService.js'
+import {
+  formatActivityAction,
+  formatActivityStatus,
+  getActivityCategorySummary,
+  getActivityDetailRows,
+  getActivityStatusTone,
+} from '../../utils/adminActivityPresentation.js'
 import '../../styles/claims-admin.css'
 
 const pageSize = 25
@@ -18,12 +25,6 @@ const actionOptions = [
   { value: 'hidden_from_public', label: 'Hidden from public' },
   { value: 'restored_to_public', label: 'Restored to public' },
 ]
-
-function formatAction(value) {
-  return String(value || 'unknown')
-    .replace(/[_-]+/g, ' ')
-    .replace(/\b\w/g, (letter) => letter.toUpperCase())
-}
 
 function formatDate(value) {
   const date = new Date(value)
@@ -92,7 +93,7 @@ function AdminActivityLogPage() {
   const refresh = () => setReloadVersion((version) => version + 1)
 
   return (
-    <main className="admin-dashboard-main">
+    <main className="admin-dashboard-main admin-activity-main">
       <div className="admin-dashboard-content">
         <AdminPageHeading
           title="Activity Log"
@@ -134,31 +135,145 @@ function AdminActivityLogPage() {
           </p>
         ) : (
           <section className="admin-workflow-list" aria-label="Administration activity">
-            {records.map((record) => (
-              <article className="admin-workflow-card" key={record.id}>
-                <header className="admin-workflow-card-header">
-                  <div>
-                    <h2>{formatAction(record.action)}</h2>
-                    <p>
-                      {record.actorName} · {formatDate(record.createdAt)}
+            {records.map((record) => {
+              const item = record.item
+              const detailRows = getActivityDetailRows(record.details)
+              const actionLabel = formatActivityAction(record.action, record.details)
+              const categorySummary = record.targetType === 'category'
+                ? getActivityCategorySummary(record.details, record.action)
+                : null
+              const reportTypeTone =
+                item?.reportType === 'lost'
+                  ? 'lost'
+                  : item?.reportType === 'found'
+                    ? 'found'
+                    : 'neutral'
+              const actionTone = getActivityStatusTone(
+                record.details?.to_moderation_status
+                  || record.details?.to_status
+                  || record.details?.decision,
+              )
+              const isAutomatic =
+                record.details?.automatic === true
+                || record.details?.automatically_rejected === true
+
+              return (
+                <article className="admin-workflow-card admin-activity-card" key={record.id}>
+                  <header className="admin-activity-card-header">
+                    <div className="admin-activity-heading">
+                      <div className="admin-activity-flags">
+                        <span className={`admin-activity-action-flag is-${actionTone}`}>
+                          {actionLabel}
+                        </span>
+                        {isAutomatic && (
+                          <span className="admin-activity-auto-flag">Automatic</span>
+                        )}
+                      </div>
+                      <h2>{item?.title || actionLabel}</h2>
+                      <p>
+                        {record.actorName} <span aria-hidden="true">·</span>{' '}
+                        {formatDate(record.createdAt)}
+                      </p>
+                    </div>
+                  </header>
+
+                  {item ? (
+                    <section className="admin-activity-item" aria-label="Related item report">
+                      <div className="admin-activity-item-photo">
+                        <span className="admin-activity-photo-placeholder" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+                            <circle cx="9" cy="10" r="1.5" />
+                            <path d="m20.5 15-5-5L6 19.5" />
+                          </svg>
+                        </span>
+                        {item.photoUrl && (
+                          <img
+                            src={item.photoUrl}
+                            alt=""
+                            loading="lazy"
+                            onError={(event) => {
+                              event.currentTarget.hidden = true
+                            }}
+                          />
+                        )}
+                      </div>
+                      <div className="admin-activity-item-info">
+                        <div className="admin-activity-item-flags">
+                          <span className={`admin-activity-type-flag is-${reportTypeTone}`}>
+                            {item.reportType === 'lost'
+                              ? 'Lost item'
+                              : item.reportType === 'found'
+                                ? 'Found item'
+                                : 'Item report'}
+                          </span>
+                          <span
+                            className={`admin-activity-status-flag is-${getActivityStatusTone(
+                              item.moderationStatus || item.status,
+                            )}`}
+                          >
+                            {formatActivityStatus(item.moderationStatus || item.status)}
+                          </span>
+                        </div>
+                        <p>
+                          {item.category || 'Uncategorized'}
+                          <span aria-hidden="true"> · </span>
+                          {item.location || 'Location unavailable'}
+                        </p>
+                      </div>
+                    </section>
+                  ) : categorySummary ? (
+                    <section className="admin-activity-category" aria-label="Related category">
+                      <span className="admin-activity-category-label">Category</span>
+                      <strong>{categorySummary.name}</strong>
+                      {categorySummary.isActive !== null && (
+                        <span className={`admin-activity-category-status is-${categorySummary.isActive ? 'active' : 'inactive'}`}>
+                          {categorySummary.isActive ? 'Active' : 'Inactive'}
+                        </span>
+                      )}
+                    </section>
+                  ) : (
+                    <p className="admin-activity-target-fallback">
+                      Related record: {formatActivityStatus(record.targetType)}
                     </p>
-                  </div>
-                  <span className="admin-workflow-badge">
-                    {formatAction(record.targetType)}
-                  </span>
-                </header>
-                <p>
-                  Target: <code>{record.targetId}</code>
-                  {record.reason ? ` · ${record.reason}` : ''}
-                </p>
-                {record.details && (
-                  <details className="admin-activity-details">
-                    <summary>Decision details</summary>
-                    <pre>{JSON.stringify(record.details, null, 2)}</pre>
-                  </details>
-                )}
-              </article>
-            ))}
+                  )}
+
+                  {detailRows.length > 0 && (
+                    <section className="admin-activity-changes" aria-label="Activity summary">
+                      {detailRows.map((row) => (
+                        <div className="admin-activity-change" key={row.label}>
+                          <span>{row.label}</span>
+                          {row.from || row.to ? (
+                            <div className="admin-activity-status-flow">
+                              {row.from && (
+                                <span className={`admin-activity-status-flag is-${getActivityStatusTone(row.from)}`}>
+                                  {formatActivityStatus(row.from)}
+                                </span>
+                              )}
+                              {row.from && row.to && <span aria-hidden="true">→</span>}
+                              {row.to && (
+                                <span className={`admin-activity-status-flag is-${getActivityStatusTone(row.to)}`}>
+                                  {formatActivityStatus(row.to)}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <strong className={`is-${row.tone || 'neutral'}`}>{row.value}</strong>
+                          )}
+                        </div>
+                      ))}
+                    </section>
+                  )}
+
+                  {record.reason && (
+                    <p className="admin-activity-reason">
+                      <strong>Administrator note</strong>
+                      <span>{record.reason}</span>
+                    </p>
+                  )}
+                </article>
+              )
+            })}
           </section>
         )}
 

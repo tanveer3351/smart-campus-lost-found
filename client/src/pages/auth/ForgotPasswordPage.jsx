@@ -68,7 +68,7 @@ function ForgotPasswordPage() {
               id="forgot-password-email"
               type="email"
               name="email"
-              placeholder="Email"
+              placeholder="you@example.com"
               aria-label="Email"
               aria-invalid={Boolean(emailError)}
               aria-describedby={emailError ? 'forgot-password-email-error' : undefined}

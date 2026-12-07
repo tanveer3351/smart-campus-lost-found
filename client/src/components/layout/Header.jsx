@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import useAuth from '../../hooks/useAuth.js'
 import { logoutAndRedirect } from '../../utils/dashboardLogout.js'
-import { getDashboardProfilePresentation } from '../../utils/dashboardProfile.js'
+import {
+  getDashboardAccessPresentation,
+  getDashboardProfilePresentation,
+} from '../../utils/dashboardProfile.js'
 import {
   getPublicHeaderControls,
   getPublicNavigationItems,
@@ -15,17 +18,20 @@ function Header() {
   const [logoutError, setLogoutError] = useState('')
   const accountMenuRef = useRef(null)
   const accountTriggerRef = useRef(null)
+  const menuToggleRef = useRef(null)
   const location = useLocation()
   const { pathname } = location
   const navigate = useNavigate()
   const auth = useAuth()
+  const dashboardAccess = getDashboardAccessPresentation({
+    authenticated: auth.authenticated,
+    authLoading: auth.loading,
+    profileLoading: auth.profileLoading,
+    profile: auth.profile,
+    error: auth.error,
+  })
   const verifiedRole =
-    auth.authenticated &&
-    !auth.error &&
-    !auth.profileLoading &&
-    ['user', 'admin'].includes(auth.profile?.role)
-      ? auth.profile.role
-      : null
+    dashboardAccess.status === 'ready' ? auth.profile.role : null
   const navigationItems = getPublicNavigationItems(verifiedRole)
   const headerControls = getPublicHeaderControls({
     authenticated: auth.authenticated,
@@ -69,6 +75,22 @@ function Header() {
     }
   }, [accountOpen])
 
+  useEffect(() => {
+    if (!menuOpen) {
+      return undefined
+    }
+
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false)
+        menuToggleRef.current?.focus()
+      }
+    }
+
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [menuOpen])
+
   const closeMenus = () => {
     setMenuOpen(false)
     setAccountOpen(false)
@@ -105,18 +127,18 @@ function Header() {
         <Link
           className="logo"
           to="/"
-          aria-label="SLiT UNI Lost and Found home"
+          aria-label="SIBAU UNI Lost and Found home"
           onClick={closeMenus}
         >
           <span className="logo-text">
-            <h2>
-              SLiT <span id="uni">UNI</span>
-            </h2>
+            <span className="logo-institution">
+              SIBAU <span id="uni">UNI</span>
+            </span>
           </span>
-          <h3 className="lostfound">Lost &amp; Found</h3>
+          <span className="lostfound">Lost &amp; Found</span>
         </Link>
 
-        <div className="navlinks">
+        <div className="navlinks" id="primary-navigation-links">
           <ul>
             {navigationItems.map((item) => {
               const isCurrent = item.isCurrent(pathname)
@@ -159,7 +181,7 @@ function Header() {
                 <path d="M5 12h14" />
                 <path d="M12 5v14" />
               </svg>
-              <h3 id="report-text">Report Item</h3>
+              <span id="report-text">Report Item</span>
             </Link>
           )}
 
@@ -239,24 +261,39 @@ function Header() {
                     </span>
                   </div>
                   <div className="account-dropdown-links">
-                    {headerControls.dashboardPath ? (
+                    {dashboardAccess.status === 'ready' ? (
                       <Link
-                        to={headerControls.dashboardPath}
+                        to={dashboardAccess.dashboardPath}
                         onClick={closeMenus}
                       >
                         My Dashboard
                       </Link>
-                    ) : (
+                    ) : dashboardAccess.status === 'loading' ? (
                       <span
                         className="account-disabled-link"
-                        aria-disabled="true"
+                        role="status"
                       >
                         My Dashboard
-                        <small>Verifying account access...</small>
+                        <small>{dashboardAccess.message}</small>
                       </span>
+                    ) : (
+                      <div className="account-dashboard-error" role="status">
+                        <span>
+                          My Dashboard
+                          <small>{dashboardAccess.message}</small>
+                        </span>
+                        <button
+                          className="account-profile-retry"
+                          type="button"
+                          disabled={auth.profileLoading}
+                          onClick={() => void auth.refreshProfile()}
+                        >
+                          Retry
+                        </button>
+                      </div>
                     )}
                     <Link to="/messages" onClick={closeMenus}>
-                      Messages
+                      Support notes
                     </Link>
                   </div>
                   <button
@@ -311,10 +348,12 @@ function Header() {
         </div>
 
         <button
+          ref={menuToggleRef}
           className="menu-toggle"
           type="button"
           aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
           aria-expanded={menuOpen}
+          aria-controls="primary-navigation-links"
           onClick={() => {
             setAccountOpen(false)
             setMenuOpen((isOpen) => !isOpen)

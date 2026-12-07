@@ -1,3 +1,5 @@
+import { getDashboardPathForRole } from '../routes/routeGuardUtils.js'
+
 function getInitials(name, email) {
   const nameParts =
     typeof name === 'string' ? name.trim().split(/\s+/).filter(Boolean) : []
@@ -11,6 +13,35 @@ function getInitials(name, email) {
     return email.trim()[0].toUpperCase()
   }
   return 'U'
+}
+
+export function getDashboardAccessPresentation({
+  authenticated = false,
+  authLoading = false,
+  profileLoading = false,
+  profile,
+  error = null,
+} = {}) {
+  const dashboardPath = authenticated
+    ? getDashboardPathForRole(profile?.role)
+    : null
+
+  if (dashboardPath && !error) {
+    return { status: 'ready', dashboardPath }
+  }
+  if (error) {
+    return {
+      status: 'error',
+      message: 'We could not verify your account access.',
+    }
+  }
+  if (authLoading || profileLoading) {
+    return { status: 'loading', message: 'Verifying account access...' }
+  }
+  return {
+    status: 'error',
+    message: 'We could not verify your account access.',
+  }
 }
 
 export function getDashboardProfilePresentation({

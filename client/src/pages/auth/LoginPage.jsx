@@ -66,7 +66,7 @@ function LoginPage() {
     <AuthLayout
       title="Login | Smart Campus Lost & Found"
       heading="Welcome Back"
-      subtitle="Sign in to the Smart University Lost & Found System"
+      subtitle="Sign in to SIBAU UNI Lost & Found"
       switchPrompt="Don't have an account?"
       switchLabel="Register here"
       switchTo="/register"
@@ -78,7 +78,7 @@ function LoginPage() {
             <input
               id="login-email"
               type="email"
-              placeholder="Email"
+              placeholder="you@example.com"
               name="email"
               aria-label="Email"
               aria-invalid={Boolean(fieldErrors.email)}

@@ -1,0 +1,21 @@
+.lost-items-card > .item-api-image {
+  overflow: hidden;
+}
+
+.lost-items-card .item-listing-photo {
+  transition: transform 300ms ease-out;
+}
+
+.lost-items-card:hover .item-listing-photo {
+  transform: scale(1.07);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lost-items-card .item-listing-photo {
+    transition: none;
+  }
+
+  .lost-items-card:hover .item-listing-photo {
+    transform: none;
+  }
+}

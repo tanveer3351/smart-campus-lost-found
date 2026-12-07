@@ -4,6 +4,7 @@ import {
   getAdminRouteDecision,
   getAuthenticationRouteDecision,
   getDashboardPathForRole,
+  getSafeReturnState,
   getSafeReturnTo,
 } from '../src/routes/routeGuardUtils.js'
 
@@ -103,6 +104,15 @@ test('return destinations remain same-origin and cannot loop through auth pages'
     getSafeReturnTo('/found-item-details?item=approved-id', '/'),
     '/found-item-details?item=approved-id',
   )
+})
+
+test('safe return navigation preserves the destination route state through login', () => {
+  const state = {
+    relatedLostReportId: '30000000-0000-4000-8000-000000000001',
+  }
+
+  assert.equal(getSafeReturnState({ pathname: '/report-found-item', state }), state)
+  assert.equal(getSafeReturnState('/report-found-item'), undefined)
 })
 
 test('dashboard destinations are selected only from a verified application role', () => {

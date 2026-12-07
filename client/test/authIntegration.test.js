@@ -906,6 +906,17 @@ test('email validation and resend cooldown use a minimum duration', () => {
     }),
     {},
   )
+  assert.equal(
+    validateRegistrationDetails({
+      fullName: 'Campus User',
+      studentId: 'IT-100',
+      email: 'user@example.test',
+      faculty: 'D'.repeat(101),
+      phone: '',
+      password: 'strong-password',
+    }).faculty,
+    'Your department or faculty must be 100 characters or fewer.',
+  )
   assert.equal(getCooldownSeconds(61_000, 30_000), 31)
   assert.equal(getCooldownSeconds(30_000, 30_000), 0)
   assert.equal(getCooldownSeconds(29_000, 30_000), 0)
@@ -1259,6 +1270,58 @@ test('missing or incomplete profiles do not clear a valid Auth session', async (
       setAccessTokenProvider(null)
     }
   })
+})
+
+test('profile verification can recover through an explicit retry', async () => {
+  const session = {
+    access_token: 'retry-profile-session',
+    user: { id: 'retry-profile-user', email: 'retry@example.test' },
+  }
+  const mock = createMockSupabaseAuth({ session })
+  let profileRequests = 0
+  const controller = createAuthController({
+    authService: createSupabaseAuthService(mock),
+    fetchCurrentUser: async () => {
+      profileRequests += 1
+      if (profileRequests === 1) {
+        throw new ApiError('Profile service unavailable.', {
+          status: 503,
+          code: 'SERVICE_UNAVAILABLE',
+        })
+      }
+      return {
+        user: { id: session.user.id, email: session.user.email },
+        profile: { fullName: 'Retry User', role: 'user' },
+      }
+    },
+    setAccessTokenProvider,
+  })
+  const stop = controller.start()
+
+  try {
+    await waitFor(
+      () =>
+        controller.getSnapshot().profileLoading === false &&
+        controller.getSnapshot().error !== null,
+    )
+    assert.equal(profileRequests, 1)
+
+    const retry = controller.refreshProfile()
+    assert.equal(controller.getSnapshot().profileLoading, true)
+    assert.equal(controller.getSnapshot().error, null)
+    await retry
+
+    assert.equal(controller.getSnapshot().profileLoading, false)
+    assert.equal(controller.getSnapshot().error, null)
+    assert.deepEqual(controller.getSnapshot().profile, {
+      fullName: 'Retry User',
+      role: 'user',
+    })
+    assert.equal(profileRequests, 2)
+  } finally {
+    stop()
+    setAccessTokenProvider(null)
+  }
 })
 
 test('the existing auth API service requests only /auth/me with authentication', async () => {

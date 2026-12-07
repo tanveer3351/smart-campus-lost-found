@@ -60,7 +60,7 @@ function AboutUsPage() {
             </h1>
             {"\r\n                "}
             <p className="about-hero-description">
-              {"\r\n                    We are a team of SIBAU students building a frontend preview for a campus Lost & Found system, with AI and backend features planned for a later phase.\r\n                "}
+              {"\r\n                    A campus service for reporting lost and found items, browsing approved listings, and managing claims. Account and reporting workflows are available; automated matching is not active.\r\n                "}
             </p>
             {"\r\n            "}
           </Reveal>
@@ -342,7 +342,7 @@ function AboutUsPage() {
                 </h3>
                 {"\r\n                        "}
                 <p>
-                  {"Authentication and data protection are not implemented in this frontend preview. Do not enter sensitive personal information."}
+                  {"Account sign-in and report submission are available. Keep passwords and sensitive identifiers out of public report descriptions."}
                 </p>
                 {"\r\n                    "}
               </Reveal>
@@ -366,7 +366,7 @@ function AboutUsPage() {
                 </h3>
                 {"\r\n                        "}
                 <p>
-                  {"Automated matching is planned but is not active in this frontend preview."}
+                  {"Automated matching is not active yet. Use the item search and filters to look for reports."}
                 </p>
                 {"\r\n                    "}
               </Reveal>
@@ -422,7 +422,7 @@ function AboutUsPage() {
             </h2>
             {"\r\n                "}
             <p>
-              {"Explore the frontend preview and its sample lost and found listings."}
+              {"Browse current lost and found listings, submit reports, and manage item claims."}
             </p>
             {"\r\n                "}
             <div className="about-cta-actions">

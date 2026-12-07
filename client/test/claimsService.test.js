@@ -27,6 +27,7 @@ test('claimant API service authenticates requests and encodes claim IDs', async 
   }
   const service = createClaimsApiService(client)
   const controller = new AbortController()
+  await service.getMyClaimSummary({ signal: controller.signal })
   await service.listMyClaims(
     { page: 2, limit: 12, status: 'needs_information' },
     { signal: controller.signal },
@@ -36,6 +37,11 @@ test('claimant API service authenticates requests and encodes claim IDs', async 
   await service.withdrawClaim('claim/id')
 
   assert.deepEqual(calls, [
+    {
+      method: 'GET',
+      path: 'claims/mine/summary',
+      options: { auth: true, signal: controller.signal },
+    },
     {
       method: 'GET',
       path: 'claims/mine',

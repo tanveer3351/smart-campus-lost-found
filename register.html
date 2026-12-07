@@ -29,7 +29,7 @@
                     <label>FULL NAME <span class="required">*</span></label>
                     <div class="input-group">
                         <i class="fa-regular fa-user icon"></i>
-                        <input type="text" placeholder="John Doe" required>
+                        <input type="text" placeholder="Tanveer Ali" required>
                     </div>
                 </div>
 
@@ -39,7 +39,7 @@
                         <label>STUDENT ID <span class="required">*</span></label>
                         <div class="input-group">
                             <i class="fa-solid fa-hashtag icon"></i>
-                            <input type="text" placeholder="IT23844292" required>
+                            <input type="text" placeholder="053-24-0035" required>
                         </div>
                     </div>
 
@@ -47,7 +47,7 @@
                         <label>EMAIL <span class="required">*</span></label>
                         <div class="input-group">
                             <i class="fa-regular fa-envelope icon"></i>
-                            <input type="email" placeholder="you@uni.edu" required>
+                            <input type="email" placeholder="tanveerali@gmail.com" required>
                         </div>
                     </div>
                 </div>
@@ -57,7 +57,7 @@
                     <label>FACULTY <span class="required">*</span></label>
                     <div class="input-group">
                         <i class="fa-solid fa-book-open icon"></i>
-                        <select required>
+                        <select id="register-faculty" required>
                             <option value="" disabled selected hidden>Select your faculty</option>
                             <option value="cs">Computer Science</option>
                             <option value="ba">Business Administration</option>
@@ -67,8 +67,16 @@
                             <option value="media">Media and Communication</option>
                             <option value="ee">Electrical Engineering</option>
                             <option value="pe">Physical Education</option>
+                            <option value="other">Other</option>
                         </select>
                         <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+                    </div>
+                </div>
+                <div class="form-group" id="other-faculty-group" hidden>
+                    <label for="other-faculty">DEPARTMENT / FACULTY NAME <span class="required">*</span></label>
+                    <div class="input-group">
+                        <i class="fa-solid fa-book-open icon"></i>
+                        <input id="other-faculty" type="text" placeholder="Enter your department or faculty" maxlength="100">
                     </div>
                 </div>
 
@@ -77,7 +85,7 @@
                     <label>PHONE NUMBER (OPTIONAL)</label>
                     <div class="input-group">
                         <i class="fa-solid fa-phone icon"></i>
-                        <input type="tel" placeholder="0712345678">
+                        <input type="tel" placeholder="03012345678">
                     </div>
                 </div>
 
@@ -108,5 +116,16 @@
         </div>
     </div>
 
+    <script>
+        const facultySelect = document.getElementById('register-faculty');
+        const otherFacultyGroup = document.getElementById('other-faculty-group');
+        const otherFacultyInput = document.getElementById('other-faculty');
+        facultySelect.addEventListener('change', () => {
+            const isOther = facultySelect.value === 'other';
+            otherFacultyGroup.hidden = !isOther;
+            otherFacultyInput.required = isOther;
+            if (!isOther) otherFacultyInput.value = '';
+        });
+    </script>
 </body>
 </html>

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { itemCategories } from '../../data/items.js'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
+import useCategories from '../../hooks/useCategories.js'
 import useDashboardPageMetadata from '../../hooks/useDashboardPageMetadata.js'
 import {
+  createItemViewVisitId,
   getMyItem,
+  recordItemView,
   removeItemPhoto,
   replaceItemPhoto,
   updateItemReport,
@@ -49,14 +51,30 @@ function formatStatus(value) {
     .replace(/\b\w/g, (letter) => letter.toUpperCase())
 }
 
+function statusClass(value) {
+  return String(value || 'unknown')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+}
+
 function MyReportDetailsPage() {
   const { itemId = '' } = useParams()
+  const location = useLocation()
+  const [viewVisitId] = useState(createItemViewVisitId)
   const [searchParams] = useSearchParams()
   const fallbackType = searchParams.get('type') === 'found' ? 'found' : 'lost'
   const photoInputRef = useRef(null)
   const saveLock = useRef(false)
   const photoLock = useRef(false)
   const [reloadVersion, setReloadVersion] = useState(0)
+  const {
+    categories,
+    error: categoryLoadError,
+    isLoading: isLoadingCategories,
+    refetch: reloadCategories,
+  } = useCategories()
+  const [viewTrackingErrorKey, setViewTrackingErrorKey] = useState('')
   const [resource, setResource] = useState(null)
   const [values, setValues] = useState(null)
   const [isEditing, setIsEditing] = useState(false)
@@ -65,11 +83,24 @@ function MyReportDetailsPage() {
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const requestKey = `${itemId}:${reloadVersion}`
+  const viewVisitKey = `${viewVisitId}:owner:${itemId}:${location.key}`
   const isLoading = resource?.key !== requestKey
   const item = resource?.key === requestKey ? resource.item : null
   const loadError =
     resource?.key === requestKey ? resource.error || '' : ''
   const isEditable = item?.moderationStatus === 'pending'
+  const availableCategories =
+    item?.category?.name
+      && !categories.some(({ name }) => name === item.category.name)
+      ? [
+          {
+            id: `current-${item.category.name}`,
+            name: item.category.name,
+            isActive: isLoadingCategories || Boolean(categoryLoadError),
+          },
+          ...categories,
+        ]
+      : categories
 
   useDashboardPageMetadata(
     `${item?.title || 'Report Details'} | Smart Campus Lost & Found`,
@@ -87,6 +118,30 @@ function MyReportDetailsPage() {
         const nextItem = response?.item ?? null
         setResource({ key: requestKey, item: nextItem, error: '' })
         setValues(nextItem ? formValues(nextItem) : null)
+        if (nextItem) {
+          recordItemView(itemId, viewVisitKey, {
+            authenticated: true,
+          })
+            .then((viewResult) => {
+              const views = viewResult?.item?.views
+              if (!active || !Number.isSafeInteger(views)) {
+                return
+              }
+              setViewTrackingErrorKey((current) =>
+                current === viewVisitKey ? '' : current,
+              )
+              setResource((current) =>
+                current?.key === requestKey && current.item
+                  ? { ...current, item: { ...current.item, views } }
+                  : current,
+              )
+            })
+            .catch(() => {
+              if (active) {
+                setViewTrackingErrorKey(viewVisitKey)
+              }
+            })
+        }
       })
       .catch((requestError) => {
         if (!active || requestError?.code === 'REQUEST_ABORTED') {
@@ -104,7 +159,7 @@ function MyReportDetailsPage() {
       active = false
       controller.abort()
     }
-  }, [itemId, reloadVersion, requestKey])
+  }, [itemId, location.key, reloadVersion, requestKey, viewVisitKey])
 
   useEffect(() => {
     document.title = `${item?.title || 'Report Details'} | Smart Campus Lost & Found`
@@ -254,16 +309,47 @@ function MyReportDetailsPage() {
   return (
     <main className="dashboard-main my-report-detail">
       <Link className="my-report-back" to={backPath}>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m15 18-6-6 6-6" />
+        </svg>
         Back to My {isFound ? 'Found' : 'Lost'} Items
       </Link>
       <section className="my-report-summary" aria-labelledby="my-report-title">
         <div className="my-report-summary-copy">
           <p className="my-report-kind">{isFound ? 'Found report' : 'Lost report'}</p>
           <h1 id="my-report-title">{item.title}</h1>
-          <p>
-            Report status: <strong>{formatStatus(item.status)}</strong>
-            {' · '}
-            Review status: <strong>{formatStatus(item.moderationStatus)}</strong>
+          <div className="my-report-status-list" aria-label="Report statuses">
+            <span className={`my-report-status-badge is-${statusClass(item.status)}`}>
+              Report · {formatStatus(item.status)}
+            </span>
+            <span
+              className={`my-report-status-badge is-${statusClass(item.moderationStatus)}`}
+            >
+              Review · {formatStatus(item.moderationStatus)}
+            </span>
+          </div>
+          <p className="my-report-views">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+              <circle cx="12" cy="12" r="2.5" />
+            </svg>
+            {item.views ?? 0} views
           </p>
         </div>
         {isEditable && (
@@ -292,6 +378,11 @@ function MyReportDetailsPage() {
           {error}
         </p>
       )}
+      {viewTrackingErrorKey === viewVisitKey && (
+        <p className="my-report-error" role="status">
+          The view count could not be updated.
+        </p>
+      )}
 
       {!isEditable && (
         <p className="my-report-readonly-note" role="status">
@@ -302,6 +393,10 @@ function MyReportDetailsPage() {
 
       <div className="my-report-content">
         <section className="my-report-photo-section" aria-label="Report photo">
+          <div className="my-report-section-heading">
+            <span>VISUAL REFERENCE</span>
+            <h2>Item photo</h2>
+          </div>
           {item.photoUrl ? (
             <img
               className="my-report-photo"
@@ -370,12 +465,19 @@ function MyReportDetailsPage() {
                 }
               >
                 <option value="">Select a category</option>
-                {itemCategories.map((category) => (
-                  <option value={category} key={category}>
-                    {category}
+                {availableCategories.map((category) => (
+                  <option value={category.name} key={category.id}>
+                    {category.name}
+                    {category.isActive === false ? ' (current, unavailable)' : ''}
                   </option>
                 ))}
               </select>
+              {categoryLoadError && (
+                <p className="my-report-category-error" role="alert">
+                  Available categories could not be loaded.{' '}
+                  <button type="button" onClick={reloadCategories}>Try again</button>
+                </p>
+              )}
             </label>
             <label>
               Description
@@ -509,23 +611,63 @@ function MyReportDetailsPage() {
           </form>
         ) : (
           <section className="my-report-facts" aria-label="Report details">
-            <p><strong>Description:</strong> {item.description || 'No description provided.'}</p>
-            <p><strong>Category:</strong> {item.category?.name || 'Unavailable'}</p>
-            <p><strong>Location:</strong> {item.location || 'Unavailable'}</p>
-            <p><strong>Date:</strong> {reportDate}</p>
-            <p><strong>Submitted:</strong> {item.createdAt ? new Date(item.createdAt).toLocaleString() : 'Unavailable'}</p>
+            <div className="my-report-section-heading">
+              <span>REPORT INFORMATION</span>
+              <h2>Report details</h2>
+            </div>
+            <div className="my-report-description">
+              <h3>Description</h3>
+              <p>{item.description || 'No description provided.'}</p>
+            </div>
+            <dl className="my-report-fact-grid">
+              <div>
+                <dt>Category</dt>
+                <dd>{item.category?.name || 'Unavailable'}</dd>
+              </div>
+              <div>
+                <dt>Location</dt>
+                <dd>{item.location || 'Unavailable'}</dd>
+              </div>
+              <div>
+                <dt>Date {isFound ? 'found' : 'lost'}</dt>
+                <dd>{reportDate}</dd>
+              </div>
+              <div>
+                <dt>Submitted</dt>
+                <dd>
+                  {item.createdAt
+                    ? new Date(item.createdAt).toLocaleString()
+                    : 'Unavailable'}
+                </dd>
+              </div>
+              {!isFound && (
+                <>
+                  <div>
+                    <dt>Time range</dt>
+                    <dd>{item.timeRange || 'Not specified'}</dd>
+                  </div>
+                  <div>
+                    <dt>Color</dt>
+                    <dd>{item.color || 'Not specified'}</dd>
+                  </div>
+                  <div>
+                    <dt>Brand</dt>
+                    <dd>{item.brand || 'Not specified'}</dd>
+                  </div>
+                </>
+              )}
+              {isFound && (
+                <div>
+                  <dt>Condition</dt>
+                  <dd>{formatStatus(item.condition || 'Not specified')}</dd>
+                </div>
+              )}
+            </dl>
             {item.keywords?.length > 0 && (
-              <p><strong>Keywords:</strong> {item.keywords.join(', ')}</p>
-            )}
-            {!isFound && (
-              <>
-                <p><strong>Time range:</strong> {item.timeRange || 'Not specified'}</p>
-                <p><strong>Color:</strong> {item.color || 'Not specified'}</p>
-                <p><strong>Brand:</strong> {item.brand || 'Not specified'}</p>
-              </>
-            )}
-            {isFound && (
-              <p><strong>Condition:</strong> {formatStatus(item.condition || 'Not specified')}</p>
+              <div className="my-report-keywords">
+                <h3>Keywords</h3>
+                <p>{item.keywords.join(', ')}</p>
+              </div>
             )}
           </section>
         )}

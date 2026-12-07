@@ -6,11 +6,18 @@ const migrationUrl = new URL(
   '../../supabase/migrations/20261207130000_claims_recovery_moderation.sql',
   import.meta.url,
 )
-const migration = await readFile(migrationUrl, 'utf8')
+const autoApprovalMigrationUrl = new URL(
+  '../../supabase/migrations/20261207220000_admin_report_auto_approval.sql',
+  import.meta.url,
+)
+const [migration, autoApprovalMigration] = await Promise.all([
+  readFile(migrationUrl, 'utf8'),
+  readFile(autoApprovalMigrationUrl, 'utf8'),
+])
 
-function functionBody(name) {
+function functionBody(name, source = migration) {
   const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const match = migration.match(
+  const match = source.match(
     new RegExp(
       `create or replace function public\\.${escapedName}\\([\\s\\S]*?\\n\\$\\$;`,
       'i',
@@ -131,6 +138,47 @@ test('moderation cannot approve arbitrary states and maps rejection to hidden', 
   assert.match(moderation, /insert into public\.admin_activity_logs/i)
 })
 
+test('admin auto-approval is owner-scoped, pending-only, and atomically audited', () => {
+  const approval = functionBody(
+    'approve_own_admin_item_report',
+    autoApprovalMigration,
+  )
+
+  assert.match(autoApprovalMigration.trimStart(), /^begin;/i)
+  assert.match(autoApprovalMigration.trimEnd(), /commit;$/i)
+  assert.match(
+    autoApprovalMigration,
+    /alter function public\.approve_own_admin_item_report\(uuid\)\s+owner to postgres/i,
+  )
+  assert.match(approval, /security definer/i)
+  assert.match(approval, /set search_path\s*=\s*''/i)
+  assert.match(approval, /actor_id uuid := auth\.uid\(\)/i)
+  assert.match(approval, /actor_id is null or not public\.is_admin\(\)/i)
+  assert.match(approval, /from public\.items as i[\s\S]*?for update/i)
+  assert.match(approval, /item_owner_id <> actor_id/i)
+  assert.match(
+    approval,
+    /current_moderation_status <> 'pending'::public\.item_moderation_status/i,
+  )
+  assert.match(
+    approval,
+    /set moderation_status = 'approved'::public\.item_moderation_status/i,
+  )
+  assert.match(
+    approval,
+    /insert into public\.admin_activity_logs[\s\S]*?values\s*\(\s*actor_id,\s*'report_approved',\s*'item',\s*p_item_id[\s\S]*?now_at/i,
+  )
+  assert.doesNotMatch(autoApprovalMigration, /create policy|grant update on table/i)
+  assert.match(
+    autoApprovalMigration,
+    /revoke all on function public\.approve_own_admin_item_report\(uuid\)\s+from public,\s*anon,\s*authenticated/i,
+  )
+  assert.match(
+    autoApprovalMigration,
+    /grant execute on function public\.approve_own_admin_item_report\(uuid\)\s+to authenticated/i,
+  )
+})
+
 test('privileged workflow RPCs are not executable by anonymous or public roles', () => {
   for (const signature of [
     'submit_item_claim(uuid, text)',
@@ -155,4 +203,10 @@ test('privileged workflow RPCs are not executable by anonymous or public roles',
       ),
     )
   }
+})
+
+test('the existing moderator decision RPC still rejects self-moderation', () => {
+  const moderation = functionBody('moderate_item_report')
+  assert.match(moderation, /item_owner_id = actor_id/i)
+  assert.match(moderation, /insert into public\.admin_activity_logs/i)
 })

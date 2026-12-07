@@ -55,6 +55,12 @@ export function getSafeReturnTo(candidate, fallback = USER_DASHBOARD_PATH) {
   }
 }
 
+export function getSafeReturnState(candidate) {
+  return candidate && typeof candidate === 'object'
+    ? candidate.state
+    : undefined
+}
+
 export function getAuthenticationRouteDecision({ status, authenticated }) {
   if (status === 'loading') {
     return 'loading'

@@ -5,6 +5,7 @@ export default function createClaimsRoutes({ authenticate }) {
   const router = Router()
   const controller = createClaimsController()
 
+  router.get('/claims/mine/summary', authenticate, controller.getMyClaimSummary)
   router.get('/claims/mine', authenticate, controller.listMyClaims)
   router.post('/claims', authenticate, controller.createClaim)
   router.patch(

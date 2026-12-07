@@ -32,6 +32,7 @@ const publicItemColumns = [
   'item_condition',
   'status',
   'created_at',
+  'view_count',
 ].join(',')
 
 const createdItemColumns = [
@@ -66,6 +67,7 @@ const managedItemColumns = [
   'moderation_status',
   'created_at',
   'updated_at',
+  'view_count',
 ].join(',')
 
 function databaseErrorResponse(res, error) {
@@ -85,6 +87,22 @@ function databaseErrorResponse(res, error) {
     statusCode: 503,
     message: 'The item service is temporarily unavailable.',
   })
+}
+
+function reportViewReadErrorResponse(res, error) {
+  console.error('Report view read failed', {
+    code: error?.code,
+    message: error?.message,
+    details: error?.details,
+    hint: error?.hint,
+  })
+  if (error?.code === '42501') {
+    return sendFailure(res, {
+      statusCode: 503,
+      message: 'Item reports are temporarily unavailable. Please try again later.',
+    })
+  }
+  return databaseErrorResponse(res, error)
 }
 
 function serializePublicItem(row, category = row.category, photoUrl = null) {
@@ -110,6 +128,7 @@ function serializePublicItem(row, category = row.category, photoUrl = null) {
     condition: row.item_condition,
     status: row.status,
     createdAt: row.created_at,
+    views: Number(row.view_count ?? 0),
     photoUrl,
   }
 }
@@ -136,6 +155,7 @@ function serializeManagedItem(row, photoUrl = null) {
     moderationStatus: row.moderation_status,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    views: Number(row.view_count ?? 0),
     photoUrl,
   }
 }
@@ -202,7 +222,7 @@ async function createSignedPhotoUrl(client, path) {
   return { url: result.data.signedUrl }
 }
 
-async function getVisiblePhotoUrl(client, itemId) {
+export async function getVisiblePhotoUrl(client, itemId) {
   const photo = await findPhotoPath(client, itemId)
   if (photo.error || !photo.path) {
     return photo
@@ -283,7 +303,7 @@ async function findManageableItem(client, itemId) {
     return { statusCode: 503 }
   }
   if (result?.error) {
-    return { statusCode: result.error.code === '42501' ? 403 : 503 }
+    return { statusCode: 503 }
   }
   if (!result?.data) {
     return { statusCode: 404 }
@@ -307,12 +327,6 @@ function sendManageableItemError(res, error) {
     return sendFailure(res, {
       statusCode: 404,
       message: 'Pending item report not found.',
-    })
-  }
-  if (error.statusCode === 403) {
-    return sendFailure(res, {
-      statusCode: 403,
-      message: 'You are not authorized to access this item report.',
     })
   }
   return sendFailure(res, {
@@ -377,9 +391,17 @@ async function setItemPhotoPath(client, itemId, imagePath, expectedPath) {
   }
 }
 
-export function createItemsController({ publicSupabaseClient }) {
+export function createItemsController({
+  publicSupabaseClient,
+  serviceRoleSupabaseClient,
+}) {
   if (typeof publicSupabaseClient?.from !== 'function') {
     throw new TypeError('A public Supabase client is required for item routes.')
+  }
+  if (typeof serviceRoleSupabaseClient?.rpc !== 'function') {
+    throw new TypeError(
+      'A server-side Supabase service-role client is required for guest view tracking.',
+    )
   }
 
   async function listPublicItems(req, res) {
@@ -444,7 +466,7 @@ export function createItemsController({ publicSupabaseClient }) {
       return databaseErrorResponse(res)
     }
     if (result?.error) {
-      return databaseErrorResponse(res, result.error)
+      return reportViewReadErrorResponse(res, result.error)
     }
 
     const rows = Array.isArray(result?.data) ? result.data : []
@@ -497,7 +519,7 @@ export function createItemsController({ publicSupabaseClient }) {
       return databaseErrorResponse(res)
     }
     if (result?.error) {
-      return databaseErrorResponse(res, result.error)
+      return reportViewReadErrorResponse(res, result.error)
     }
     if (!result?.data) {
       return sendFailure(res, {
@@ -516,6 +538,48 @@ export function createItemsController({ publicSupabaseClient }) {
       data: {
         item: serializePublicItem(result.data, result.data.category, photo.url ?? null),
       },
+    })
+  }
+
+  async function recordItemView(req, res) {
+    const { itemId } = req.params
+    if (!isUuid(itemId)) {
+      return sendFailure(res, {
+        statusCode: 400,
+        message: 'The item ID is invalid.',
+      })
+    }
+
+    let result
+    try {
+      const trackingClient = req.user
+        ? req.supabase
+        : serviceRoleSupabaseClient
+      result = await trackingClient.rpc(
+        'record_item_view',
+        { p_item_id: itemId },
+      )
+    } catch {
+      return databaseErrorResponse(res)
+    }
+    if (result?.error) {
+      return databaseErrorResponse(res, result.error)
+    }
+    if (result?.data === null || result?.data === undefined) {
+      return sendFailure(res, {
+        statusCode: 404,
+        message: 'Item report not found.',
+      })
+    }
+
+    const views = Number(result.data)
+    if (!Number.isSafeInteger(views) || views < 1) {
+      return databaseErrorResponse(res)
+    }
+
+    return sendSuccess(res, {
+      message: 'Item view recorded.',
+      data: { item: { id: itemId, views } },
     })
   }
 
@@ -579,7 +643,7 @@ export function createItemsController({ publicSupabaseClient }) {
         return databaseErrorResponse(res)
       }
       if (result?.error) {
-        return databaseErrorResponse(res, result.error)
+        return reportViewReadErrorResponse(res, result.error)
       }
 
       const rows = Array.isArray(result?.data) ? result.data : []
@@ -634,7 +698,7 @@ export function createItemsController({ publicSupabaseClient }) {
         return databaseErrorResponse(res)
       }
       if (result?.error) {
-        return databaseErrorResponse(res, result.error)
+        return reportViewReadErrorResponse(res, result.error)
       }
       if (!result?.data) {
         return sendFailure(res, {
@@ -720,7 +784,10 @@ export function createItemsController({ publicSupabaseClient }) {
         }
       }
 
-      if (Object.hasOwn(report, 'category')) {
+      if (
+        Object.hasOwn(report, 'category')
+        && report.category !== existingResult.data.category_name
+      ) {
         const categoryResult = await findActiveCategory(req.supabase, report.category)
         if (categoryResult.error) {
           return databaseErrorResponse(res, categoryResult.error)
@@ -804,6 +871,29 @@ export function createItemsController({ publicSupabaseClient }) {
     }
     const report = parsedBody.value
 
+    if (report.relatedLostReportId) {
+      let relatedReportResult
+      try {
+        relatedReportResult = await publicSupabaseClient
+          .from('public_item_reports')
+          .select('id')
+          .eq('id', report.relatedLostReportId)
+          .eq('report_type', 'lost')
+          .maybeSingle()
+      } catch {
+        return databaseErrorResponse(res)
+      }
+      if (relatedReportResult?.error) {
+        return databaseErrorResponse(res, relatedReportResult.error)
+      }
+      if (!relatedReportResult?.data) {
+        return sendFailure(res, {
+          statusCode: 400,
+          message: 'The linked Lost Item report is not available.',
+        })
+      }
+    }
+
     const categoryResult = await findActiveCategory(
       req.supabase,
       report.category,
@@ -830,6 +920,9 @@ export function createItemsController({ publicSupabaseClient }) {
       color: report.color,
       brand: report.brand,
       item_condition: report.condition,
+      ...(report.relatedLostReportId
+        ? { related_lost_report_id: report.relatedLostReportId }
+        : {}),
     }
 
     let itemResult
@@ -853,6 +946,7 @@ export function createItemsController({ publicSupabaseClient }) {
     }
 
     const item = itemResult.data
+    item.moderation_status = 'pending'
     let photoPath = null
     if (req.file) {
       const photoResult = await uploadItemPhoto(req.supabase, item.id, req.file)
@@ -907,21 +1001,56 @@ export function createItemsController({ publicSupabaseClient }) {
       }
     }
 
+    if (req.user.role === 'admin') {
+      let approvalResult
+      try {
+        approvalResult = await req.supabase.rpc(
+          'approve_own_admin_item_report',
+          { p_item_id: item.id },
+        )
+      } catch {
+        return sendFailure(res, {
+          statusCode: 503,
+          message:
+            'Your report was saved, but automatic approval could not be confirmed. Check My Reports before resubmitting.',
+        })
+      }
+
+      if (
+        approvalResult?.error ||
+        approvalResult?.data?.itemId !== item.id ||
+        approvalResult?.data?.moderationStatus !== 'approved'
+      ) {
+        return sendFailure(res, {
+          statusCode: approvalResult?.error?.code === '42501' ? 403 : 503,
+          message:
+            'Your report was saved, but automatic approval could not be confirmed. Check My Reports before resubmitting.',
+        })
+      }
+      item.moderation_status = approvalResult.data.moderationStatus
+    }
+
+    const responseItem = serializePublicItem(
+      {
+        ...item,
+        description: report.description,
+        keywords: report.keywords,
+        time_range: report.timeRange,
+        color: report.color,
+        brand: report.brand,
+      },
+      categoryResult.data,
+    )
+    responseItem.moderationStatus = item.moderation_status
+
     return sendSuccess(res, {
       statusCode: 201,
-      message: 'Item report submitted for review.',
+      message:
+        item.moderation_status === 'approved'
+          ? 'Your item report has been approved and is now publicly visible.'
+          : 'Item report submitted for review.',
       data: {
-        item: serializePublicItem(
-          {
-            ...item,
-            description: report.description,
-            keywords: report.keywords,
-            time_range: report.timeRange,
-            color: report.color,
-            brand: report.brand,
-          },
-          categoryResult.data,
-        ),
+        item: responseItem,
       },
     })
   }
@@ -1023,6 +1152,7 @@ export function createItemsController({ publicSupabaseClient }) {
     getMyItemReport,
     listMyItemReports,
     listPublicItems,
+    recordItemView,
     removeItemPhoto,
     replaceItemPhoto,
     updateItemReport,

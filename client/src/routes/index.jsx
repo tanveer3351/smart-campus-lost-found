@@ -17,7 +17,6 @@ import RegisterPage from '../pages/auth/RegisterPage.jsx'
 import MyClaimsPage from '../pages/user/MyClaimsPage.jsx'
 import { MyFoundItemsPage, MyLostItemsPage } from '../pages/user/MyReportedItemsPage.jsx'
 import MyReportDetailsPage from '../pages/user/MyReportDetailsPage.jsx'
-import ValuableItemsPage from '../pages/user/ValuableItemsPage.jsx'
 import PotentialMatchesPage from '../pages/user/PotentialMatchesPage.jsx'
 import MessagesPage from '../pages/user/MessagesPage.jsx'
 import SettingsPage from '../pages/user/SettingsPage.jsx'
@@ -102,10 +101,9 @@ const dashboardPages = [
   { path: 'my-lost-items', title: 'My Lost Items', element: <MyLostItemsPage /> },
   { path: 'my-found-items', title: 'My Found Items', element: <MyFoundItemsPage /> },
   { path: 'my-reports/:itemId', title: 'My Report Details', element: <MyReportDetailsPage /> },
-  { path: 'valuable-items', title: 'Valuable Items', element: <ValuableItemsPage /> },
   { path: 'potential-matches', title: 'Potential Matches', element: <PotentialMatchesPage /> },
   { path: 'messages', title: 'Messages', element: <MessagesPage /> },
-  { path: 'settings', title: 'Profile Settings', element: <SettingsPage /> },
+  { path: 'settings', title: 'Profile', element: <SettingsPage /> },
 ]
 
 const router = createBrowserRouter([

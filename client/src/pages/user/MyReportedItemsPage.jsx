@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import ItemCard from '../../components/items/ItemCard.jsx'
 import ItemIconDefinitions from '../../components/items/ItemIconDefinitions.jsx'
 import { toItemViewModel } from '../../components/items/itemPresentation.js'
-import { itemCategories } from '../../data/items.js'
+import useCategories from '../../hooks/useCategories.js'
 import useDashboardPageMetadata from '../../hooks/useDashboardPageMetadata.js'
 import { listMyItems } from '../../services/api/itemsService.js'
 
@@ -25,6 +25,12 @@ function MyReportedItemsPage({ type }) {
   const [page, setPage] = useState(1)
   const [reloadVersion, setReloadVersion] = useState(0)
   const [resource, setResource] = useState(null)
+  const {
+    categories,
+    error: categoryLoadError,
+    isLoading: isLoadingCategories,
+    refetch: reloadCategories,
+  } = useCategories()
   const requestKey = JSON.stringify([
     itemType,
     keyword,
@@ -184,6 +190,18 @@ function MyReportedItemsPage({ type }) {
           <div className="lost-items-keyword">
             <label className="lost-items-keyword-field">
               <span className="lost-items-visually-hidden">Search by keyword</span>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-4-4" />
+              </svg>
               <input
                 id={keywordId}
                 name="keyword"
@@ -209,17 +227,36 @@ function MyReportedItemsPage({ type }) {
               name="category"
               value={category}
               onChange={updateFilter(setCategory)}
+              disabled={isLoadingCategories || Boolean(categoryLoadError)}
             >
               <option value="">All Categories</option>
-              {itemCategories.map((option) => (
-                <option value={option} key={option}>
-                  {option}
+              {categories.map(({ id, name }) => (
+                <option value={name} key={id}>
+                  {name}
                 </option>
               ))}
             </select>
           </label>
+          {categoryLoadError && (
+            <p className="my-report-category-error" role="alert">
+              Categories could not be loaded.{' '}
+              <button type="button" onClick={reloadCategories}>Try again</button>
+            </p>
+          )}
           <label className="lost-items-location-field">
             <span className="lost-items-visually-hidden">Filter by location</span>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+              <circle cx="12" cy="10" r="2.5" />
+            </svg>
             <input
               id={locationId}
               name="location"

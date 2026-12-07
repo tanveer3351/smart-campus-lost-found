@@ -13,7 +13,7 @@ function PasswordInput({
   const [isVisible, setIsVisible] = useState(false)
 
   return (
-    <div className="input-group">
+    <div className="input-group input-group-password">
       <i className="fa-solid fa-lock icon" aria-hidden="true" />
       <input
         id={id}
